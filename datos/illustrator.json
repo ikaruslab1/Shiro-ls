@@ -2204,5 +2204,465 @@
             }
         ],
         "consejo_profe": "En las máscaras de opacidad recuerda la regla de oro: el blanco revela (100% visible), el negro oculta (transparente) y los grises crean desvanecidos suaves."
+    },
+    {
+        "id": "ai_041",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Pinceles (aplicar, crear y abrir bibliotecas de pinceles)",
+        "preguntas_frecuentes": [
+            "donde esta el panel pinceles",
+            "como cambiar el estilo del pincel a caligrafico o artistico",
+            "donde encuentro mas pinceles o bibliotecas de pinceles en illustrator",
+            "como crear mi propio pincel de arte o de motivo",
+            "quitarle el efecto de pincel a un trazo para dejarlo basico"
+        ],
+        "ruta_resumen": "Ventana > Pinceles (o presiona F5)",
+        "atajo_teclado": {
+            "windows": "F5",
+            "mac": "F5"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Aplicar estilos, abrir bibliotecas o crear un pincel",
+                "texto": "Haz clic en 'Pinceles' (F5). Selecciona un trazo y haz clic en cualquier pincel del panel para aplicarlo, usa el ícono de libros (abajo a la izquierda) para explorar bibliotecas artísticas/caligráficas, o arrastra una figura vectorial dentro del panel y pulsa '+' para crear tu propio pincel.",
+                "media": "media/illustrator/ai_041_pinceles.webp",
+                "confirmacion": "¡Ya apliqué y configuré mis pinceles!",
+                "rescate": {
+                    "etiqueta": "Elijo un pincel del panel pero al pintar no se ve o no cambia el trazo",
+                    "aviso": "Si quieres dibujar trazos libres con ese pincel, activa la herramienta Pincel (tecla B); si quieres aplicarlo a una línea ya existente, asegúrate de tenerla seleccionada con la flecha negra (V) y con color de Trazo visible.",
+                    "guia_rescate_id": "ai_009"
+                }
+            }
+        ],
+        "consejo_profe": "Si un pincel artístico sale demasiado grueso o delgado, haz doble clic sobre su miniatura dentro del panel Pinceles para ajustar su escala y método de coloración ('Matices' te permite cambiarle el color libremente)."
+    },
+    {
+        "id": "ai_042",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Símbolos (reutilizar elementos y editar instancias a la vez)",
+        "preguntas_frecuentes": [
+            "donde esta el panel simbolos",
+            "como guardar un icono o dibujo como simbolo para repetirlo",
+            "como editar un simbolo para que cambien todas sus copias a la vez",
+            "como romper el enlace de un simbolo para poder editarlo por separado",
+            "donde estan las bibliotecas de simbolos predefinidos"
+        ],
+        "ruta_resumen": "Ventana > Símbolos (Mayús + Ctrl / Cmd + F11)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + F11",
+            "mac": "Mayús + Cmd + F11"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Crear, arrastrar o editar un símbolo",
+                "texto": "Abre 'Símbolos' (Mayús + Ctrl/Cmd + F11). Arrastra cualquier ilustración al panel para guardarla como símbolo (eligiendo 'Símbolo dinámico' para poder recolorear copias sin romper el vínculo). Arrastra desde el panel al lienzo para crear copias ligeras, o haz doble clic sobre una instancia para editar todas a la vez.",
+                "media": "media/illustrator/ai_042_simbolos.webp",
+                "confirmacion": "¡Ya creé y usé mis símbolos!",
+                "rescate": {
+                    "etiqueta": "No me deja editar los nodos ni cambiar partes del símbolo",
+                    "aviso": "Los símbolos están protegidos como instancias. Para editarlo en todas sus copias haz doble clic sobre él; si solo quieres liberar esa copia para volverla vector normal, selecciónala con la flecha negra (V) y pulsa 'Romper enlace' en Propiedades.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Usar símbolos cuando repites hojas, estrellas, botones o íconos en una ilustración mantiene tu archivo ligero y también te permite mapear ilustraciones sobre objetos 3D."
+    },
+    {
+        "id": "ai_043",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Estilos gráficos (guardar y reutilizar combinaciones de efectos)",
+        "preguntas_frecuentes": [
+            "donde esta el panel estilos graficos",
+            "como guardar un estilo de texto con sombra y contorno para usarlo despues",
+            "aplicar los mismos efectos y rellenos a varios objetos con un clic",
+            "donde encuentro bibliotecas de estilos graficos en illustrator"
+        ],
+        "ruta_resumen": "Ventana > Estilos gráficos (Mayús + F5)",
+        "atajo_teclado": {
+            "windows": "Mayús + F5",
+            "mac": "Mayús + F5"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Guardar o aplicar un Estilo gráfico",
+                "texto": "Abre 'Estilos gráficos' (Mayús + F5). Para guardar el diseño de un objeto (sus rellenos, múltiples trazos y efectos), selecciónalo y pulsa '+' abajo del panel (o arrástralo dentro). Después selecciona cualquier otro objeto o texto y haz clic en tu estilo guardado para copiarle todo de golpe.",
+                "media": "media/illustrator/ai_043_estilos_graficos.webp",
+                "confirmacion": "¡Ya guardé y apliqué mi estilo gráfico!",
+                "rescate": {
+                    "etiqueta": "Apliqué un estilo gráfico pero quiero modificar su color o quitarle la sombra",
+                    "aviso": "Un estilo gráfico simplemente aplica una receta de atributos al objeto. Para editar o apagar cualquier trazo, relleno o sombra que trajo el estilo, abre el panel Apariencia (Mayús + F6).",
+                    "guia_rescate_id": "ai_039"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres combinar un estilo gráfico nuevo con lo que ya tenía tu objeto sin borrarlo, mantén presionada la tecla Alt (Win) u Opción (Mac) al hacer clic sobre el estilo."
+    },
+    {
+        "id": "ai_044",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Carácter (fuente, tamaño, interlineado, kerning y tracking)",
+        "preguntas_frecuentes": [
+            "donde esta el panel caracter",
+            "como cambiar la separacion entre letras o tracking",
+            "como cambiar el espacio entre renglones o interlineado",
+            "como poner todo un texto en mayusculas o versalitas sin reescribir",
+            "donde cambio el tipo de letra y tamaño de tipografia"
+        ],
+        "ruta_resumen": "Ventana > Texto > Carácter (Ctrl / Cmd + T)",
+        "atajo_teclado": {
+            "windows": "Ctrl + T",
+            "mac": "Cmd + T"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "ref": "ai_base_menu_ventana_texto"
+            },
+            {
+                "titulo_corto": "Ajustar tipografía, interlineado y espaciado",
+                "texto": "Haz clic en 'Carácter' (o presiona Ctrl/Cmd + T). Con tu texto seleccionado, cambia la familia tipográfica, el tamaño de fuente, el interlineado (espacio entre líneas), el kerning (entre un par de letras) o el tracking (separación general de toda la palabra).",
+                "media": "media/illustrator/ai_044_caracter.webp",
+                "confirmacion": "¡Ya ajusté mi tipografía!",
+                "rescate": {
+                    "etiqueta": "No veo los botones de Todo en mayúsculas, Superíndice o Escala vertical",
+                    "aviso": "El panel está en vista compacta. Haz clic en las tres rayitas (≡) en la esquina superior derecha del panel Carácter y elige 'Mostrar opciones'. Si tu texto ya no deja cambiar fuente, verifica que siga siendo texto editable.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "Evita deformar tipografías usando Escala vertical u horizontal en Carácter; si necesitas letras más angostas o anchas, elige una fuente que tenga versión Condensed o Extended."
+    },
+    {
+        "id": "ai_045",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Párrafo (alineación, sangrías, espaciado y quitar guiones)",
+        "preguntas_frecuentes": [
+            "donde esta el panel parrafo",
+            "como quitar los guiones que cortan las palabras al final del renglon",
+            "como justificar o centrar un bloque de texto",
+            "como poner sangria o espacio entre parrafos",
+            "desactivar separacion silabica en illustrator"
+        ],
+        "ruta_resumen": "Ventana > Texto > Párrafo (Alt / Opción + Ctrl / Cmd + T)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + T",
+            "mac": "Opción + Cmd + T"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "ref": "ai_base_menu_ventana_texto"
+            },
+            {
+                "titulo_corto": "Configurar alineación, sangrías y separación silábica",
+                "texto": "Haz clic en 'Párrafo' (Alt/Opción + Ctrl/Cmd + T). Selecciona tu caja de texto para elegir alineación (izquierda, centro, derecha o justificada), ajustar sangrías o espacio después de párrafo, y desmarca la casilla inferior 'Separar' si no quieres que Illustrator corte palabras con guiones.",
+                "media": "media/illustrator/ai_045_parrafo.webp",
+                "confirmacion": "¡Ya quedó acomodado mi párrafo!",
+                "rescate": {
+                    "etiqueta": "Los botones de justificar texto salen en gris o no hacen nada",
+                    "aviso": "La justificación solo funciona en cajas de 'Texto de área' (creadas arrastrando un rectángulo con la T), no en Texto puntual de un solo clic.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "En carteles, folletos e infografías casi siempre conviene desmarcar la casilla 'Separar' en el panel Párrafo para evitar cortes incómodos de palabras con guiones."
+    },
+    {
+        "id": "ai_046",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Pictogramas (caracteres especiales, acentos y ornamentos de fuente)",
+        "preguntas_frecuentes": [
+            "donde esta el panel pictogramas o glifos",
+            "como insertar simbolos especiales como copyright marca registrada o flechas",
+            "como ver las letras alternativas decorativas o florituras de una fuente",
+            "no encuentro un caracter o acento en mi teclado en illustrator"
+        ],
+        "ruta_resumen": "Ventana > Texto > Pictogramas (Alt / Opción + Mayús + F11)",
+        "atajo_teclado": {
+            "windows": "Alt + Mayús + F11",
+            "mac": "Opción + Mayús + F11"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "ref": "ai_base_menu_ventana_texto"
+            },
+            {
+                "titulo_corto": "Insertar símbolos o variantes tipográficas con doble clic",
+                "texto": "Abre 'Pictogramas' (Alt/Opción + Mayús + F11). Coloca el cursor parpadeando dentro de tu texto con la herramienta Texto (T), despliega 'Mostrar:' para ver 'Toda la fuente' o 'Alternativas para la selección actual', y haz doble clic sobre el carácter especial que deseas insertar.",
+                "media": "media/illustrator/ai_046_pictogramas.webp",
+                "confirmacion": "¡Ya inserté mi carácter especial!",
+                "rescate": {
+                    "etiqueta": "Hago doble clic en un pictograma y no se inserta nada en mi diseño",
+                    "aviso": "Primero debes tener el cursor de escritura parpadeando dentro de una caja de texto usando la herramienta Texto (tecla T), no solo seleccionado con la flecha negra.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "Cuando selecciones una letra con la herramienta Texto (T), Illustrator suele mostrar debajo un pequeño recuadro azul con sus glifos alternativos (florituras y ligaduras) sin siquiera abrir el panel."
+    },
+    {
+        "id": "ai_047",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Enlaces (reenlazar imágenes perdidas o incrustar fotografías)",
+        "preguntas_frecuentes": [
+            "donde esta el panel enlaces",
+            "me sale error de que faltan archivos vinculados al abrir mi illustrator",
+            "como incrustar una imagen para que no se pierda al mandar mi archivo",
+            "mi foto colocada tiene una equis azul encima y quiero incrustarla",
+            "como reemplazar una imagen rota por otra actualizada"
+        ],
+        "ruta_resumen": "Ventana > Enlaces",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Abre Ventana > Enlaces y ubica tu imagen en la lista. ¿Qué necesitas resolver?",
+                "ramas": [
+                    {
+                        "id_rama": "reenlazar_imagen",
+                        "etiqueta_boton": "Reparar o reemplazar una imagen perdida/modificada (Reenlazar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Reenlazar o actualizar la imagen",
+                                "texto": "Selecciona la imagen marcada con signo de interrogación rojo (perdida) o triángulo amarillo (modificada) en el panel Enlaces. Pulsa el ícono inferior 'Reenlazar' (eslabón) para buscar el archivo original en tus carpetas, o 'Actualizar enlace' si solo la editaste en Photoshop.",
+                                "media": "media/illustrator/ai_047_reenlazar.webp",
+                                "confirmacion": "¡Ya recuperé el enlace de mi imagen!",
+                                "rescate": {
+                                    "etiqueta": "No aparece ninguna foto en el panel Enlaces",
+                                    "aviso": "Si la lista está vacía significa que no hay imágenes de mapa de bits colocadas en el documento (solo vectores). Colócalas desde Archivo > Colocar.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "incrustar_imagen",
+                        "etiqueta_boton": "Guardar la foto dentro del archivo .ai para que no se pierda (Incrustar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Incrustar imagen desde el menú del panel",
+                                "texto": "Selecciona la imagen dentro del panel Enlaces, haz clic en las tres rayitas (≡) en la esquina superior derecha del panel y elige 'Incrustar imagen(es)'. Verás aparecer un pequeño ícono cuadrado a la derecha del nombre confirmando que ya vive dentro de tu .ai.",
+                                "media": "media/illustrator/ai_047_incrustar.webp",
+                                "confirmacion": "¡Imagen incrustada correctamente!",
+                                "rescate": {
+                                    "etiqueta": "Ya la incrusté pero ahora necesito editarla o reducir peso del archivo",
+                                    "aviso": "En el mismo menú de tres rayitas (≡) del panel Enlaces puedes elegir 'Desincrustar...' para volver a guardarla como archivo externo en una carpeta.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Incrustar una foto hace más pesado tu .ai, pero te salva de entregar tareas con 'imágenes perdidas' si no vas a empaquetar el proyecto en carpeta."
+    },
+    {
+        "id": "ai_048",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Calco de imagen (vectorizar fotografías, bocetos o logotipos)",
+        "preguntas_frecuentes": [
+            "donde esta el panel calco de imagen",
+            "como convertir una imagen jpg o png en vector automaticamente",
+            "como quitar el fondo blanco al vectorizar un dibujo con calco de imagen",
+            "como separar y editar los colores despues de hacer calco de imagen",
+            "vectorizar un boceto a lapiz o tinta en illustrator"
+        ],
+        "ruta_resumen": "Ventana > Calco de imagen > Elegir ajuste > Expandir",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Aplicar Calco de imagen y ajustar opciones",
+                "texto": "Selecciona tu imagen colocada con la flecha negra (V) y abre 'Calco de imagen'. Elige un Ajuste preestablecido (como 'Logotipo en blanco y negro', '3 colores' o 'Foto de alta fidelidad'), abre la flechita 'Avanzado' si quieres marcar 'Omitir color' (para eliminar el fondo blanco) y activa 'Previsualizar'.",
+                "media": "media/illustrator/ai_048_calco.webp",
+                "confirmacion": "Ya me gustó cómo quedó el calco",
+                "rescate": {
+                    "etiqueta": "Todas las opciones del panel Calco de imagen aparecen en gris",
+                    "aviso": "Debes tener seleccionada una imagen de mapa de bits (JPG/PNG) con la flecha negra (V). Si ya son vectores o no hay nada seleccionado, el panel se desactiva.",
+                    "guia_rescate_id": "ai_001"
+                }
+            },
+            {
+                "titulo_corto": "Expandir para volver editables los vectores",
+                "texto": "Cuando estés satisfecho con la vista previa, haz clic en el botón 'Expandir' en el panel Propiedades (o en la barra superior de Control) para convertir el calco en trazados vectoriales reales. Luego haz clic derecho > 'Desagrupar' si quieres editar cada pieza por separado.",
+                "media": "media/illustrator/ai_048_expandir.webp",
+                "confirmacion": "¡Ya expandí y tengo mis vectores editables!",
+                "rescate": {
+                    "etiqueta": "Se vectorizó con un cuadro blanco atrás que me estorba",
+                    "aviso": "Si ya expandiste, desagrupa (Mayús + Ctrl/Cmd + G) y borra la figura blanca del fondo con Suprimir; o presiona Ctrl/Cmd + Z, marca 'Omitir color' (blanco) en Avanzado del panel Calco de imagen y vuelve a expandir.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Calco de imagen es excelente para bocetos entintados o texturas orgánicas, pero para logotipos geométricos limpios siempre obtendrás mejor calidad trazándolos con la Pluma o formas básicas."
+    },
+    {
+        "id": "ai_049",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel 3D y materiales (extrusión, giro, inflado, materiales e iluminación)",
+        "preguntas_frecuentes": [
+            "donde esta el panel 3d y materiales",
+            "como inflar un texto o figura para que parezca globo 3d",
+            "como dar volumen o extrusion 3d a un logotipo en illustrator",
+            "como poner textura metalica o plastica con materiales 3d",
+            "como girar una figura 3d y activar sombras con trazado de rayos"
+        ],
+        "ruta_resumen": "Ventana > 3D y materiales",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Elegir tipo 3D, aplicar Material y ajustar Iluminación",
+                "texto": "Selecciona tu figura o texto con la flecha negra (V) y abre '3D y materiales'. En la pestaña 'Objeto' elige Plano, Extrusión, Girar o Inflar y mueve la esfera en pantalla para rotarlo; en 'Materiales' aplica texturas o mapea un gráfico; y en 'Iluminación' mueve la luz y activa Sombras.",
+                "media": "media/illustrator/ai_049_3d_materiales.webp",
+                "confirmacion": "¡Ya creé mi objeto en 3D!",
+                "rescate": {
+                    "etiqueta": "Mi compu se puso lenta o quiero quitar/editar el 3D que ya apliqué",
+                    "aviso": "Deja apagado el botón de 'Trazado de rayos' (esquina superior derecha del panel) mientras diseñas y enciéndelo solo para el render final. Para borrar o editar el efecto 3D existente, usa el panel Apariencia (Mayús + F6).",
+                    "guia_rescate_id": "ai_039"
+                }
+            }
+        ],
+        "consejo_profe": "El efecto 'Inflar' combinado con texto redondeado y material metálico o brillante (bajando Rugosidad en Materiales) crea gráficos estilo sticker 3D sin salir de Illustrator."
+    },
+    {
+        "id": "ai_050",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Exportación de recursos (exportar íconos e ilustraciones por lotes)",
+        "preguntas_frecuentes": [
+            "donde esta el panel exportacion de recursos",
+            "como exportar varios iconos o logos en png y svg al mismo tiempo",
+            "exportar un solo objeto con fondo transparente sin exportar toda la hoja",
+            "como guardar elementos sueltos en distintos tamaños 1x 2x 3x"
+        ],
+        "ruta_resumen": "Ventana > Exportación de recursos",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Arrastrar recursos, elegir formatos y exportar",
+                "texto": "Abre 'Exportación de recursos'. Arrastra tus grupos o íconos desde el lienzo hacia el panel (nómbralos con doble clic), elige abajo los formatos deseados (PNG, SVG, JPG o PDF y sus escalas 1x/2x), selecciona los recursos en el panel y pulsa 'Exportar...'.",
+                "media": "media/illustrator/ai_050_exportacion_recursos.webp",
+                "confirmacion": "¡Ya exporté mis recursos por lotes!",
+                "rescate": {
+                    "etiqueta": "Al arrastrar mi ícono me lo dividió en 10 pedazos separados dentro del panel",
+                    "aviso": "Cada figura suelta se agrega como recurso independiente. Agrupa primero todas las piezas de tu ícono (Ctrl/Cmd + G) con la flecha negra (V), o mantén presionada la tecla Alt/Opción mientras arrastras todo junto al panel.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Este panel es mucho más rápido que crear 20 mesas de trabajo cuando entregas un paquete de íconos, stickers o variantes de logotipo para web y redes."
+    },
+    {
+        "id": "ai_051",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Paneles De texto a gráfico vectorial y Maqueta (IA generativa y Mockups 3D)",
+        "preguntas_frecuentes": [
+            "donde esta la inteligencia artificial para generar vectores en illustrator",
+            "como usar de texto a grafico vectorial",
+            "como hacer un mockup o maqueta 3d de una camiseta taza o empaque",
+            "donde esta el panel maqueta en illustrator 2026",
+            "poner mi logotipo sobre una fotografia de producto automaticamente"
+        ],
+        "ruta_resumen": "Ventana > De texto a gráfico vectorial / Ventana > Maqueta",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Cuál de las dos herramientas inteligentes quieres usar en el menú Ventana?",
+                "ramas": [
+                    {
+                        "id_rama": "texto_a_vector",
+                        "etiqueta_boton": "Generar ilustraciones, íconos o motivos con IA (De texto a gráfico vectorial)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Escribir prompt, elegir tipo y generar variaciones",
+                                "texto": "Dibuja un rectángulo de referencia (opcional) y abre Ventana > 'De texto a gráfico vectorial'. Elige el Tipo (Sujeto, Escena o Ícono), describe lo que necesitas en la caja de petición, ajusta el nivel de detalle o referencia de estilo y haz clic en 'Generar' para comparar las variaciones vectoriales.",
+                                "media": "media/illustrator/ai_051_texto_vector.webp",
+                                "confirmacion": "¡Ya generé mi gráfico vectorial!",
+                                "rescate": {
+                                    "etiqueta": "No me deja generar o aparece un candado / aviso de conexión",
+                                    "aviso": "Las funciones generativas requieren conexión a internet y sesión activa en Creative Cloud. También puedes acceder rápido a esta función desde la Barra de tareas contextual.",
+                                    "guia_rescate_id": "ai_028"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "panel_maqueta",
+                        "etiqueta_boton": "Probar mi diseño sobre envases, ropa o carteles (Maqueta / Mockup)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Montar tu diseño vectorial sobre una fotografía o plantilla",
+                                "texto": "Abre Ventana > 'Maqueta'. Selecciona tu diseño vectorial junto con la fotografía de un producto (o elige una plantilla de empaque/prenda del panel) y pulsa 'Crear maqueta'. Illustrator adaptará tu gráfico automáticamente a la perspectiva y curvas del objeto para que puedas moverlo o escalarlo encima.",
+                                "media": "media/illustrator/ai_051_maqueta.webp",
+                                "confirmacion": "¡Mi diseño ya quedó montado en la maqueta!",
+                                "rescate": {
+                                    "etiqueta": "El botón 'Maqueta' sale desactivado",
+                                    "aviso": "Debes tener seleccionado tu gráfico vectorial (y tu fotografía si usas una imagen propia) con la flecha negra (V) antes de pulsar el botón de crear maqueta.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Los resultados de 'De texto a gráfico vectorial' son 100% editables como cualquier vector: desagrúpalos para limpiar nodos y adaptar la paleta a tu proyecto; y en 'Maqueta', haz doble clic sobre el gráfico aplicado si quieres editar el vector original."
     }
 ]
