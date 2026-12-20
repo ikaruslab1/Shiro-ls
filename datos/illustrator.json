@@ -2664,5 +2664,852 @@
             }
         ],
         "consejo_profe": "Los resultados de 'De texto a gráfico vectorial' son 100% editables como cualquier vector: desagrúpalos para limpiar nodos y adaptar la paleta a tu proyecto; y en 'Maqueta', haz doble clic sobre el gráfico aplicado si quieres editar el vector original."
+    },
+    {
+        "id": "ai_054",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Crear un Nuevo documento (para Impresión CMYK o Pantalla RGB)",
+        "preguntas_frecuentes": [
+            "como crear un archivo o documento nuevo en illustrator",
+            "como configurar un documento para imprimir con sangrado y cmyk",
+            "como hacer un archivo nuevo en pixeles para instagram o web",
+            "donde configuro el tamaño de hoja y mesas de trabajo al empezar",
+            "que resolucion y modo de color elegir al crear un documento nuevo"
+        ],
+        "ruta_resumen": "Archivo > Nuevo... (Ctrl / Cmd + N)",
+        "atajo_teclado": {
+            "windows": "Ctrl + N",
+            "mac": "Cmd + N"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Haz clic en 'Nuevo...' (Ctrl/Cmd + N). ¿Para qué medio vas a diseñar tu proyecto?",
+                "ramas": [
+                    {
+                        "id_rama": "nuevo_impresion",
+                        "etiqueta_boton": "Para impresión (carteles, tarjetas, folletos en CMYK)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Configurar medidas físicas, sangrado y CMYK",
+                                "texto": "Arriba elige la pestaña 'Imprimir'. En el panel derecho cambia las unidades a 'Centímetros' o 'Milímetros', escribe Anchura, Altura y número de Mesas de trabajo, añade 'Sangrado' (ej. 3 mm si lleva color hasta el borde), verifica en 'Opciones avanzadas' que esté en 'Color CMYK' y 'Alta (300 ppp)', y pulsa 'Crear'.",
+                                "media": "media/illustrator/ai_054_impresion.webp",
+                                "confirmacion": "¡Ya creé mi documento para impresión!",
+                                "rescate": {
+                                    "etiqueta": "Ya lo creé pero me equivoqué de modo de color o de tamaño de hoja",
+                                    "aviso": "No hace falta empezar de cero: puedes cambiar el modo de color en cualquier momento desde Archivo > Modo de color del documento.",
+                                    "guia_rescate_id": "ai_064"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "nuevo_pantalla",
+                        "etiqueta_boton": "Para pantallas, redes sociales o web (RGB en píxeles)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Configurar píxeles y perfil RGB",
+                                "texto": "Arriba elige la pestaña 'Web' o 'Móvil'. En el panel derecho verifica que las unidades estén en 'Píxeles', escribe tu resolución (ej. 1080 × 1080 px o 1920 × 1080 px), confirma en 'Opciones avanzadas' que el Modo de color sea 'Color RGB' y 'Pantalla (72 ppp)', y haz clic en 'Crear'.",
+                                "media": "media/illustrator/ai_054_pantalla.webp",
+                                "confirmacion": "¡Ya creé mi documento para pantalla!",
+                                "rescate": {
+                                    "etiqueta": "Quiero cambiar el tamaño o agregar más mesas de trabajo ahora que ya lo abrí",
+                                    "aviso": "Puedes redimensionar o duplicar tus hojas en cualquier momento usando la herramienta Mesa de trabajo (Mayús + O).",
+                                    "guia_rescate_id": "ai_025"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si tu diseño lleva fondos o fotografías que llegan hasta la orilla del papel, pon siempre 3 mm de Sangrado desde el inicio para evitar filos blancos al cortar en imprenta."
+    },
+    {
+        "id": "ai_055",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Abrir un archivo existente (.ai, .pdf, .svg o .eps)",
+        "preguntas_frecuentes": [
+            "como abrir un archivo en illustrator",
+            "como abrir un pdf o svg para editar sus vectores",
+            "donde esta la opcion abrir proyecto guardado",
+            "abrir una imagen en un documento independiente"
+        ],
+        "ruta_resumen": "Archivo > Abrir... (Ctrl / Cmd + O)",
+        "atajo_teclado": {
+            "windows": "Ctrl + O",
+            "mac": "Cmd + O"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Elegir el archivo y abrirlo",
+                "texto": "Haz clic en 'Abrir...' (o presiona Ctrl/Cmd + O), navega hasta la carpeta donde guardaste tu archivo .ai, .pdf, .svg o .eps, selecciónalo y haz clic en 'Abrir'.",
+                "media": "media/illustrator/ai_055_abrir.webp",
+                "confirmacion": "¡Ya abrí mi archivo!",
+                "rescate": {
+                    "etiqueta": "Al abrir me salió una alerta de que faltan imágenes vinculadas",
+                    "aviso": "Las fotografías colocadas se movieron de carpeta o no se incrustaron. Haz clic en 'Ignorar' para abrir el documento y luego repáralas desde el panel Enlaces.",
+                    "guia_rescate_id": "ai_047"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres meter una foto o boceto DENTRO de un proyecto que ya tienes abierto, no uses 'Abrir...'; usa 'Archivo > Colocar...' para no crear una pestaña aparte."
+    },
+    {
+        "id": "ai_056",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Colocar una imagen, boceto o archivo externo en el lienzo",
+        "preguntas_frecuentes": [
+            "como insertar o meter una foto en illustrator",
+            "como poner un boceto o imagen de referencia para calcar",
+            "donde esta la opcion colocar imagen",
+            "por que mi imagen tiene una equis azul atravesada al insertarla",
+            "diferencia entre enlazar e incrustar al colocar una imagen"
+        ],
+        "ruta_resumen": "Archivo > Colocar... (Mayús + Ctrl / Cmd + P)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + P",
+            "mac": "Mayús + Cmd + P"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Seleccionar la imagen y ubicarla en tu mesa",
+                "texto": "Haz clic en 'Colocar...' (Mayús + Ctrl/Cmd + P), selecciona tu foto (JPG, PNG o PSD) y pulsa 'Colocar'. Verás la miniatura pegada al cursor: haz un clic para colocarla en tamaño original, o haz clic y arrastra para definir su tamaño exacto.",
+                "media": "media/illustrator/ai_056_colocar.webp",
+                "confirmacion": "¡Ya coloqué mi imagen en el lienzo!",
+                "rescate": {
+                    "etiqueta": "La imagen aparece con una 'X' azul encima y temo que se pierda al mandar mi tarea",
+                    "aviso": "La 'X' indica que la imagen está enlazada externamente. Para guardarla dentro de tu archivo .ai, selecciona la foto y pulsa 'Incrustar' en el panel Propiedades o desde el panel Enlaces.",
+                    "guia_rescate_id": "ai_047"
+                }
+            }
+        ],
+        "consejo_profe": "Si vas a calcar un boceto, marca la casilla 'Plantilla' en la ventana de Colocar: Illustrator la pondrá automáticamente atenuada al 50% y bloqueada en una capa inferior."
+    },
+    {
+        "id": "ai_057",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Guardar y Guardar como (archivo editable .ai o PDF)",
+        "preguntas_frecuentes": [
+            "como guardar mi proyecto en illustrator",
+            "como guardar mi archivo en formato pdf para entregar",
+            "como guardar como con otro nombre o en otra carpeta",
+            "diferencia entre guardar en la nube y en mi computadora",
+            "donde cambio el formato para guardar un pdf"
+        ],
+        "ruta_resumen": "Archivo > Guardar (Ctrl / Cmd + S) / Archivo > Guardar como... (Mayús + Ctrl / Cmd + S)",
+        "atajo_teclado": {
+            "windows": "Ctrl + S (Guardar) / Mayús + Ctrl + S (Guardar como)",
+            "mac": "Cmd + S (Guardar) / Mayús + Cmd + S (Guardar como)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿En qué formato necesitas guardar tu proyecto?",
+                "ramas": [
+                    {
+                        "id_rama": "guardar_ai",
+                        "etiqueta_boton": "Guardar mi archivo editable de Illustrator (.ai)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Guardar en tu computadora como .ai",
+                                "texto": "Elige 'Guardar' (Ctrl/Cmd + S) o 'Guardar como...' (Mayús + Ctrl/Cmd + S). Si aparece la ventana de la nube, pulsa 'Guardar en el ordenador', elige tu carpeta, deja el Tipo en 'Adobe Illustrator (.AI)', presiona 'Guardar' y acepta con 'OK' en Opciones de Illustrator.",
+                                "media": "media/illustrator/ai_057_guardar_ai.webp",
+                                "confirmacion": "¡Archivo .ai guardado!",
+                                "rescate": {
+                                    "etiqueta": "Quiero guardar una copia para versión antigua sin sobreescribir mi archivo actual",
+                                    "aviso": "Para crear copias sin cambiar el archivo en el que sigues trabajando, utiliza Archivo > Guardar una copia.",
+                                    "guia_rescate_id": "ai_058"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "guardar_pdf",
+                        "etiqueta_boton": "Guardar un PDF para entrega o impresión (.pdf)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Cambiar el formato a Adobe PDF y configurar calidad",
+                                "texto": "Haz clic en 'Guardar como...' (Mayús + Ctrl/Cmd + S), elige 'Guardar en el ordenador' y cambia el desplegable Tipo/Formato a 'Adobe PDF (.PDF)'. En la ventana de opciones elige 'Impresión de alta calidad' (o 'Tamaño de archivo más pequeño' para subir a plataforma) y pulsa 'Guardar PDF'.",
+                                "media": "media/illustrator/ai_057_guardar_pdf.webp",
+                                "confirmacion": "¡Ya guardé mi PDF!",
+                                "rescate": {
+                                    "etiqueta": "Al guardar como PDF mi pestaña cambió a .pdf y ya no quiero editar encima",
+                                    "aviso": "Es normal con 'Guardar como...'. Si prefieres seguir trabajando en tu .ai original mientras sacas un PDF aparte, usa 'Archivo > Guardar una copia...'.",
+                                    "guia_rescate_id": "ai_058"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Acostúmbrate a presionar Ctrl + S (Win) o Cmd + S (Mac) cada 5 minutos: si ves un asterisco (*) junto al nombre del archivo en la pestaña superior, significa que tienes cambios sin guardar."
+    },
+    {
+        "id": "ai_058",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Guardar una copia (PDF de entrega o respaldo sin salir de tu .ai)",
+        "preguntas_frecuentes": [
+            "para que sirve guardar una copia en illustrator",
+            "como sacar un pdf sin cerrar ni reemplazar mi archivo editable ai",
+            "como guardar una copia compatible con illustrator mas viejo",
+            "crear un respaldo o version 2 de mi diseño"
+        ],
+        "ruta_resumen": "Archivo > Guardar una copia... (Alt / Opción + Ctrl / Cmd + S)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + S",
+            "mac": "Opción + Cmd + S"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Elegir formato de copia y guardar",
+                "texto": "Haz clic en 'Guardar una copia...' (Alt/Opción + Ctrl/Cmd + S). Selecciona la carpeta destino, elige el formato deseado (Adobe PDF, SVG, EPS o .ai de respaldo), escribe el nombre y haz clic en 'Guardar'. Seguirás trabajando en tu .ai original intacto.",
+                "media": "media/illustrator/ai_058_guardar_copia.webp",
+                "confirmacion": "¡Copia guardada sin tocar mi original!",
+                "rescate": {
+                    "etiqueta": "No aparece JPG ni PNG en la lista de Guardar una copia",
+                    "aviso": "Los formatos de imagen como JPG y PNG no están en Guardar; se generan desde el menú Archivo > Exportar.",
+                    "guia_rescate_id": "ai_060"
+                }
+            }
+        ],
+        "consejo_profe": "Cuando entregues un PDF de impresión por 'Guardar una copia...', puedes desmarcar 'Conservar capacidades de edición de Illustrator' para que el PDF pese mucho menos, sabiendo que tu .ai editable sigue a salvo."
+    },
+    {
+        "id": "ai_059",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Exportar para pantallas (múltiples mesas de trabajo a PNG, JPG o SVG)",
+        "preguntas_frecuentes": [
+            "como exportar todas mis mesas de trabajo a jpg o png a la vez",
+            "donde esta exportar para pantallas",
+            "como exportar varias imagenes de un carrusel de instagram juntas",
+            "exportar mesas de trabajo en distintas escalas o resoluciones"
+        ],
+        "ruta_resumen": "Archivo > Exportar > Exportar para pantallas... (Alt / Opción + Ctrl / Cmd + E)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + E",
+            "mac": "Opción + Cmd + E"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "ref": "ai_base_menu_archivo_exportar"
+            },
+            {
+                "titulo_corto": "Marcar mesas, elegir formato y exportar",
+                "texto": "Haz clic en 'Exportar para pantallas...'. En la pestaña 'Mesas de trabajo' marca las hojas que deseas sacar (o elige 'Todo'), elige la carpeta destino en 'Exportar a:', selecciona el formato en la derecha (PNG, JPG 100, SVG o PDF) y haz clic en 'Exportar mesa de trabajo'.",
+                "media": "media/illustrator/ai_059_exportar_pantallas.webp",
+                "confirmacion": "¡Mesas exportadas con éxito!",
+                "rescate": {
+                    "etiqueta": "Las imágenes salieron con nombres genéricos como 'Mesa de trabajo 1'",
+                    "aviso": "Antes de exportar, renombra cada hoja desde el panel Mesas de trabajo; Illustrator usará esos nombres exactos para tus archivos.",
+                    "guia_rescate_id": "ai_030"
+                }
+            }
+        ],
+        "consejo_profe": "Si necesitas que tus PNG tengan mayor nitidez para redes o presentaciones, cambia la escala de '1x' a '2x' o elige 'Resolución' y escribe 300 ppi."
+    },
+    {
+        "id": "ai_060",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Exportar como... (JPG, PNG con fondo transparente, PSD o SVG)",
+        "preguntas_frecuentes": [
+            "como guardar o exportar mi dibujo como imagen jpg o png",
+            "como exportar un png con fondo transparente en illustrator",
+            "mi imagen exportada salio con cosas que estaban fuera de la hoja",
+            "como pasar un archivo de illustrator a photoshop psd",
+            "donde esta la casilla usar mesas de trabajo al exportar"
+        ],
+        "ruta_resumen": "Archivo > Exportar > Exportar como...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "ref": "ai_base_menu_archivo_exportar"
+            },
+            {
+                "titulo_corto": "Elegir formato, marcar 'Usar mesas de trabajo' y exportar",
+                "texto": "Haz clic en 'Exportar como...'. Elige Tipo/Formato (JPEG, PNG, SVG o Photoshop PSD), marca la casilla 'Usar mesas de trabajo' (así recorta exactamente al borde de tu hoja) y pulsa 'Exportar'. En la ventana siguiente confirma resolución (72, 150 o 300 ppp) y, si es PNG, verifica 'Color de fondo: Transparente'.",
+                "media": "media/illustrator/ai_060_exportar_como.webp",
+                "confirmacion": "¡Ya exporté mi imagen correctamente!",
+                "rescate": {
+                    "etiqueta": "Mi JPG salió enorme o incluyó bocetos que dejé afuera de la hoja blanca",
+                    "aviso": "Olvidaste marcar la casilla 'Usar mesas de trabajo' en la ventana donde escribes el nombre del archivo. Vuelve a exportar y asegúrate de activar esa casilla (o usa Exportar para pantallas).",
+                    "guia_rescate_id": "ai_059"
+                }
+            }
+        ],
+        "consejo_profe": "Si tu documento está en CMYK y exportas a JPEG para subir a WhatsApp o redes, cambia el Modelo de color a 'RGB' en la ventana de Opciones de JPEG para evitar que los colores se vean fluorescentes o alterados."
+    },
+    {
+        "id": "ai_061",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Guardar para Web (heredado) — controlar peso en KB y compresión",
+        "preguntas_frecuentes": [
+            "como guardar una imagen ligera que pese pocos kb",
+            "donde esta guardar para web heredado en illustrator",
+            "exportar un banner web controlando el peso exacto del archivo",
+            "bajar el peso de un jpg o png sin perder mucha calidad"
+        ],
+        "ruta_resumen": "Archivo > Exportar > Guardar para Web (heredado)... (Alt / Opción + Mayús + Ctrl / Cmd + S)",
+        "atajo_teclado": {
+            "windows": "Alt + Mayús + Ctrl + S",
+            "mac": "Opción + Mayús + Cmd + S"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "ref": "ai_base_menu_archivo_exportar"
+            },
+            {
+                "titulo_corto": "Ajustar formato, calidad y tamaño exacto en píxeles",
+                "texto": "Haz clic en 'Guardar para Web (heredado)...'. Arriba a la derecha elige JPEG o PNG-24 (marca 'Transparencia' si la necesitas), ajusta la barra de 'Calidad' mirando el peso en KB abajo a la izquierda, marca 'Recortar en mesa de trabajo' si aplica y pulsa 'Guardar...'.",
+                "media": "media/illustrator/ai_061_guardar_web.webp",
+                "confirmacion": "¡Imagen optimizada para web!",
+                "rescate": {
+                    "etiqueta": "Me sale un aviso de error de memoria al intentar abrir Guardar para Web",
+                    "aviso": "Guardar para Web es para piezas digitales ligeras (en píxeles). Si tu mesa mide varios metros para impresión, usa mejor Archivo > Exportar > Exportar como...",
+                    "guia_rescate_id": "ai_060"
+                }
+            }
+        ],
+        "consejo_profe": "En esta ventana puedes activar la pestaña '2 copias' arriba a la izquierda para comparar lado a lado tu diseño original contra la versión comprimida antes de guardar."
+    },
+    {
+        "id": "ai_062",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Empaquetar documento (reunir .ai, fuentes e imágenes para entrega)",
+        "preguntas_frecuentes": [
+            "como empaquetar un proyecto de illustrator para entregar",
+            "como guardar mi archivo con todas las fuentes y fotos en una carpeta",
+            "donde esta la opcion empaquetar o package en illustrator",
+            "evitar que se cambien las tipografias o se pierdan imagenes en otra computadora"
+        ],
+        "ruta_resumen": "Archivo > Empaquetar... (Alt / Opción + Mayús + Ctrl / Cmd + P)",
+        "atajo_teclado": {
+            "windows": "Alt + Mayús + Ctrl + P",
+            "mac": "Opción + Mayús + Cmd + P"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Guardar cambios y crear la carpeta empaquetada",
+                "texto": "Guarda primero tu documento (Ctrl/Cmd + S) y haz clic en 'Empaquetar...'. Elige la ubicación y el nombre de la carpeta, verifica que estén marcadas 'Copiar enlaces', 'Recopilar enlaces en una carpeta independiente' y 'Copiar fuentes', y haz clic en 'Empaquetar'.",
+                "media": "media/illustrator/ai_062_empaquetar.webp",
+                "confirmacion": "¡Ya creé mi carpeta empaquetada!",
+                "rescate": {
+                    "etiqueta": "Me advierte que faltan enlaces o que Adobe Fonts no se pueden copiar",
+                    "aviso": "Las fuentes activadas desde Adobe Fonts no se copian por licencia (pero se activan solas con Creative Cloud). Si te faltan imágenes, repáralas primero en el panel Enlaces.",
+                    "guia_rescate_id": "ai_047"
+                }
+            }
+        ],
+        "consejo_profe": "Para subir tu entrega a la plataforma o enviarla por correo, comprime en formato .ZIP toda la carpeta que creó Empaquetar (nunca mandes el .ai suelto)."
+    },
+    {
+        "id": "ai_063",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Ajustar documento (cambiar unidades, sangrado y cuadrícula de transparencia)",
+        "preguntas_frecuentes": [
+            "como cambiar las unidades de medida a centimetros milimetros o pixeles",
+            "como agregar o quitar sangrado a un documento que ya empece",
+            "donde esta ajustar documento en illustrator",
+            "como simular papel de color o cambiar el tamaño de la cuadricula de transparencia"
+        ],
+        "ruta_resumen": "Archivo > Ajustar documento... (Alt / Opción + Ctrl / Cmd + P)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + P",
+            "mac": "Opción + Cmd + P"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Modificar unidades, sangrado u opciones de transparencia",
+                "texto": "Haz clic en 'Ajustar documento...' (Alt/Opción + Ctrl/Cmd + P). Cambia 'Unidades' (Píxeles, Milímetros, Centímetros, Puntos), agrega o modifica los valores de 'Sangrado' (la línea roja exterior de impresión) y presiona 'OK'.",
+                "media": "media/illustrator/ai_063_ajustar_documento.webp",
+                "confirmacion": "¡Documento ajustado!",
+                "rescate": {
+                    "etiqueta": "Quiero cambiar el ancho y alto de la hoja y aquí no aparecen esos campos",
+                    "aviso": "Dentro de la misma ventana pulsa el botón 'Editar mesas de trabajo', o activa directamente la herramienta Mesa de trabajo (Mayús + O).",
+                    "guia_rescate_id": "ai_025"
+                }
+            }
+        ],
+        "consejo_profe": "También puedes cambiar rápidamente las unidades del documento haciendo clic derecho directamente sobre las reglas visibles (Ctrl/Cmd + R)."
+    },
+    {
+        "id": "ai_064",
+        "programa": "illustrator",
+        "categoria": "Menú Archivo",
+        "titulo": "Cambiar Modo de color del documento (CMYK vs RGB)",
+        "preguntas_frecuentes": [
+            "como cambiar mi archivo de rgb a cmyk para imprimir",
+            "como pasar un documento de cmyk a rgb para pantalla",
+            "mis colores se ven opacos o apagados en illustrator",
+            "donde cambio el modo de color del documento"
+        ],
+        "ruta_resumen": "Archivo > Modo de color del documento > Color CMYK / Color RGB",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_archivo"
+            },
+            {
+                "titulo_corto": "Elegir Color CMYK o Color RGB",
+                "texto": "Coloca el cursor sobre 'Modo de color del documento' y haz clic en 'Color CMYK' (para impresión en papel/lona) o 'Color RGB' (para redes sociales, web y video). Puedes confirmar el modo activo mirando entre paréntesis en la pestaña superior del archivo.",
+                "media": "media/illustrator/ai_064_modo_color.webp",
+                "confirmacion": "¡Ya cambié el modo de color!",
+                "rescate": {
+                    "etiqueta": "Cambié el documento pero mis colores siguen pareciendo grises en el panel",
+                    "aviso": "Abre el panel Color (F6), haz clic en sus tres rayitas (≡) arriba a la derecha y selecciona el mismo modo (CMYK o RGB) para los reguladores.",
+                    "guia_rescate_id": "ai_034"
+                }
+            }
+        ],
+        "consejo_profe": "Al pasar de RGB a CMYK es normal que verdes neón, azules eléctricos y naranjas intensos se apaguen ligeramente: las tintas físicas de imprenta no emiten luz como una pantalla."
+    },
+    {
+        "id": "ai_065",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Deshacer y Rehacer pasos",
+        "preguntas_frecuentes": [
+            "como deshacer un error o regresar atras en illustrator",
+            "como rehacer algo que deshice por accidente",
+            "por que ctrl y no rehace en illustrator y pone todo blanco y negro",
+            "cual es el atajo para rehacer en illustrator"
+        ],
+        "ruta_resumen": "Edición > Deshacer (Ctrl / Cmd + Z) / Edición > Rehacer (Mayús + Ctrl / Cmd + Z)",
+        "atajo_teclado": {
+            "windows": "Ctrl + Z (Deshacer) / Mayús + Ctrl + Z (Rehacer)",
+            "mac": "Cmd + Z (Deshacer) / Mayús + Cmd + Z (Rehacer)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "titulo_corto": "Elegir Deshacer o Rehacer",
+                "texto": "Haz clic en 'Deshacer' (Ctrl/Cmd + Z) para revertir tu última acción, o en 'Rehacer' (Mayús + Ctrl/Cmd + Z) si retrocediste de más. También puedes revisar el panel Ventana > Historial para saltar varios pasos atrás de golpe.",
+                "media": "media/illustrator/ai_065_deshacer_rehacer.webp",
+                "confirmacion": "¡Listo, ya corregí mi paso!",
+                "rescate": {
+                    "etiqueta": "Presioné Ctrl + Y para rehacer y todo se puso en líneas blanco y negro",
+                    "aviso": "En Illustrator, Ctrl/Cmd + Y NO es Rehacer, sino la vista Contornear (rayos X). Vuelve a presionar Ctrl/Cmd + Y o usa la guía de rescate.",
+                    "guia_rescate_id": "ai_115"
+                }
+            }
+        ],
+        "consejo_profe": "Recuerda la diferencia clave con Office: en los programas de Adobe, Rehacer siempre lleva la tecla Mayús (Mayús + Ctrl/Cmd + Z)."
+    },
+    {
+        "id": "ai_066",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Pegar delante y Pegar detrás (duplicar en la misma posición exacta)",
+        "preguntas_frecuentes": [
+            "como pegar un objeto exactamente encima del original",
+            "como pegar una figura justo detras de otra",
+            "donde esta pegar delante y pegar detras en illustrator",
+            "como duplicar una forma en el mismo lugar sin que se mueva al centro",
+            "atajo ctrl f y ctrl b en illustrator"
+        ],
+        "ruta_resumen": "Edición > Pegar delante (Ctrl / Cmd + F) / Edición > Pegar detrás (Ctrl / Cmd + B)",
+        "atajo_teclado": {
+            "windows": "Ctrl + F (Delante) / Ctrl + B (Detrás)",
+            "mac": "Cmd + F (Delante) / Cmd + B (Detrás)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Primero copia tu objeto con Ctrl/Cmd + C. ¿Dónde quieres colocar la copia exacta?",
+                "ramas": [
+                    {
+                        "id_rama": "pegar_delante",
+                        "etiqueta_boton": "Exactamente encima del objeto seleccionado (Pegar delante)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Pegar delante (Ctrl / Cmd + F)",
+                                "texto": "Con el objeto de referencia seleccionado, haz clic en 'Pegar delante' (Ctrl/Cmd + F). La copia caerá en las mismas coordenadas exactas y un nivel por encima del objeto seleccionado.",
+                                "media": "media/illustrator/ai_066_delante.webp",
+                                "confirmacion": "¡Copia pegada exactamente delante!",
+                                "rescate": {
+                                    "etiqueta": "No noto si se pegó algo porque se ve igual",
+                                    "aviso": "Como cae exactamente en las mismas coordenadas, queda tapando al original. Revisa el panel Capas (F7) o muévelo un poco / cambia su color para verificar la copia.",
+                                    "guia_rescate_id": "ai_029"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "pegar_detras",
+                        "etiqueta_boton": "Exactamente detrás del objeto seleccionado (Pegar detrás)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Pegar detrás (Ctrl / Cmd + B)",
+                                "texto": "Con el objeto de referencia seleccionado, haz clic en 'Pegar detrás' (Ctrl/Cmd + B). La copia aparecerá en las mismas coordenadas pero justo por debajo (ideal para sombras o contornos traseros).",
+                                "media": "media/illustrator/ai_066_detras.webp",
+                                "confirmacion": "¡Copia pegada exactamente detrás!",
+                                "rescate": {
+                                    "etiqueta": "La opción aparece en gris y no me deja hacer clic",
+                                    "aviso": "Primero debes copiar (Ctrl/Cmd + C) o cortar (Ctrl/Cmd + X) un objeto seleccionado con la flecha negra (V) para que haya algo en el portapapeles.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Ctrl/Cmd + C seguido de Ctrl/Cmd + B es el truco más rápido para crear una sombra dura detrás de un texto o logotipo: solo desplaza la copia trasera con las flechas del teclado y cámbiale el color."
+    },
+    {
+        "id": "ai_067",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Pegar en el mismo lugar (en otra capa o en otra mesa de trabajo)",
+        "preguntas_frecuentes": [
+            "como pegar un objeto en la misma posicion exacta en otra mesa de trabajo",
+            "como mover un logo a otra pagina sin perder sus coordenadas",
+            "donde esta pegar en el mismo lugar",
+            "diferencia entre pegar normal y pegar en el mismo lugar"
+        ],
+        "ruta_resumen": "Edición > Pegar en el mismo lugar (Mayús + Ctrl / Cmd + V)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + V",
+            "mac": "Mayús + Cmd + V"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "titulo_corto": "Seleccionar la mesa o capa destino y Pegar en el mismo lugar",
+                "texto": "Copia tu elemento (Ctrl/Cmd + C), haz clic en la otra mesa de trabajo (o selecciona la capa destino en Capas) y elige 'Pegar en el mismo lugar' (Mayús + Ctrl/Cmd + V). El objeto caerá en las mismas coordenadas exactas.",
+                "media": "media/illustrator/ai_067_mismo_lugar.webp",
+                "confirmacion": "¡Pegado en las mismas coordenadas!",
+                "rescate": {
+                    "etiqueta": "Se pegó de nuevo en la hoja anterior y no en la nueva",
+                    "aviso": "Debes activar primero la mesa de trabajo destino haciendo un clic sobre su área vacía (o eligiéndola en el panel Mesas de trabajo) antes de pulsar Mayús + Ctrl/Cmd + V.",
+                    "guia_rescate_id": "ai_030"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres trasladar un elemento a otra capa conservando su posición exacta, usa Cortar (Ctrl/Cmd + X), haz clic en la nueva capa del panel Capas (F7) y pulsa Mayús + Ctrl/Cmd + V."
+    },
+    {
+        "id": "ai_068",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Pegar en todas las mesas de trabajo",
+        "preguntas_frecuentes": [
+            "como poner el mismo logo o encabezado en todas las paginas a la vez",
+            "pegar un pie de pagina en todas las mesas de trabajo de illustrator",
+            "donde esta pegar en todas las mesas de trabajo",
+            "repetir un marco o fondo en todas mis hojas automaticamente"
+        ],
+        "ruta_resumen": "Edición > Pegar en todas las mesas de trabajo (Alt / Opción + Mayús + Ctrl / Cmd + V)",
+        "atajo_teclado": {
+            "windows": "Alt + Mayús + Ctrl + V",
+            "mac": "Opción + Mayús + Cmd + V"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "titulo_corto": "Copiar una vez y pegar en todas las mesas",
+                "texto": "Coloca tu logo, marco o pie de página en su lugar exacto en la Mesa 1, cópialo (Ctrl/Cmd + C) y haz clic en 'Pegar en todas las mesas de trabajo' (Alt/Opción + Mayús + Ctrl/Cmd + V). Illustrator lo replicará en la misma posición de cada hoja.",
+                "media": "media/illustrator/ai_068_todas_mesas.webp",
+                "confirmacion": "¡Ya apareció en todas mis mesas!",
+                "rescate": {
+                    "etiqueta": "Me quedó duplicado dos veces en la primera hoja",
+                    "aviso": "Si usaste Copiar (Ctrl/Cmd + C), también pegará una copia encima de la Mesa 1. Usa Cortar (Ctrl/Cmd + X) antes de 'Pegar en todas las mesas de trabajo' para que quede una sola copia limpia por hoja.",
+                    "guia_rescate_id": "ai_030"
+                }
+            }
+        ],
+        "consejo_profe": "Antes de usarlo, verifica que todas tus mesas de trabajo tengan el mismo tamaño y orientación; si usas Cortar (Ctrl/Cmd + X) antes de este comando, evitas dejar elementos duplicados en la página 1."
+    },
+    {
+        "id": "ai_069",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Buscar y reemplazar texto en todo el documento",
+        "preguntas_frecuentes": [
+            "como buscar una palabra en todo mi archivo de illustrator",
+            "como cambiar una palabra repetida por otra automaticamente",
+            "donde esta buscar y reemplazar texto",
+            "corregir un nombre o fecha en varias mesas de trabajo a la vez"
+        ],
+        "ruta_resumen": "Edición > Buscar y reemplazar...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "titulo_corto": "Escribir palabra a buscar y reemplazar",
+                "texto": "Haz clic en 'Buscar y reemplazar...'. Escribe el término original en 'Buscar:' y el texto nuevo en 'Reemplazar con:'. Pulsa 'Buscar' para revisar coincidencia por coincidencia o 'Reemplazar todo' para cambiarlo en todo el documento.",
+                "media": "media/illustrator/ai_069_buscar_reemplazar.webp",
+                "confirmacion": "¡Ya reemplacé el texto!",
+                "rescate": {
+                    "etiqueta": "No encuentra una palabra que sí estoy viendo en mi diseño",
+                    "aviso": "Asegúrate de que ese texto no esté en una capa bloqueada/oculta (marca 'Comprobar capas bloqueadas' si aplica) y que siga siendo texto editable (si ya fue convertido a contornos, Illustrator lo ve como dibujo y no como texto).",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "También puedes usar esta herramienta para eliminar dobles espacios accidentales: escribe dos espacios en 'Buscar:' y un solo espacio en 'Reemplazar con:', luego pulsa 'Reemplazar todo'."
+    },
+    {
+        "id": "ai_070",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Revisar ortografía en tu diseño",
+        "preguntas_frecuentes": [
+            "como revisar la ortografia en illustrator",
+            "activar corrector ortografico para encontrar errores en carteles",
+            "donde esta revisar ortografia en illustrator",
+            "illustrator me marca todas las palabras en español como error"
+        ],
+        "ruta_resumen": "Edición > Revisar ortografía... (Ctrl / Cmd + I)",
+        "atajo_teclado": {
+            "windows": "Ctrl + I",
+            "mac": "Cmd + I"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "titulo_corto": "Iniciar la revisión y aplicar correcciones",
+                "texto": "Haz clic en 'Revisar ortografía...' (o presiona Ctrl/Cmd + I) y pulsa el botón 'Iniciar'. Revisa cada palabra resaltada, elige la sugerencia correcta y presiona 'Cambiar' (o 'Ignorar' si es un nombre propio).",
+                "media": "media/illustrator/ai_070_ortografia.webp",
+                "confirmacion": "¡Ortografía revisada!",
+                "rescate": {
+                    "etiqueta": "Me marca casi todas las palabras correctas en español como si estuvieran mal",
+                    "aviso": "Tu caja de texto tiene asignado el idioma Inglés. Selecciona tus textos, abre el panel Carácter (Ctrl/Cmd + T) y cambia el desplegable inferior de Idioma a 'Español'.",
+                    "guia_rescate_id": "ai_044"
+                }
+            }
+        ],
+        "consejo_profe": "Revisa siempre la ortografía ANTES de convertir textos a contornos o exportar tu entrega final; si prefieres ver subrayados rojos mientras escribes, activa 'Edición > Revisar ortografía > Revisión ortográfica automática'."
+    },
+    {
+        "id": "ai_071",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Volver a colorear ilustración (Rueda cromática y Recoloración generativa IA)",
+        "preguntas_frecuentes": [
+            "como cambiar toda la paleta de colores de una ilustracion a la vez",
+            "donde esta volver a colorear ilustracion",
+            "como probar diferentes combinaciones de colores automaticamente con ia",
+            "cambiar el tono o saturacion de varios vectores juntos",
+            "usar recoloracion generativa en illustrator 2026"
+        ],
+        "ruta_resumen": "Edición > Editar colores > Volver a colorear ilustración...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "ref": "ai_base_menu_edicion_colores"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Con tus objetos seleccionados, entra a 'Volver a colorear ilustración...'. ¿Cómo quieres explorar nuevos colores?",
+                "ramas": [
+                    {
+                        "id_rama": "recolorear_rueda",
+                        "etiqueta_boton": "Girar la rueda cromática o copiar colores de otra imagen (Volver a colorear)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Rotar la rueda de color y ajustar brillo/saturación",
+                                "texto": "En la pestaña 'Volver a colorear', arrastra el círculo más grande de la rueda cromática para rotar toda tu paleta en armonía, usa el 'Selector de temas de color' para absorber la paleta de una foto del lienzo, o pulsa el botón aleatorio de orden de colores.",
+                                "media": "media/illustrator/ai_071_rueda.webp",
+                                "confirmacion": "¡Ya probé mi nueva paleta!",
+                                "rescate": {
+                                    "etiqueta": "No aparece la rueda o el menú estaba en gris",
+                                    "aviso": "Primero debes seleccionar todos los vectores que deseas recolorear con la flecha negra (V). Si los cambios no se ven en vivo, revisa que no estén bloqueados.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "recolorear_ia",
+                        "etiqueta_boton": "Pedirle paletas temáticas con texto a la IA (Recoloración generativa)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Describir el ambiente o paleta y comparar variaciones",
+                                "texto": "Cambia a la pestaña 'Recoloración generativa', escribe una idea en español (ej. 'atardecer cálido vintage' o 'neón futurista nocturno'), añade colores guía si quieres y pulsa 'Generar' para alternar entre las 4 variaciones automáticas.",
+                                "media": "media/illustrator/ai_071_ia_colores.webp",
+                                "confirmacion": "¡Paleta generada con IA!",
+                                "rescate": {
+                                    "etiqueta": "No me deja pulsar Generar en Recoloración generativa",
+                                    "aviso": "La Recoloración generativa requiere conexión a internet y sesión iniciada en Creative Cloud. Si estás sin conexión, usa la pestaña 'Volver a colorear' con la rueda cromática.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Haz una copia de tu ilustración a un lado de la mesa de trabajo antes de abrir 'Volver a colorear...' para poder comparar tu versión original con tus nuevas propuestas cromáticas."
+    },
+    {
+        "id": "ai_072",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Convertir colores (Escala de grises, CMYK, RGB o Invertir colores)",
+        "preguntas_frecuentes": [
+            "como pasar un logotipo o ilustracion a escala de grises blanco y negro",
+            "donde esta convertir a escala de grises en illustrator",
+            "como invertir los colores de un vector",
+            "como ajustar brillo contraste o saturacion de vectores en editar colores"
+        ],
+        "ruta_resumen": "Edición > Editar colores > Convertir a escala de grises / CMYK / RGB",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_edicion"
+            },
+            {
+                "ref": "ai_base_menu_edicion_colores"
+            },
+            {
+                "titulo_corto": "Elegir la conversión de color deseada",
+                "texto": "Con tus objetos seleccionados, elige 'Convertir a escala de grises' (ideal para versiones monocromáticas de logos), 'Convertir a CMYK', 'Convertir a RGB', 'Invertir colores' o 'Ajustar equilibrio de colores...' para afinar canales.",
+                "media": "media/illustrator/ai_072_convertir_colores.webp",
+                "confirmacion": "¡Colores convertidos!",
+                "rescate": {
+                    "etiqueta": "La opción 'Convertir a CMYK' o 'Convertir a RGB' está en gris",
+                    "aviso": "Solo puedes convertir objetos hacia el modo de color que tiene activo el documento (por ejemplo, 'Convertir a CMYK' solo se activa si tu archivo está en CMYK). Verifica el modo de color del documento.",
+                    "guia_rescate_id": "ai_064"
+                }
+            }
+        ],
+        "consejo_profe": "Si entregas un manual de identidad corporativa, duplica tu logotipo a color y aplica 'Convertir a escala de grises' en la copia para validar rápido que el diseño mantiene buen contraste sin color."
+    },
+    {
+        "id": "ai_073",
+        "programa": "illustrator",
+        "categoria": "Menú Edición",
+        "titulo": "Preferencias / Ajustes y Métodos abreviados (Unidades, Interfaz y Atajos)",
+        "preguntas_frecuentes": [
+            "donde estan las preferencias o ajustes de illustrator",
+            "como cambiar el color de la interfaz de oscuro a claro en illustrator",
+            "como cambiar las unidades por defecto para siempre",
+            "como cambiar cuanto se mueven los objetos con las flechas del teclado",
+            "donde configurar metodos abreviados de teclado"
+        ],
+        "ruta_resumen": "Edición > Preferencias (Win) / Illustrator > Ajustes (Mac) — Atajo: Ctrl / Cmd + K",
+        "atajo_teclado": {
+            "windows": "Ctrl + K (Preferencias) / Alt + Mayús + Ctrl + K (Atajos)",
+            "mac": "Cmd + K (Ajustes) / Opción + Mayús + Cmd + K (Atajos)"
+        },
+        "pasos": [
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "La ubicación de Preferencias/Ajustes cambia según tu sistema operativo (el atajo rápido es Ctrl/Cmd + K). ¿Qué equipo estás usando?",
+                "ramas": [
+                    {
+                        "id_rama": "preferencias_windows",
+                        "etiqueta_boton": "Windows (Edición > Preferencias)",
+                        "pasos": [
+                            {
+                                "ref": "ai_base_menu_edicion"
+                            },
+                            {
+                                "titulo_corto": "Entrar a Preferencias en Windows",
+                                "texto": "Baja hasta el final del menú Edición, coloca el cursor sobre 'Preferencias' y elige 'Generales...' (o presiona Ctrl + K). En la columna izquierda puedes configurar 'Unidades', 'Interfaz de usuario' (tema claro/oscuro), 'Incrementos de teclado' o 'Escalar trazos y efectos'. Para atajos entra a 'Edición > Métodos abreviados de teclado...'.",
+                                "media": "media/illustrator/ai_073_pref_win.webp",
+                                "confirmacion": "¡Ya abrí y ajusté mis Preferencias!",
+                                "rescate": {
+                                    "etiqueta": "Solo quiero cambiar las unidades de este archivo actual sin tocar todo Illustrator",
+                                    "aviso": "Para cambiar únicamente las unidades y el sangrado del documento actual, entra a Archivo > Ajustar documento.",
+                                    "guia_rescate_id": "ai_063"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "ajustes_mac",
+                        "etiqueta_boton": "macOS (Illustrator > Ajustes)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Abrir Ajustes desde el menú Illustrator en Mac",
+                                "texto": "En macOS NO está en Edición: haz clic en la palabra 'Illustrator' (junto a la manzana en la esquina superior izquierda), baja a 'Ajustes' y elige 'Generales...' (o presiona Cmd + K). Ahí puedes ajustar 'Unidades', 'Interfaz de usuario' y 'Incrementos de teclado'. Para atajos entra a 'Edición > Métodos abreviados de teclado...'.",
+                                "media": "media/illustrator/ai_073_pref_mac.webp",
+                                "confirmacion": "¡Ya abrí y ajusté mis Preferencias en Mac!",
+                                "rescate": {
+                                    "etiqueta": "Solo quiero cambiar las unidades del documento que tengo abierto",
+                                    "aviso": "Puedes cambiar las unidades solo de este proyecto desde Archivo > Ajustar documento (Opción + Cmd + P).",
+                                    "guia_rescate_id": "ai_063"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "En 'Generales' de Preferencias/Ajustes te conviene activar 'Cambiar escala de vértices' y 'Cambiar escala de trazos y efectos' si trabajas con logotipos, para que no se deformen al reducirlos."
     }
 ]
