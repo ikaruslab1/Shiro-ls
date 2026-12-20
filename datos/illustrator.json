@@ -3511,5 +3511,1100 @@
             }
         ],
         "consejo_profe": "En 'Generales' de Preferencias/Ajustes te conviene activar 'Cambiar escala de vértices' y 'Cambiar escala de trazos y efectos' si trabajas con logotipos, para que no se deformen al reducirlos."
+    },
+    {
+        "id": "ai_074",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Transformar y Volver a transformar (Mover, Rotar, Reflejar, Escalar y repetir en serie)",
+        "preguntas_frecuentes": [
+            "como mover o girar un objeto con medidas o grados exactos",
+            "como repetir la ultima transformacion o duplicado en fila",
+            "para que sirve ctrl d o volver a transformar en illustrator",
+            "como hacer copias espaciadas igualitas automaticamente",
+            "donde esta transformar individualmente en illustrator"
+        ],
+        "ruta_resumen": "Objeto > Transformar > Mover / Rotar / Escalar / Volver a transformar (Ctrl / Cmd + D)",
+        "atajo_teclado": {
+            "windows": "Ctrl + D (Volver a transformar) / Alt + Mayús + Ctrl + D (Transformar individualmente)",
+            "mac": "Cmd + D (Volver a transformar) / Opción + Mayús + Cmd + D (Transformar individualmente)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Transformar'. ¿Qué necesitas hacer con tu objeto seleccionado?",
+                "ramas": [
+                    {
+                        "id_rama": "transformar_exacto",
+                        "etiqueta_boton": "Mover, rotar, reflejar o escalar con valores numéricos exactos",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir la transformación y usar 'OK' o 'Copiar'",
+                                "texto": "Elige 'Mover...', 'Rotar...', 'Reflejar...', 'Escalar...' o 'Transformar individualmente...'. Activa 'Previsualizar' para ver el cambio en vivo, escribe tus valores exactos y pulsa 'OK' (para aplicar al original) o 'Copiar' (para crear un duplicado transformado).",
+                                "media": "media/illustrator/ai_074_transformar.webp",
+                                "confirmacion": "¡Transformación aplicada!",
+                                "rescate": {
+                                    "etiqueta": "Quiero cambiar el punto central desde donde gira o escala",
+                                    "aviso": "Para elegir libremente el punto de pivote con un clic sobre el lienzo, usa las herramientas Rotar (R) o Reflejar (O) en la barra izquierda.",
+                                    "guia_rescate_id": "ai_014"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "repetir_transformacion",
+                        "etiqueta_boton": "Repetir automáticamente la última acción o duplicado en serie (Ctrl / Cmd + D)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Volver a transformar varias veces",
+                                "texto": "Después de duplicar un objeto arrastrando con Alt/Opción (o usando el botón 'Copiar' en Transformar), SIN deseleccionarlo entra a 'Objeto > Transformar > Volver a transformar' o presiona varias veces Ctrl + D (Win) / Cmd + D (Mac) para crear la serie perfecta.",
+                                "media": "media/illustrator/ai_074_repetir.webp",
+                                "confirmacion": "¡Ya creé mi serie repetida!",
+                                "rescate": {
+                                    "etiqueta": "Presiono Ctrl/Cmd + D pero no duplica, solo mueve el objeto",
+                                    "aviso": "Volver a transformar repite exactamente tu última acción: si solo moviste el objeto, lo volverá a mover; si lo duplicaste (con Alt/Opción + arrastrar o 'Copiar'), lo volverá a duplicar.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "'Transformar individualmente...' es oro puro cuando tienes muchos elementos seleccionados y quieres rotar o escalar cada uno sobre su propio eje en lugar de moverlos todos como un bloque."
+    },
+    {
+        "id": "ai_075",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Organizar (Traer al frente, Hacia adelante, Hacia atrás y Enviar detrás)",
+        "preguntas_frecuentes": [
+            "como mandar una imagen o fondo hacia atras",
+            "como poner un texto o figura encima de otra",
+            "donde esta traer al frente y enviar detras en illustrator",
+            "mi figura quedo tapada por el fondo y quiero subirla",
+            "cambiar el orden de apilamiento de objetos"
+        ],
+        "ruta_resumen": "Objeto > Organizar > Traer al frente / Hacia adelante / Hacia atrás / Enviar detrás",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + ] (Al frente) / Mayús + Ctrl + [ (Detrás)",
+            "mac": "Mayús + Cmd + ] (Al frente) / Mayús + Cmd + [ (Detrás)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Elegir la posición en el apilamiento",
+                "texto": "Con tu objeto seleccionado, coloca el cursor sobre 'Organizar' y elige 'Traer al frente' (hasta arriba de su capa), 'Hacia adelante' (un nivel arriba), 'Hacia atrás' (un nivel abajo) o 'Enviar detrás' (hasta el fondo de su capa). También funciona con clic derecho > Organizar.",
+                "media": "media/illustrator/ai_075_organizar.webp",
+                "confirmacion": "¡Ya acomodé el orden de mi objeto!",
+                "rescate": {
+                    "etiqueta": "Lo mandé al frente pero sigue debajo de otro elemento",
+                    "aviso": "'Organizar' solo mueve objetos dentro de su misma capa. Si el otro elemento está en una capa superior, abre el panel Capas (F7) y arrastra tu objeto o su capa hacia arriba.",
+                    "guia_rescate_id": "ai_029"
+                }
+            }
+        ],
+        "consejo_profe": "En teclados en español los corchetes ] y [ a veces cambian de posición; si el atajo no responde, usa clic derecho directamente sobre el objeto > 'Organizar'."
+    },
+    {
+        "id": "ai_076",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Agrupar y Desagrupar objetos",
+        "preguntas_frecuentes": [
+            "como agrupar varias figuras para moverlas juntas",
+            "como desagrupar o separar un vector descargado",
+            "donde esta agrupar y desagrupar en illustrator",
+            "atajo ctrl g para juntar elementos",
+            "no me deja separar un dibujo que esta unido"
+        ],
+        "ruta_resumen": "Objeto > Agrupar (Ctrl / Cmd + G) / Objeto > Desagrupar (Mayús + Ctrl / Cmd + G)",
+        "atajo_teclado": {
+            "windows": "Ctrl + G (Agrupar) / Mayús + Ctrl + G (Desagrupar)",
+            "mac": "Cmd + G (Agrupar) / Mayús + Cmd + G (Desagrupar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres unir varios elementos en un grupo o separarlos?",
+                "ramas": [
+                    {
+                        "id_rama": "agrupar_objetos",
+                        "etiqueta_boton": "Mantener varios elementos juntos (Agrupar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Seleccionar todos los elementos y Agrupar",
+                                "texto": "Selecciona con la flecha negra (V) todas las piezas que deseas mantener unidas y haz clic en 'Agrupar' (Ctrl/Cmd + G). A partir de ahora se moverán, escalarán y alinearán como una sola unidad.",
+                                "media": "media/illustrator/ai_076_agrupar.webp",
+                                "confirmacion": "¡Elementos agrupados!",
+                                "rescate": {
+                                    "etiqueta": "Quiero editar una sola pieza del grupo sin tener que desagrupar todo",
+                                    "aviso": "Haz doble clic sobre el grupo con la flecha negra (V) para entrar al Modo de aislamiento (y Esc para salir), o usa la herramienta Selección de grupos.",
+                                    "guia_rescate_id": "ai_003"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "desagrupar_objetos",
+                        "etiqueta_boton": "Separar las piezas de un grupo (Desagrupar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Desagrupar (y repetir si hay subgrupos)",
+                                "texto": "Selecciona el grupo y haz clic en 'Desagrupar' (Mayús + Ctrl/Cmd + G). Luego haz clic en una zona vacía del lienzo antes de intentar mover una sola pieza. Si sigue unido, repite el comando por si había grupos dentro de grupos.",
+                                "media": "media/illustrator/ai_076_desagrupar.webp",
+                                "confirmacion": "¡Piezas separadas!",
+                                "rescate": {
+                                    "etiqueta": "La opción Desagrupar está en gris pero las piezas siguen pegadas",
+                                    "aviso": "Es posible que no sea un grupo normal, sino una Máscara de recorte o un Trazado compuesto. Revisa la esquina superior izquierda (o el panel Capas) para ver qué tipo de objeto es.",
+                                    "guia_rescate_id": "ai_093"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Al agrupar objetos que estaban en capas diferentes, Illustrator los moverá todos a la capa del objeto más alto; acostúmbrate a agrupar elementos que pertenezcan a la misma capa."
+    },
+    {
+        "id": "ai_077",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Bloquear selección y Desbloquear todo",
+        "preguntas_frecuentes": [
+            "como bloquear un fondo o boceto para no moverlo por accidente",
+            "como desbloquear un objeto que no me deja seleccionar",
+            "donde esta bloquear y desbloquear todo en illustrator",
+            "atajo ctrl 2 para fijar una imagen en el lienzo"
+        ],
+        "ruta_resumen": "Objeto > Bloquear > Selección (Ctrl / Cmd + 2) / Objeto > Desbloquear todo (Alt / Opción + Ctrl / Cmd + 2)",
+        "atajo_teclado": {
+            "windows": "Ctrl + 2 (Bloquear) / Alt + Ctrl + 2 (Desbloquear todo)",
+            "mac": "Cmd + 2 (Bloquear) / Opción + Cmd + 2 (Desbloquear todo)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres inmovilizar un objeto o liberar objetos bloqueados?",
+                "ramas": [
+                    {
+                        "id_rama": "bloquear_objeto",
+                        "etiqueta_boton": "Inmovilizar el objeto seleccionado (Bloquear)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Bloquear tu selección actual",
+                                "texto": "Selecciona el fondo o imagen de referencia con la flecha negra (V), entra a 'Objeto > Bloquear > Selección' (o presiona Ctrl/Cmd + 2). Ya no se moverá ni se seleccionará al arrastrar encima.",
+                                "media": "media/illustrator/ai_077_bloquear.webp",
+                                "confirmacion": "¡Objeto bloqueado!",
+                                "rescate": {
+                                    "etiqueta": "Quiero bloquear toda una capa completa y no solo una figura",
+                                    "aviso": "Abre el panel Capas (F7) y haz clic en el recuadro vacío junto al ícono del ojo de esa capa para ponerle un candado.",
+                                    "guia_rescate_id": "ai_029"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "desbloquear_todo",
+                        "etiqueta_boton": "Liberar objetos bloqueados (Desbloquear todo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Desbloquear todo",
+                                "texto": "Haz clic en 'Objeto > Desbloquear todo' (o presiona Alt/Opción + Ctrl/Cmd + 2). Todos los objetos bloqueados individualmente volverán a estar editables y seleccionados.",
+                                "media": "media/illustrator/ai_077_desbloquear.webp",
+                                "confirmacion": "¡Ya quedaron desbloqueados!",
+                                "rescate": {
+                                    "etiqueta": "'Desbloquear todo' aparece en gris pero sigo sin poder tocar el objeto",
+                                    "aviso": "Entonces el candado está puesto sobre la CAPA completa (no sobre el objeto suelto). Abre el panel Capas (F7) y haz clic en el ícono del candado para quitarlo.",
+                                    "guia_rescate_id": "ai_029"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "También puedes desbloquear UN solo objeto sin soltar todos los demás: abre el panel Capas (F7), despliega la flechita de tu capa y quita únicamente el candado de ese elemento."
+    },
+    {
+        "id": "ai_078",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Ocultar selección y Mostrar todo",
+        "preguntas_frecuentes": [
+            "como ocultar temporalmente un objeto que me estorba",
+            "escondi un dibujo con ctrl 3 y como lo vuelvo a mostrar",
+            "donde esta ocultar y mostrar todo en illustrator",
+            "desaparecio una figura y no la borre"
+        ],
+        "ruta_resumen": "Objeto > Ocultar > Selección (Ctrl / Cmd + 3) / Objeto > Mostrar todo (Alt / Opción + Ctrl / Cmd + 3)",
+        "atajo_teclado": {
+            "windows": "Ctrl + 3 (Ocultar) / Alt + Ctrl + 3 (Mostrar todo)",
+            "mac": "Cmd + 3 (Ocultar) / Opción + Cmd + 3 (Mostrar todo)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres esconder temporalmente un objeto o hacer visibles los que ocultaste?",
+                "ramas": [
+                    {
+                        "id_rama": "ocultar_objeto",
+                        "etiqueta_boton": "Esconder el objeto seleccionado (Ocultar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ocultar tu selección actual",
+                                "texto": "Con el elemento seleccionado, haz clic en 'Objeto > Ocultar > Selección' (o presiona Ctrl/Cmd + 3). El objeto desaparece de la vista sin borrarse para que puedas trabajar debajo con comodidad.",
+                                "media": "media/illustrator/ai_078_ocultar.webp",
+                                "confirmacion": "¡Objeto ocultado!",
+                                "rescate": {
+                                    "etiqueta": "Quiero ocultar toda una capa completa con muchos elementos",
+                                    "aviso": "Abre el panel Capas (F7) y haz clic sobre el ícono del ojo a la izquierda de esa capa.",
+                                    "guia_rescate_id": "ai_029"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "mostrar_todo",
+                        "etiqueta_boton": "Volver a ver lo que oculté (Mostrar todo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Mostrar todo",
+                                "texto": "Haz clic en 'Objeto > Mostrar todo' (o presiona Alt/Opción + Ctrl/Cmd + 3). Todos los objetos individuales ocultos volverán a aparecer en su lugar original.",
+                                "media": "media/illustrator/ai_078_mostrar.webp",
+                                "confirmacion": "¡Ya volvieron a aparecer!",
+                                "rescate": {
+                                    "etiqueta": "'Mostrar todo' está en gris pero mi dibujo sigue invisible",
+                                    "aviso": "Revisa el panel Capas (F7): es probable que la capa completa tenga apagado el ícono del ojo.",
+                                    "guia_rescate_id": "ai_029"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Antes de exportar o entregar un trabajo final, revisa tu panel Capas (F7) o pulsa Mostrar todo para asegurarte de no dejar bocetos ocultos innecesarios dentro del archivo."
+    },
+    {
+        "id": "ai_079",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Expandir (convertir rellenos, trazos, fusiones o calcos en vectores independientes)",
+        "preguntas_frecuentes": [
+            "donde esta la opcion expandir en illustrator",
+            "como convertir un trazo o degradado en formas vectoriales editables",
+            "como volver editables los pasos de una fusion o un calco de imagen",
+            "diferencia entre expandir y expandir apariencia",
+            "mi trazo se desproporciona al escalar y quiero expandirlo"
+        ],
+        "ruta_resumen": "Objeto > Expandir...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Elegir qué atributos expandir y confirmar",
+                "texto": "Con tu objeto seleccionado, haz clic en 'Expandir...'. En la ventana emergente deja marcadas las casillas que necesitas convertir en formas independientes ('Objeto', 'Relleno' y/o 'Trazo') y presiona 'OK'. Después puedes desagrupar (Mayús + Ctrl/Cmd + G) si deseas editar cada parte.",
+                "media": "media/illustrator/ai_079_expandir.webp",
+                "confirmacion": "¡Objeto expandido a vectores!",
+                "rescate": {
+                    "etiqueta": "La opción 'Expandir...' está en gris y no me deja hacer clic",
+                    "aviso": "Cuando el objeto tiene aplicado un efecto vivo (como Deformar, Pincel artístico, 3D o Sombra), primero debes usar 'Objeto > Expandir apariencia' justo debajo.",
+                    "guia_rescate_id": "ai_080"
+                }
+            }
+        ],
+        "consejo_profe": "Expandir es un paso definitivo (dejas de poder cambiar el grosor del trazo o los pasos de una fusión); guarda siempre una copia sin expandir fuera de la mesa de trabajo por si necesitas hacer cambios."
+    },
+    {
+        "id": "ai_080",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Expandir apariencia (volver definitivos efectos, pinceles, trazos variables y 3D)",
+        "preguntas_frecuentes": [
+            "donde esta expandir apariencia en illustrator",
+            "como convertir un efecto de deformar o pincel en vector normal editable",
+            "por que no puedo editar los nodos de un texto deformado o con pincel",
+            "convertir una linea de la herramienta anchura en forma cerrada",
+            "cuando usar expandir apariencia en vez de expandir"
+        ],
+        "ruta_resumen": "Objeto > Expandir apariencia",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Aplicar Expandir apariencia",
+                "texto": "Selecciona el objeto que tiene un efecto vivo, pincel artístico, perfil de anchura variable o apariencia múltiple y haz clic en 'Expandir apariencia'. El efecto se 'horneará' convirtiéndose en contornos vectoriales reales que ya puedes editar con la flecha blanca (A) o Buscatrazos.",
+                "media": "media/illustrator/ai_080_expandir_apariencia.webp",
+                "confirmacion": "¡Apariencia expandida a vectores!",
+                "rescate": {
+                    "etiqueta": "'Expandir apariencia' aparece en gris y no se puede pulsar",
+                    "aviso": "Eso significa que tu objeto no tiene efectos vivos ni pinceles activos (solo relleno/trazo simple). En ese caso usa 'Objeto > Expandir...' justo arriba, o revisa qué atributos tiene en el panel Apariencia (Mayús + F6).",
+                    "guia_rescate_id": "ai_079"
+                }
+            }
+        ],
+        "consejo_profe": "En muchos logotipos hechos con pinceles o efectos de desplazamiento, el flujo profesional para entrega final es: primero 'Expandir apariencia' y después 'Unificar' en el panel Buscatrazos para limpiar trazos superpuestos."
+    },
+    {
+        "id": "ai_081",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Rasterizar (convertir un vector en imagen de píxeles dentro del lienzo)",
+        "preguntas_frecuentes": [
+            "como rasterizar un objeto o efecto en illustrator",
+            "convertir un vector pesado en imagen de mapa de bits",
+            "donde esta la opcion rasterizar en illustrator",
+            "mi archivo va muy lento por tantos efectos y quiero rasterizar una capa"
+        ],
+        "ruta_resumen": "Objeto > Rasterizar...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Configurar resolución y fondo transparente al rasterizar",
+                "texto": "Con tu objeto seleccionado, haz clic en 'Rasterizar...'. Elige el Modelo de color (CMYK o RGB según tu proyecto), la Resolución ('Alta 300 ppp' para impresión o 'Pantalla 72 ppp' para digital), selecciona Fondo 'Transparente' para evitar un cuadro blanco y pulsa 'OK'.",
+                "media": "media/illustrator/ai_081_rasterizar.webp",
+                "confirmacion": "¡Objeto rasterizado!",
+                "rescate": {
+                    "etiqueta": "Me salió un recuadro blanco detrás o se ve pixelado",
+                    "aviso": "Presiona Ctrl/Cmd + Z para deshacer, vuelve a entrar a Rasterizar y asegúrate de marcar Fondo 'Transparente' y Resolución 'Alta (300 ppp)'.",
+                    "guia_rescate_id": "ai_065"
+                }
+            }
+        ],
+        "consejo_profe": "Al rasterizar pierdes la calidad infinita del vector (si lo agrandas se pixelará). Úsalo solo cuando necesites aligerar efectos muy pesados o convertir texturas antes de impresión, conservando una copia vectorial aparte."
+    },
+    {
+        "id": "ai_082",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Unir y Promediar trazados (cerrar nodos abiertos o alinear dos puntos)",
+        "preguntas_frecuentes": [
+            "como unir dos lineas sueltas o cerrar un trazado abierto",
+            "como juntar dos puntos de ancla en uno solo",
+            "donde esta unir trazados ctrl j en illustrator",
+            "como alinear exactamente dos nodos horizontal o verticalmente con promediar",
+            "mi figura no se cierra bien y quiero conectar los extremos"
+        ],
+        "ruta_resumen": "Objeto > Trazado > Unir (Ctrl / Cmd + J) / Objeto > Trazado > Promediar... (Alt / Opción + Ctrl / Cmd + J)",
+        "atajo_teclado": {
+            "windows": "Ctrl + J (Unir) / Alt + Ctrl + J (Promediar)",
+            "mac": "Cmd + J (Unir) / Opción + Cmd + J (Promediar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "ref": "ai_base_menu_objeto_trazado"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Primero selecciona los dos puntos extremos con la Flecha blanca (A). ¿Qué necesitas hacer con ellos?",
+                "ramas": [
+                    {
+                        "id_rama": "unir_nodos",
+                        "etiqueta_boton": "Conectar dos puntos abiertos en una sola línea continua (Unir)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ejecutar Unir (Ctrl / Cmd + J)",
+                                "texto": "Con los dos nodos extremos (o las dos líneas abiertas) seleccionados, haz clic en 'Unir' (o presiona Ctrl/Cmd + J). Illustrator dibujará el segmento faltante para conectarlos en un solo trazado cerrado o continuo.",
+                                "media": "media/illustrator/ai_082_unir.webp",
+                                "confirmacion": "¡Trazados unidos!",
+                                "rescate": {
+                                    "etiqueta": "Me sale un mensaje de error diciendo que seleccione dos puntos finales",
+                                    "aviso": "Asegúrate de seleccionar únicamente los dos puntos EXTREMOS (abiertos) con la Flecha blanca (A) y que las líneas no estén dentro de grupos distintos ni cerradas ya.",
+                                    "guia_rescate_id": "ai_002"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "promediar_nodos",
+                        "etiqueta_boton": "Alinear dos o más puntos en la misma posición exacta (Promediar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir eje Horizontal, Vertical o Ambos en Promediar",
+                                "texto": "Selecciona los nodos con la Flecha blanca (A) y haz clic en 'Promediar...' (Alt/Opción + Ctrl/Cmd + J). Elige 'Horizontal' (misma altura), 'Vertical' (misma columna) o 'Ambos' (los encimará exactamente en el mismo punto antes de unirlos con Ctrl/Cmd + J).",
+                                "media": "media/illustrator/ai_082_promediar.webp",
+                                "confirmacion": "¡Puntos promediados!",
+                                "rescate": {
+                                    "etiqueta": "Se movió toda mi figura completa en lugar de solo dos puntos",
+                                    "aviso": "Tenías todos los nodos seleccionados con la flecha negra. Cambia a la Flecha blanca (A) y rodea únicamente los puntos específicos que deseas alinear.",
+                                    "guia_rescate_id": "ai_002"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "El combo secreto para cerrar dos mitades simétricas sin dejar líneas raras es: selecciona los dos extremos con la Flecha blanca (A) → Promediar (Ambos) → Unir (Ctrl/Cmd + J)."
+    },
+    {
+        "id": "ai_083",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Contornear trazado (convertir una línea con grosor en forma rellena)",
+        "preguntas_frecuentes": [
+            "como convertir una linea o borde en una figura rellena",
+            "donde esta contornear trazado en illustrator",
+            "como expandir solo el grosor de un trazo para usar buscatrazos",
+            "preparar un icono de lineas para entregar como logo vectorial"
+        ],
+        "ruta_resumen": "Objeto > Trazado > Contornear trazado",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "ref": "ai_base_menu_objeto_trazado"
+            },
+            {
+                "titulo_corto": "Aplicar Contornear trazado",
+                "texto": "Selecciona tu línea o figura con borde usando la flecha negra (V) y haz clic en 'Contornear trazado'. El grosor del contorno se transformará automáticamente en una forma cerrada con Relleno que ya puedes recortar, fusionar o escalar sin perder proporción.",
+                "media": "media/illustrator/ai_083_contornear_trazado.webp",
+                "confirmacion": "¡Trazo convertido en forma!",
+                "rescate": {
+                    "etiqueta": "Mi línea tenía un pincel artístico o perfil variable y no quedó igual",
+                    "aviso": "Para trazos hechos con pinceles artísticos o herramienta Anchura, usa primero 'Objeto > Expandir apariencia' en lugar de Contornear trazado.",
+                    "guia_rescate_id": "ai_080"
+                }
+            }
+        ],
+        "consejo_profe": "Antes de entregar un logotipo o un conjunto de íconos construidos con líneas, aplica siempre 'Contornear trazado' (y luego Unificar en Buscatrazos) para garantizar que el grosor nunca cambie al escalarlo."
+    },
+    {
+        "id": "ai_084",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Desplazamiento de trazado (crear bordes de sticker, marcos o contornos paralelos)",
+        "preguntas_frecuentes": [
+            "como hacer el borde blanco alrededor de un sticker o calcomania",
+            "donde esta desplazamiento de trazado en illustrator",
+            "como crear una silueta mas grande o mas pequeña paralela a mi figura",
+            "hacer un contorno separado alrededor de un texto o logotipo"
+        ],
+        "ruta_resumen": "Objeto > Trazado > Desplazamiento...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "ref": "ai_base_menu_objeto_trazado"
+            },
+            {
+                "titulo_corto": "Definir distancia de desplazamiento y tipo de uniones",
+                "texto": "Con tu figura (o texto ya convertido a contornos) seleccionada, haz clic en 'Desplazamiento...'. Activa 'Previsualizar', escribe un número positivo para expandir hacia afuera (ej. 5 mm para un borde de sticker) o negativo para encoger hacia adentro (ej. -3 mm), elige Uniones 'Redondeada' si no quieres picos y pulsa 'OK'.",
+                "media": "media/illustrator/ai_084_desplazamiento.webp",
+                "confirmacion": "¡Ya creé mi borde desplazado!",
+                "rescate": {
+                    "etiqueta": "Me creó muchas siluetas separadas encima o quiero unirlas en un solo contorno de sticker",
+                    "aviso": "Sin deseleccionar las nuevas formas generadas, abre el panel Buscatrazos (Mayús + Ctrl/Cmd + F9) y pulsa 'Unificar' para fusionar todo el borde en una sola silueta limpia.",
+                    "guia_rescate_id": "ai_031"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres crear un borde de sticker que se actualice solo si cambias el texto, aplica Desplazamiento desde 'Efecto > Trazado > Desplazamiento...' en lugar del menú Objeto."
+    },
+    {
+        "id": "ai_085",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Simplificar trazado (reducir exceso de puntos de ancla y suavizar curvas)",
+        "preguntas_frecuentes": [
+            "como quitar el exceso de puntos de ancla en un vector",
+            "mi trazado tiene demasiados nodos despues de calco de imagen o lapiz",
+            "donde esta simplificar trazado en illustrator",
+            "limpiar y suavizar curvas con menos nodos automaticamente"
+        ],
+        "ruta_resumen": "Objeto > Trazado > Simplificar...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "ref": "ai_base_menu_objeto_trazado"
+            },
+            {
+                "titulo_corto": "Reducir nodos con el deslizador de Simplificar",
+                "texto": "Con tu trazado seleccionado, haz clic en 'Simplificar...'. En la pequeña barra flotante mueve el deslizador hacia la izquierda para reducir puntos de ancla (o pulsa el botón 'Simplificar automáticamente'), y haz clic en los tres puntos (...) si quieres ver el conteo exacto de puntos antes y después.",
+                "media": "media/illustrator/ai_085_simplificar.webp",
+                "confirmacion": "¡Trazado limpio y simplificado!",
+                "rescate": {
+                    "etiqueta": "Solo quiero arreglar una pequeña parte chueca y no toda la figura",
+                    "aviso": "Para suavizar únicamente una zona puntual pasando el cursor por encima, usa la herramienta 'Suavizar' dentro del grupo del Lápiz.",
+                    "guia_rescate_id": "ai_008"
+                }
+            }
+        ],
+        "consejo_profe": "Un buen vector profesional usa la menor cantidad de nodos posible: pasar 'Simplificar...' después de usar el Lápiz o Calco de imagen deja curvas mucho más limpias y fáciles de editar."
+    },
+    {
+        "id": "ai_086",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Dividir objetos debajo y Filas y columnas (cortar con líneas o crear retículas)",
+        "preguntas_frecuentes": [
+            "como cortar una figura usando una linea recta o curva encima",
+            "donde esta dividir objetos debajo en illustrator",
+            "como dividir un rectangulo en varias columnas y filas iguales con medianil",
+            "hacer una reticula editorial o cuadricula de cajas rapidamente",
+            "donde esta filas y columnas en illustrator"
+        ],
+        "ruta_resumen": "Objeto > Trazado > Dividir objetos debajo / Filas y columnas...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "ref": "ai_base_menu_objeto_trazado"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres usar una línea como cuchillo o dividir un rectángulo en retícula?",
+                "ramas": [
+                    {
+                        "id_rama": "dividir_objetos_debajo",
+                        "etiqueta_boton": "Cortar las figuras de abajo usando una línea encima (Dividir objetos debajo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Seleccionar únicamente la línea cortadora y dividir",
+                                "texto": "Dibuja una línea SIN relleno encima de las figuras que quieres cortar (asegúrate de que sobresalga por ambos lados). Selecciona ÚNICAMENTE esa línea superior con la flecha negra (V) y haz clic en 'Objeto > Trazado > Dividir objetos debajo'. La línea desaparecerá dejando todas las figuras de abajo cortadas.",
+                                "media": "media/illustrator/ai_086_dividir.webp",
+                                "confirmacion": "¡Figuras cortadas limpiamente!",
+                                "rescate": {
+                                    "etiqueta": "Me sale error diciendo que seleccione un único objeto",
+                                    "aviso": "A diferencia de Buscatrazos, aquí NO debes seleccionar todo: selecciona ÚNICAMENTE el trazado superior que actúa como navaja (y revisa que no tenga color de relleno).",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "filas_y_columnas",
+                        "etiqueta_boton": "Dividir un rectángulo en cajas iguales con márgenes (Filas y columnas)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Definir número de filas, columnas y medianil",
+                                "texto": "Selecciona un rectángulo del tamaño de tu área útil y haz clic en 'Objeto > Trazado > Filas y columnas...'. Activa 'Previsualizar', escribe el número de Filas y Columnas, ajusta el 'Medianil' (espacio entre cajas), marca 'Añadir guías' si la usarás como retícula editorial y pulsa 'OK'.",
+                                "media": "media/illustrator/ai_086_filas_columnas.webp",
+                                "confirmacion": "¡Ya creé mi retícula de filas y columnas!",
+                                "rescate": {
+                                    "etiqueta": "La opción 'Filas y columnas...' aparece en gris",
+                                    "aviso": "Este comando solo funciona cuando tienes seleccionado un objeto vectorial cerrado (como un rectángulo dibujado con M), no texto ni imágenes colocadas.",
+                                    "guia_rescate_id": "ai_010"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "'Filas y columnas...' con la casilla 'Añadir guías' es el truco más veloz en Illustrator para construir retículas modulares perfectas para carteles, catálogos o infografías."
+    },
+    {
+        "id": "ai_087",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Crear motivo / Patrón sin costuras (Pattern)",
+        "preguntas_frecuentes": [
+            "como hacer un patron repetitivo o estampado en illustrator",
+            "donde esta crear motivo en illustrator",
+            "como crear un fondo de tela o textura que se repita sin cortes",
+            "donde se guarda el motivo que acabo de crear",
+            "como editar o escalar un patron ya aplicado"
+        ],
+        "ruta_resumen": "Objeto > Motivo > Crear",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Configurar el mosaico y guardar en Muestras",
+                "texto": "Selecciona los elementos de tu patrón y entra a 'Objeto > Motivo > Crear'. En el panel Opciones de motivo elige el 'Tipo de azulejo' (Cuadrícula, Ladrillo por fila o Hexagonal), ajusta Anchura/Altura del cuadro azul para separar los elementos y haz clic en 'Hecho' en la barra superior gris. Tu nuevo patrón quedará guardado automáticamente en el panel Muestras.",
+                "media": "media/illustrator/ai_087_motivo.webp",
+                "confirmacion": "¡Ya creé y guardé mi motivo!",
+                "rescate": {
+                    "etiqueta": "Pulsé 'Hecho' y desapareció mi patrón; ¿cómo lo aplico ahora a una figura?",
+                    "aviso": "No se perdió: ahora es una muestra de relleno. Dibuja un rectángulo, abre Ventana > Muestras y haz clic en el cuadrito de tu nuevo motivo para rellenarlo.",
+                    "guia_rescate_id": "ai_035"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres achicar o agrandar el estampado dentro de un rectángulo sin cambiar el tamaño del rectángulo, usa la herramienta Escala (S), haz doble clic en su ícono y marca SOLO 'Transformar patrones' (desmarcando 'Transformar objetos')."
+    },
+    {
+        "id": "ai_088",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Repetir en vivo (Radial, Cuadrícula y Espejo)",
+        "preguntas_frecuentes": [
+            "como hacer un mandala o flor repitiendo en circulo automaticamente",
+            "como dibujar en simetria espejo en vivo en illustrator",
+            "donde esta objeto repetir radial cuadricula espejo",
+            "crear un patron de cuadricula editable con controles en pantalla",
+            "como soltar o salir del modo repetir espejo"
+        ],
+        "ruta_resumen": "Objeto > Repetir > Radial / Cuadrícula / Espejo",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Con tu figura seleccionada, coloca el cursor sobre 'Repetir'. ¿Qué tipo de repetición viva quieres crear?",
+                "ramas": [
+                    {
+                        "id_rama": "repetir_radial",
+                        "etiqueta_boton": "En círculo como flor, corona o mandala (Radial)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ajustar radio y número de instancias",
+                                "texto": "Elige 'Radial'. Arrastra el pequeño círculo superior para agrandar o reducir el radio, mueve el deslizador con flechitas a la derecha para sumar o restar copias, o arrastra el punto inferior para abrir un arco parcial.",
+                                "media": "media/illustrator/ai_088_radial.webp",
+                                "confirmacion": "¡Repetición radial lista!",
+                                "rescate": {
+                                    "etiqueta": "Quiero volver a separar o editar cada pieza por independiente",
+                                    "aviso": "Para editar la figura base en vivo haz doble clic sobre ella; si ya terminaste y quieres piezas sueltas definitivas, usa 'Objeto > Expandir...'.",
+                                    "guia_rescate_id": "ai_079"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "repetir_cuadricula",
+                        "etiqueta_boton": "En filas y columnas con espaciado interactivo (Cuadrícula)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Expandir área y ajustar separación de filas/columnas",
+                                "texto": "Elige 'Cuadrícula'. Arrastra las barras laterales e inferiores para añadir más columnas y filas, y mueve los pequeños deslizadores con flechas arriba y a la izquierda para acercar o alejar el espaciado entre copias.",
+                                "media": "media/illustrator/ai_088_cuadricula.webp",
+                                "confirmacion": "¡Cuadrícula en vivo creada!",
+                                "rescate": {
+                                    "etiqueta": "Quiero cambiar el tipo de fila alternada o ladrillo",
+                                    "aviso": "Con la repetición seleccionada, entra a 'Objeto > Repetir > Opciones...' (o mira el panel Propiedades) para cambiar el tipo de cuadrícula y voltear filas.",
+                                    "guia_rescate_id": "ai_026"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "repetir_espejo",
+                        "etiqueta_boton": "Simetría automática en tiempo real (Espejo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Dibujar de un lado y ver el reflejo instantáneo",
+                                "texto": "Elige 'Espejo'. Verás una línea vertical de eje simétrico: todo lo que dibujes o edites del lado izquierdo se reflejará en vivo del lado derecho. Arrastra los círculos de la línea central para mover o inclinar el eje, y presiona Esc para salir del modo de edición.",
+                                "media": "media/illustrator/ai_088_espejo.webp",
+                                "confirmacion": "¡Simetría en espejo lista!",
+                                "rescate": {
+                                    "etiqueta": "Salí del modo Espejo y ahora quiero seguir dibujando simétricamente",
+                                    "aviso": "Haz doble clic sobre tu dibujo reflejado con la flecha negra (V) para volver a entrar al modo de aislamiento del espejo y seguir agregando trazos.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Repetir en Espejo es fantástico para diseñar rostros, personajes, escudos e isotipos simétricos porque ves el equilibrio completo mientras trazas solo la mitad."
+    },
+    {
+        "id": "ai_089",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Fusión desde menú Objeto (Crear, Opciones de fusión y Reemplazar lomo)",
+        "preguntas_frecuentes": [
+            "donde esta objeto fusion crear en illustrator",
+            "como cambiar cuantos pasos o copias salen en una fusion",
+            "como hacer que una fusion siga una linea curva o letra con reemplazar lomo",
+            "hacer efecto de texto 3d fluido o gusano siguiendo una curva",
+            "como soltar o deshacer una fusion"
+        ],
+        "ruta_resumen": "Objeto > Fusión > Crear (Alt / Opción + Ctrl / Cmd + B) / Opciones de fusión...",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + B (Crear fusión) / Alt + Mayús + Ctrl + B (Soltar)",
+            "mac": "Opción + Cmd + B (Crear fusión) / Opción + Mayús + Cmd + B (Soltar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Fusión'. ¿Qué necesitas hacer?",
+                "ramas": [
+                    {
+                        "id_rama": "crear_fusion_menu",
+                        "etiqueta_boton": "Crear la transición entre dos o más objetos (o montarla en una curva)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Crear fusión o usar Reemplazar lomo",
+                                "texto": "Selecciona dos o más objetos y haz clic en 'Objeto > Fusión > Crear' (Alt/Opción + Ctrl/Cmd + B). Si quieres que esa fusión siga una curva o letra dibujada con Pluma, selecciona tanto la fusión como la línea curva y entra a 'Objeto > Fusión > Reemplazar lomo'.",
+                                "media": "media/illustrator/ai_089_crear.webp",
+                                "confirmacion": "¡Fusión creada!",
+                                "rescate": {
+                                    "etiqueta": "La opción 'Reemplazar lomo' aparece en gris",
+                                    "aviso": "Debes tener seleccionados exactamente DOS cosas: tu objeto de fusión ya creado + UN solo trazado abierto (sin rellenos extra ni grupos).",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "opciones_fusion",
+                        "etiqueta_boton": "Cambiar la cantidad de pasos intermedios o suavidad (Opciones de fusión)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ajustar Espaciado y Orientación",
+                                "texto": "Con tu fusión seleccionada, entra a 'Objeto > Fusión > Opciones de fusión...'. Activa 'Previsualizar', cambia Espaciado a 'Pasos especificados' (escribe cuántas copias intermedias quieres, ej. 8 o 100 para efecto fluido), elige la Orientación y presiona 'OK'.",
+                                "media": "media/illustrator/ai_089_opciones.webp",
+                                "confirmacion": "¡Pasos de fusión ajustados!",
+                                "rescate": {
+                                    "etiqueta": "Quiero controlar exactamente qué esquinas se conectan entre dos figuras",
+                                    "aviso": "Para elegir manualmente los puntos exactos de conexión entre figuras, utiliza la herramienta Fusión (tecla W) en la barra izquierda.",
+                                    "guia_rescate_id": "ai_022"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si quieres editar el color o tamaño de uno de los extremos de tu fusión sin soltarla, haz doble clic sobre la fusión o selecciona solo ese extremo con la Flecha blanca (A)."
+    },
+    {
+        "id": "ai_090",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Distorsión de envolvente (Deformación, Malla y Objeto superior)",
+        "preguntas_frecuentes": [
+            "como meter un texto dentro de la forma de un corazon circulo o silueta",
+            "donde esta distorsion de envolvente crear con objeto superior",
+            "como hacer texto psicodelico o retro deformado en illustrator",
+            "como editar el texto despues de meterlo en una envolvente",
+            "deformar un texto con malla editable"
+        ],
+        "ruta_resumen": "Objeto > Distorsión de envolvente > Crear con deformación / malla / objeto superior (Alt / Opción + Ctrl / Cmd + C)",
+        "atajo_teclado": {
+            "windows": "Alt + Mayús + Ctrl + W (Deformación) / Alt + Ctrl + M (Malla) / Alt + Ctrl + C (Objeto superior)",
+            "mac": "Opción + Mayús + Cmd + W (Deformación) / Opción + Cmd + M (Malla) / Opción + Cmd + C (Objeto superior)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Distorsión de envolvente'. ¿Cómo quieres moldear tu texto o ilustración?",
+                "ramas": [
+                    {
+                        "id_rama": "envolvente_deformacion",
+                        "etiqueta_boton": "Curvar con estilos predefinidos como Arco, Bandera o Pez (Con deformación)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir estilo y curvar en vivo",
+                                "texto": "Selecciona tu texto o grupo y elige 'Crear con deformación...'. Activa 'Previsualizar', prueba estilos como Arco, Bandera, Elevar o Inflar, ajusta los deslizadores de Curvar y Distorsión y pulsa 'OK'.",
+                                "media": "media/illustrator/ai_090_deformacion.webp",
+                                "confirmacion": "¡Deformación aplicada!",
+                                "rescate": {
+                                    "etiqueta": "Quiero cambiar la palabra escrita sin perder la deformación",
+                                    "aviso": "En la esquina superior izquierda (o en Propiedades) pulsa el botón 'Editar contenido' (ícono de estrella), corrige tu texto y vuelve a pulsar 'Editar envolvente'.",
+                                    "guia_rescate_id": "ai_026"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "envolvente_malla",
+                        "etiqueta_boton": "Deformar libremente jalando nodos como tela elástica (Con malla)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Definir filas/columnas y mover puntos con Flecha blanca",
+                                "texto": "Elige 'Crear con malla...', define pocas filas y columnas (ej. 3 × 3 para empezar) y pulsa 'OK'. Luego cambia a la Flecha blanca (A) para arrastrar los nodos y manejadores de la rejilla moldeando tu diseño libremente.",
+                                "media": "media/illustrator/ai_090_malla.webp",
+                                "confirmacion": "¡Malla envolvente moldeada!",
+                                "rescate": {
+                                    "etiqueta": "Arrastro con el ratón y se mueve todo entero en vez de deformarse",
+                                    "aviso": "Para deformar los puntos de la malla debes usar la Flecha blanca (Selección directa, tecla A), no la flecha negra.",
+                                    "guia_rescate_id": "ai_002"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "envolvente_objeto_superior",
+                        "etiqueta_boton": "Adaptar texto o vectores a la silueta de otra figura (Con objeto superior)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Poner la silueta ARRIBA del texto y aplicar Objeto superior",
+                                "texto": "Asegúrate de que tu figura contenedora esté ENCIMA del texto (si no, selecciónala y usa Objeto > Organizar > Traer al frente). Selecciona AMBOS (la figura arriba y el texto abajo) y pulsa 'Crear con objeto superior' (Alt/Opción + Ctrl/Cmd + C).",
+                                "media": "media/illustrator/ai_090_objeto_sup.webp",
+                                "confirmacion": "¡Texto adaptado a la silueta!",
+                                "rescate": {
+                                    "etiqueta": "Me dice error: 'El objeto superior debe ser un único trazado'",
+                                    "aviso": "Verifica dos cosas: 1) Que la figura silueta esté hasta ARRIBA (Traer al frente) y NO el texto arriba. 2) Que la silueta sea una sola forma vectorial simple (no un grupo ni una foto).",
+                                    "guia_rescate_id": "ai_075"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Cuando necesites que el texto distorsionado se convierta en vectores definitivos (por ejemplo para un logo), selecciona la envolvente y ve a 'Objeto > Distorsión de envolvente > Expandir'."
+    },
+    {
+        "id": "ai_091",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Entrelazar (hacer que figuras o letras pasen por encima y por debajo entre sí)",
+        "preguntas_frecuentes": [
+            "como entrelazar dos letras o anillos en illustrator",
+            "hacer que un aro pase por encima y por debajo de otro sin cortarlo",
+            "donde esta la opcion entrelazar o intertwine en illustrator 2026",
+            "como editar o deshacer un entrelazado"
+        ],
+        "ruta_resumen": "Objeto > Entrelazar > Crear",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Crear entrelazado y rodear los cruces a invertir",
+                "texto": "Selecciona con la flecha negra (V) los dos o más objetos (o textos) que se cruzan y haz clic en 'Objeto > Entrelazar > Crear'. Tu cursor cambiará a un lazo: haz clic o rodea con el lazo exactamente la zona de cruce que quieres mandar atrás o traer adelante.",
+                "media": "media/illustrator/ai_091_entrelazar.webp",
+                "confirmacion": "¡Figuras entrelazadas sin cortar nada!",
+                "rescate": {
+                    "etiqueta": "No me aparece la opción Entrelazar activa o quiero modificar un cruce después",
+                    "aviso": "Debes tener seleccionados al menos dos objetos superpuestos con la flecha negra (V). Para ajustar un entrelazado que ya habías creado, selecciónalo y ve a 'Objeto > Entrelazar > Editar' (o 'Soltar' para deshacerlo).",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Entrelazar mantiene tus objetos y textos 100% vivos y editables: ideal para monogramas, logotipos con letras cruzadas y cadenas sin tener que destruir formas con Buscatrazos."
+    },
+    {
+        "id": "ai_092",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Objetos en trazado (adjuntar y distribuir varios elementos sobre una curva)",
+        "preguntas_frecuentes": [
+            "donde esta objetos en trazado en el menu objeto",
+            "como pegar varios iconos o figuras siguiendo un circulo o curva",
+            "como rotar o cambiar el orden de objetos puestos sobre un trazado",
+            "como soltar elementos que adjunte a una curva"
+        ],
+        "ruta_resumen": "Objeto > Objetos en trazado > Adjuntar",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Adjuntar al trazado y ajustar posición/rotación",
+                "texto": "Selecciona tus objetos junto con la curva o círculo guía (con V) y haz clic en 'Objeto > Objetos en trazado > Adjuntar'. Usa los puntos circulares en pantalla para deslizar cada figura sobre la curva, cambiar su espaciado o ajustar el punto de anclaje desde el panel Propiedades.",
+                "media": "media/illustrator/ai_092_objetos_trazado.webp",
+                "confirmacion": "¡Objetos adjuntados al trazado!",
+                "rescate": {
+                    "etiqueta": "Quiero elegir interactivamente sobre qué curva se montan o moverlos visualmente",
+                    "aviso": "También puedes usar directamente la herramienta 'Objetos en trazado' en la barra lateral izquierda para ir tocando cada objeto y la curva de forma visual.",
+                    "guia_rescate_id": "ai_024"
+                }
+            }
+        ],
+        "consejo_profe": "Puedes modificar la curva guía después con la Flecha blanca (A) y todos los objetos adjuntados se reacomodarán automáticamente siguiendo la nueva forma."
+    },
+    {
+        "id": "ai_093",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Máscara de recorte (meter fotos o vectores dentro de una figura y soltar)",
+        "preguntas_frecuentes": [
+            "como meter una foto dentro de un circulo o figura en illustrator",
+            "como recortar una imagen con una forma vectorial",
+            "donde esta crear mascara de recorte ctrl 7",
+            "como quitar o soltar una mascara de recorte",
+            "por que mi mascara de recorte desaparecio toda la foto o salio mal"
+        ],
+        "ruta_resumen": "Objeto > Máscara de recorte > Crear (Ctrl / Cmd + 7) / Soltar (Alt / Opción + Ctrl / Cmd + 7)",
+        "atajo_teclado": {
+            "windows": "Ctrl + 7 (Crear) / Alt + Ctrl + 7 (Soltar)",
+            "mac": "Cmd + 7 (Crear) / Opción + Cmd + 7 (Soltar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Máscara de recorte'. ¿Quieres crear una máscara nueva o liberar una existente?",
+                "ramas": [
+                    {
+                        "id_rama": "crear_mascara_recorte",
+                        "etiqueta_boton": "Recortar una foto o vector dentro de una figura (Crear)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Colocar la figura ventana ARRIBA y pulsar Crear (Ctrl / Cmd + 7)",
+                                "texto": "Coloca la figura que hará de 'ventana' exactamente ENCIMA de tu foto o ilustración (si está abajo, súbela con Traer al frente). Selecciona AMBAS cosas con la flecha negra (V) y haz clic en 'Objeto > Máscara de recorte > Crear' (Ctrl/Cmd + 7).",
+                                "media": "media/illustrator/ai_093_crear.webp",
+                                "confirmacion": "¡Ya quedó mi máscara de recorte!",
+                                "rescate": {
+                                    "etiqueta": "Me sale error o solo recorta un pedacito cuando uso varias formas juntas",
+                                    "aviso": "Regla clave: 1) La forma contenedora SIEMPRE debe ir arriba. 2) Si quieres usar varias figuras como una sola ventana (ej. 3 círculos o un texto en contornos), primero únelas en un Trazado compuesto (Ctrl/Cmd + 8).",
+                                    "guia_rescate_id": "ai_094"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "soltar_mascara_recorte",
+                        "etiqueta_boton": "Deshacer el recorte y recuperar la imagen completa (Soltar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Soltar máscara (Alt / Opción + Ctrl / Cmd + 7)",
+                                "texto": "Selecciona el grupo recortado y haz clic en 'Objeto > Máscara de recorte > Soltar' (Alt/Opción + Ctrl/Cmd + 7). Tu foto recuperará su tamaño original y la forma ventana quedará transparente arriba (puedes darle color o borrarla).",
+                                "media": "media/illustrator/ai_093_soltar.webp",
+                                "confirmacion": "¡Máscara soltada!",
+                                "rescate": {
+                                    "etiqueta": "No quiero quitar la máscara, solo mover un poco la foto por dentro",
+                                    "aviso": "No hace falta soltarla: haz doble clic sobre la máscara con la flecha negra (V) para mover o escalar la foto por dentro, y presiona Esc al terminar.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Al crear una máscara de recorte, la figura superior pierde su color de relleno y trazo automáticamente; si quieres que tenga un marco visible, selecciona solo el borde con la Flecha blanca (A) y asígnale color de Trazo."
+    },
+    {
+        "id": "ai_094",
+        "programa": "illustrator",
+        "categoria": "Menú Objeto",
+        "titulo": "Trazado compuesto (perforar formas o unir varias figuras como una sola máscara)",
+        "preguntas_frecuentes": [
+            "como hacer un agujero o hueco en una figura como una dona",
+            "como usar varias formas juntas o letras como una sola mascara de recorte",
+            "donde esta crear trazado compuesto ctrl 8 en illustrator",
+            "como soltar un trazado compuesto para separar sus piezas",
+            "mi mascara de recorte con varias figuras no funciona y necesito trazado compuesto"
+        ],
+        "ruta_resumen": "Objeto > Trazado compuesto > Crear (Ctrl / Cmd + 8) / Soltar (Alt / Opción + Mayús + Ctrl / Cmd + 8)",
+        "atajo_teclado": {
+            "windows": "Ctrl + 8 (Crear) / Alt + Mayús + Ctrl + 8 (Soltar)",
+            "mac": "Cmd + 8 (Crear) / Opción + Mayús + Cmd + 8 (Soltar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Trazado compuesto'. ¿Qué necesitas hacer?",
+                "ramas": [
+                    {
+                        "id_rama": "crear_compuesto",
+                        "etiqueta_boton": "Perforar una figura o unir varias formas en un solo trazado (Crear)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Seleccionar las formas y pulsar Crear (Ctrl / Cmd + 8)",
+                                "texto": "Selecciona las formas vectoriales con la flecha negra (V) y haz clic en 'Objeto > Trazado compuesto > Crear' (Ctrl/Cmd + 8). Si una estaba dentro de otra, creará una perforación real; si estaban separadas, ahora se comportarán como una sola ventana para degradados o Máscaras de recorte.",
+                                "media": "media/illustrator/ai_094_crear.webp",
+                                "confirmacion": "¡Trazado compuesto creado!",
+                                "rescate": {
+                                    "etiqueta": "Al crear el trazado compuesto desaparecieron partes o no me deja hacerlo sobre un grupo",
+                                    "aviso": "Desagrupa primero tus piezas (Mayús + Ctrl/Cmd + G) para que sean trazados simples desbloqueados antes de pulsar Ctrl/Cmd + 8.",
+                                    "guia_rescate_id": "ai_076"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "soltar_compuesto",
+                        "etiqueta_boton": "Deshacer una perforación o separar un trazado compuesto (Soltar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Soltar trazado compuesto",
+                                "texto": "Selecciona el trazado compuesto y haz clic en 'Objeto > Trazado compuesto > Soltar' (Alt/Opción + Mayús + Ctrl/Cmd + 8). Los huecos interiores volverán a convertirse en figuras rellenas independientes.",
+                                "media": "media/illustrator/ai_094_soltar.webp",
+                                "confirmacion": "¡Trazado compuesto soltado!",
+                                "rescate": {
+                                    "etiqueta": "Al soltarlo parece que desapareció el hueco interior",
+                                    "aviso": "No desapareció: simplemente tomó el mismo color de relleno que la figura grande de afuera. Usa Ver > Contornear (Ctrl/Cmd + Y) para verlo o cambia el color de relleno.",
+                                    "guia_rescate_id": "ai_115"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Trazado compuesto (Ctrl/Cmd + 8) es el requisito secreto cuando quieres meter UNA sola fotografía dentro de múltiples formas separadas (como un collage de hexágonos o letras convertidas a contornos)."
     }
 ]
