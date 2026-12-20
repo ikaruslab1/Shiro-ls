@@ -1,0 +1,90 @@
+{
+    "ai_base_barra_herramientas": {
+        "titulo_corto": "Ubicar la Barra de herramientas",
+        "texto": "Ubica la Barra de herramientas en el borde lateral izquierdo de tu pantalla.",
+        "media": "media/illustrator/comunes/barra_herramientas.webp",
+        "confirmacion": "Ya veo la barra izquierda",
+        "rescate": {
+            "etiqueta": "No veo la barra o faltan herramientas",
+            "aviso": "Es posible que hayas ocultado la interfaz (presiona la tecla Tab) o que tengas activa la barra Básica en lugar de la Avanzada.",
+            "guia_rescate_id": "ai_053"
+        }
+    },
+    "ai_base_grupo_seleccion_directa": {
+        "titulo_corto": "Desplegar subherramientas de Selección directa",
+        "texto": "En la barra izquierda, mantén presionado el clic sobre la herramienta Selección directa (flecha blanca) hasta que aparezca su menú desplegable.",
+        "media": "media/illustrator/comunes/grupo_seleccion_directa.webp",
+        "confirmacion": "Ya se abrió el submenú",
+        "rescate": {
+            "etiqueta": "No se despliega ningún menú",
+            "aviso": "Asegúrate de mantener el clic izquierdo sostenido por 1 segundo sobre el ícono que tiene un triangulito diminuto en su esquina inferior derecha.",
+            "guia_rescate_id": "ai_053"
+        }
+    },
+    "ai_base_grupo_rectangulo": {
+        "titulo_corto": "Desplegar herramientas de Formas",
+        "texto": "Mantén presionado el clic izquierdo sobre el ícono de Rectángulo en la barra de herramientas para ver Elipse, Polígono y Estrella.",
+        "media": "media/illustrator/comunes/grupo_rectangulo.webp",
+        "confirmacion": "Ya veo las figuras disponibles",
+        "rescate": {
+            "etiqueta": "No aparece el ícono de Rectángulo",
+            "aviso": "Si antes elegiste otra figura (como Elipse o Estrella), ese ícono reemplaza visualmente al de Rectángulo; mantén presionado clic sobre esa figura para ver las demás.",
+            "guia_rescate_id": "ai_053"
+        }
+    },
+    "ai_base_grupo_lapiz": {
+        "titulo_corto": "Ubicar el grupo de Lápiz / Shaper",
+        "texto": "Mantén presionado el clic sobre la herramienta Shaper o Lápiz en la barra lateral izquierda para ver sus herramientas agrupadas.",
+        "media": "media/illustrator/comunes/grupo_lapiz.webp",
+        "confirmacion": "Ya encontré el grupo del Lápiz",
+        "rescate": {
+            "etiqueta": "No veo el Lápiz ni Shaper",
+            "aviso": "En la barra Básica esta herramienta suele quedar oculta. Activa la Barra de herramientas Avanzada o presiona la tecla N.",
+            "guia_rescate_id": "ai_053"
+        }
+    },
+    "ai_base_grupo_pincel": {
+        "titulo_corto": "Desplegar opciones de Pincel",
+        "texto": "Mantén presionado el clic sobre el ícono del Pincel en la barra de herramientas izquierda para elegir entre Pincel y Pincel de manchas.",
+        "media": "media/illustrator/comunes/grupo_pincel.webp",
+        "confirmacion": "Ya veo ambos pinceles",
+        "rescate": {
+            "etiqueta": "Solo veo un pincel",
+            "aviso": "Si no aparece Pincel de manchas al mantener presionado el clic, revisa que tengas activada la Barra de herramientas Avanzada.",
+            "guia_rescate_id": "ai_053"
+        }
+    },
+    "ai_base_menu_ventana": {
+        "titulo_corto": "Abrir el menú Ventana",
+        "texto": "Dirígete a la barra de menús en la parte superior de la pantalla y haz clic en 'Ventana'.",
+        "media": "media/illustrator/comunes/menu_ventana.webp",
+        "confirmacion": "Ya abrí el menú Ventana",
+        "rescate": {
+            "etiqueta": "No veo la barra de menús superior",
+            "aviso": "Presiona la tecla F un par de veces para salir del modo Pantalla completa (o mueve el cursor al borde superior si estás en macOS).",
+            "guia_rescate_id": null
+        }
+    },
+    "ai_base_menu_seleccionar": {
+        "titulo_corto": "Abrir el menú Seleccionar",
+        "texto": "Dirígete a la barra de menús superior y haz clic en 'Seleccionar' para desplegar sus opciones.",
+        "media": "media/illustrator/comunes/menu_seleccionar.webp",
+        "confirmacion": "Ya abrí el menú Seleccionar",
+        "rescate": {
+            "etiqueta": "Las opciones aparecen en gris",
+            "aviso": "Algunas opciones de este menú requieren que tengas un documento abierto o al menos un objeto desbloqueado en tu mesa de trabajo.",
+            "guia_rescate_id": null
+        }
+    },
+    "ai_base_menu_objeto": {
+        "titulo_corto": "Abrir el menú Objeto",
+        "texto": "Dirígete a la barra de menús superior y haz clic en 'Objeto'.",
+        "media": "media/illustrator/comunes/menu_objeto.webp",
+        "confirmacion": "Ya abrí el menú Objeto",
+        "rescate": {
+            "etiqueta": "No puedo hacer clic en las opciones",
+            "aviso": "Asegúrate de haber seleccionado primero el objeto o grupo con la flecha negra (tecla V) antes de abrir este menú.",
+            "guia_rescate_id": "ai_001"
+        }
+    }
+}

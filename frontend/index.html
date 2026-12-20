@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Tutor Visual de Adobe — Asistente conversacional interactivo paso a paso para Illustrator, Photoshop e InDesign.">
+  <title>Tutor Adobe · Asistente Visual</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior minimalista (52px) con menús desplegables compactos -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="brand-home-btn" class="brand-btn" title="Volver al inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
+              <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.65"/>
+            </svg>
+          </span>
+          <span class="brand-name">Tutor Adobe</span>
+        </button>
+
+        <button
+          type="button"
+          id="new-chat-btn"
+          class="topbar-ghost-btn is-fade-hidden"
+          aria-label="Iniciar nueva conversación"
+          hidden
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Nueva</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Menú desplegable: Catálogo rápido de guías -->
+        <div class="dropdown" id="catalog-dropdown">
+          <button
+            type="button"
+            id="catalog-trigger"
+            class="topbar-menu-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="catalog-menu"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6H20M4 12H14M4 18H18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Guías</span>
+            <svg class="chevron-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div
+            id="catalog-menu"
+            class="dropdown-panel dropdown-panel-wide"
+            role="menu"
+            aria-label="Catálogo de guías disponibles"
+            hidden
+          >
+            <div class="dropdown-header">
+              <span class="dropdown-title">Guías verificadas</span>
+              <span class="dropdown-count" id="catalog-count">0</span>
+            </div>
+            <div class="catalog-search-wrap">
+              <label for="catalog-filter-input" class="sr-only">Filtrar guías</label>
+              <input
+                type="text"
+                id="catalog-filter-input"
+                class="catalog-filter-input"
+                placeholder="Filtrar herramienta o menú..."
+                autocomplete="off"
+              >
+            </div>
+            <div class="dropdown-scroll" id="catalog-list"></div>
+          </div>
+        </div>
+
+        <!-- Menú desplegable: Estado del sistema y modo rápido -->
+        <div class="dropdown" id="status-dropdown">
+          <button
+            type="button"
+            id="status-trigger"
+            class="status-trigger status-checking"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="status-menu"
+            aria-label="Estado del asistente y ajustes"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-label" id="status-short-label">Conectando</span>
+            <svg class="chevron-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div
+            id="status-menu"
+            class="dropdown-panel dropdown-panel-status"
+            role="menu"
+            aria-label="Ajustes y diagnóstico del asistente"
+            hidden
+          >
+            <div class="status-summary" id="status-summary">
+              <p class="status-summary-title" id="status-detail-title">Verificando servidor...</p>
+              <p class="status-summary-sub" id="status-detail-sub">Comprobando modelos locales</p>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <label class="dropdown-toggle-row" for="fast-mode-toggle">
+              <span class="toggle-copy">
+                <span class="toggle-title">Modo instantáneo</span>
+                <span class="toggle-sub">Omite IA generativa (~20 ms)</span>
+              </span>
+              <input type="checkbox" id="fast-mode-toggle" class="toggle-input">
+              <span class="toggle-track" aria-hidden="true"></span>
+            </label>
+
+            <div class="dropdown-divider"></div>
+
+            <button type="button" id="reload-guides-btn" class="dropdown-action-btn" role="menuitem">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 12A8 8 0 1 1 17.6 6.3M20 4V9H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Recargar guías</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Lienzo conversacional central -->
+    <main class="chat-viewport" id="chat-viewport">
+      <!-- Estado inicial minimalista y sereno (desaparece con fade-out al consultar) -->
+      <section id="empty-state" class="empty-state" aria-label="Inicio de conversación">
+        <div class="empty-inner">
+          <div class="empty-emblem" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
+              <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.6"/>
+            </svg>
+          </div>
+          <h1 class="empty-title">¿Qué necesitas hacer en Adobe?</h1>
+          <p class="empty-subtitle">
+            Describe con tus palabras la herramienta o tarea y te guiaré paso a paso.
+          </p>
+
+          <div class="starter-pills" aria-label="Sugerencias rápidas">
+            <button type="button" class="starter-pill" data-query="cómo hacer un triángulo con medidas exactas">
+              Triángulo con medidas exactas
+            </button>
+            <button type="button" class="starter-pill" data-query="flecha blanca">
+              Mover un solo nodo
+            </button>
+            <button type="button" class="starter-pill" data-query="invertir selección">
+              Invertir selección
+            </button>
+            <button type="button" class="starter-pill" data-query="me faltan herramientas">
+              Me faltan herramientas
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hilo conversacional activo -->
+      <section
+        id="chat-thread"
+        class="chat-thread"
+        aria-label="Conversación con el tutor"
+        aria-live="polite"
+        hidden
+      ></section>
+    </main>
+
+    <!-- Dock flotante en el centro inferior (Caja de texto conversacional) -->
+    <div class="composer-dock">
+      <div class="composer-inner">
+        <p id="composer-feedback" class="composer-feedback" role="alert" hidden></p>
+
+        <form id="chat-form" class="composer-box" novalidate>
+          <label for="query-input" class="sr-only">Escribe tu duda sobre Adobe</label>
+          <textarea
+            id="query-input"
+            name="pregunta"
+            class="composer-textarea"
+            rows="1"
+            maxlength="400"
+            placeholder="Pregunta sobre una herramienta, menú o atajo..."
+            autocomplete="off"
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <!-- Menú desplegable compacto de programa (abre hacia arriba) -->
+            <div class="dropdown dropdown-up" id="program-dropdown">
+              <button
+                type="button"
+                id="program-trigger"
+                class="program-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="program-menu"
+              >
+                <span class="program-badge" id="program-badge">Ai</span>
+                <span class="program-label" id="program-label">Illustrator</span>
+                <svg class="chevron-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <div
+                id="program-menu"
+                class="dropdown-panel dropdown-panel-up"
+                role="listbox"
+                aria-label="Seleccionar programa de Adobe"
+                hidden
+              >
+                <button type="button" class="program-option is-selected" role="option" aria-selected="true" data-programa="illustrator" data-badge="Ai">
+                  <span class="program-badge badge-ai">Ai</span>
+                  <span>Illustrator</span>
+                  <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="program-option" role="option" aria-selected="false" data-programa="photoshop" data-badge="Ps">
+                  <span class="program-badge badge-ps">Ps</span>
+                  <span>Photoshop</span>
+                  <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="program-option" role="option" aria-selected="false" data-programa="indesign" data-badge="Id">
+                  <span class="program-badge badge-id">Id</span>
+                  <span>InDesign</span>
+                  <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+                <div class="dropdown-divider"></div>
+                <button type="button" class="program-option" role="option" aria-selected="false" data-programa="todos" data-badge="All">
+                  <span class="program-badge badge-all">All</span>
+                  <span>Todos los programas</span>
+                  <span class="option-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="composer-actions">
+              <span class="composer-hint" aria-hidden="true">Enter para enviar</span>
+              <button
+                type="submit"
+                id="submit-btn"
+                class="send-btn"
+                aria-label="Enviar consulta"
+                disabled
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 19V5M6 11L12 5L18 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante discreto (toast) para notificaciones de sistema -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

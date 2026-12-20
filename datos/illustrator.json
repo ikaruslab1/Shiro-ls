@@ -1,0 +1,618 @@
+[
+    {
+        "id": "ai_001",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Selección (Flecha negra)",
+        "preguntas_frecuentes": [
+            "donde esta la flecha negra",
+            "como mover un objeto completo",
+            "no puedo arrastrar ni cambiar de tamaño mi figura",
+            "como girar un dibujo o grupo entero",
+            "cual es la herramienta para seleccionar todo un objeto"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Primer ícono superior (Flecha negra)",
+        "atajo_teclado": {
+            "windows": "V",
+            "mac": "V"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Activar la Flecha negra",
+                "texto": "Haz clic en el primer ícono en la parte superior de la barra (la flecha de color negro) o presiona la tecla V.",
+                "media": "media/illustrator/ai_001_activar.webp",
+                "confirmacion": "Ya activé la flecha negra",
+                "rescate": {
+                    "etiqueta": "Mi teclado no activa la herramienta al pulsar V",
+                    "aviso": "Revisa si estabas escribiendo dentro de una caja de texto (presiona Esc primero) o si tienes activado el Bloq Mayús.",
+                    "guia_rescate_id": null
+                }
+            },
+            {
+                "titulo_corto": "Mover, escalar o rotar",
+                "texto": "Haz clic sobre el objeto para seleccionarlo completo. Arrastra desde el centro para moverlo, desde una esquina para escalarlo (mantén Mayús para no deformarlo) o justo por fuera de una esquina para rotarlo.",
+                "media": "media/illustrator/ai_001_usar.webp",
+                "confirmacion": "¡Listo, ya lo moví!",
+                "rescate": {
+                    "etiqueta": "No me aparecen los cuadritos en las esquinas para escalar",
+                    "aviso": "Se ocultó el Cuadro delimitador. Ve a Ver > Mostrar cuadro delimitador (Mayús + Ctrl/Cmd + B).",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Para seleccionar varios objetos a la vez, mantén presionada la tecla Mayús mientras haces clic en cada uno."
+    },
+    {
+        "id": "ai_002",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Selección directa (Flecha blanca)",
+        "preguntas_frecuentes": [
+            "donde esta la flecha blanca",
+            "como mover solo una esquina o un punto de una figura",
+            "como redondear un solo vertice de un rectangulo",
+            "quiero editar los nodos o puntos de ancla",
+            "como modificar una curva ya dibujada"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Segundo ícono (Flecha blanca)",
+        "atajo_teclado": {
+            "windows": "A",
+            "mac": "A"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Activar la Flecha blanca",
+                "texto": "Haz clic en el ícono de la flecha blanca (junto a la flecha negra) o presiona la tecla A.",
+                "media": "media/illustrator/ai_002_activar.webp",
+                "confirmacion": "Ya tengo la flecha blanca",
+                "rescate": {
+                    "etiqueta": "Aparece una flecha blanca con un signo '+'",
+                    "aviso": "Tienes activa 'Selección de grupos'. Mantén clic sobre ese ícono y elige el primero: 'Selección directa'.",
+                    "guia_rescate_id": null
+                }
+            },
+            {
+                "titulo_corto": "Editar un solo nodo o esquina",
+                "texto": "Haz clic en la figura para ver sus nodos, luego haz clic directamente sobre un solo punto de ancla (se rellenará de color sólido) y arrástralo. Para redondear una esquina, arrastra el circulito blanco interior.",
+                "media": "media/illustrator/ai_002_editar_nodo.webp",
+                "confirmacion": "¡Logré mover el punto!",
+                "rescate": {
+                    "etiqueta": "Se mueve toda la figura en lugar de un solo punto",
+                    "aviso": "Todos los nodos seguían seleccionados al mismo tiempo. Haz clic en una zona vacía del lienzo y vuelve a hacer clic únicamente sobre el punto que deseas mover.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Si un punto seleccionado tiene color sólido y los demás están blancos huecos, solo se moverá ese punto."
+    },
+    {
+        "id": "ai_003",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Selección de grupos",
+        "preguntas_frecuentes": [
+            "como seleccionar una sola parte de un grupo sin desagrupar",
+            "donde esta la flecha blanca con el signo de mas",
+            "quiero cambiar el color de un objeto dentro de un grupo",
+            "como agarrar un elemento dentro de un grupo"
+        ],
+        "ruta_resumen": "Barra de herramientas > Mantener clic en Selección directa > Selección de grupos",
+        "atajo_teclado": {
+            "windows": "Mantener Alt mientras usas la tecla A",
+            "mac": "Mantener Opción mientras usas la tecla A"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_seleccion_directa"
+            },
+            {
+                "titulo_corto": "Elegir Selección de grupos",
+                "texto": "Selecciona 'Selección de grupos' (flecha blanca con el signo '+') y haz un clic sobre el objeto interno que quieres editar sin romper el grupo. Un segundo clic selecciona su subgrupo.",
+                "media": "media/illustrator/ai_003_seleccion_grupos.webp",
+                "confirmacion": "¡Listo, ya seleccioné el elemento!",
+                "rescate": {
+                    "etiqueta": "No aparece la opción en el desplegable",
+                    "aviso": "Esta herramienta requiere tener activada la Barra de herramientas Avanzada.",
+                    "guia_rescate_id": "ai_053"
+                }
+            }
+        ],
+        "consejo_profe": "Otra alternativa rápida es hacer doble clic con la flecha negra (V) sobre el grupo para entrar en Modo de aislamiento."
+    },
+    {
+        "id": "ai_004",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Varita mágica",
+        "preguntas_frecuentes": [
+            "donde esta la varita magica",
+            "como seleccionar todas las figuras del mismo color",
+            "cambiar el mismo color en muchos objetos al mismo tiempo",
+            "seleccionar trazos parecidos rapidamente"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Grupo Selección > Varita mágica",
+        "atajo_teclado": {
+            "windows": "Y",
+            "mac": "Y"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Seleccionar objetos por color similar",
+                "texto": "Haz clic en el ícono de la Varita mágica (o presiona Y) y haz clic sobre una figura; Illustrator seleccionará automáticamente todos los objetos con color de relleno parecido.",
+                "media": "media/illustrator/ai_004_varita.webp",
+                "confirmacion": "Ya seleccionó los colores",
+                "rescate": {
+                    "etiqueta": "Me selecciona colores que no son exactamente iguales",
+                    "aviso": "Haz doble clic sobre el ícono de la Varita mágica en la barra izquierda y cambia la Tolerancia a 0 para exigir coincidencia exacta.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "En el panel de doble clic de la Varita mágica también puedes marcar 'Color de trazo' o 'Grosor de trazo' en lugar de relleno."
+    },
+    {
+        "id": "ai_005",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Lazo",
+        "preguntas_frecuentes": [
+            "donde esta el lazo",
+            "como seleccionar varios puntos de ancla dibujando a mano",
+            "seleccionar nodos especificos en una zona dificil",
+            "herramienta para rodear puntos y seleccionarlos"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Grupo Selección > Lazo",
+        "atajo_teclado": {
+            "windows": "Q",
+            "mac": "Q"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Rodear nodos con el Lazo",
+                "texto": "Activa el Lazo (tecla Q), mantén presionado el clic izquierdo y dibuja un contorno libre rodeando los puntos de ancla que quieres atrapar.",
+                "media": "media/illustrator/ai_005_lazo.webp",
+                "confirmacion": "Ya rodeé los puntos",
+                "rescate": {
+                    "etiqueta": "Los atrapé pero no puedo moverlos con el Lazo",
+                    "aviso": "El Lazo solo selecciona. Una vez atrapados los puntos, presiona la tecla A (Flecha blanca) para moverlos con el ratón o usa las flechas del teclado.",
+                    "guia_rescate_id": "ai_002"
+                }
+            }
+        ],
+        "consejo_profe": "Mantén presionada la tecla Mayús mientras usas el Lazo para sumar nuevos puntos a tu selección."
+    },
+    {
+        "id": "ai_006",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Pluma (y Añadir, Eliminar o Editar punto de ancla)",
+        "preguntas_frecuentes": [
+            "donde esta la pluma",
+            "como vectorizar o calcar un dibujo con curvas",
+            "como quitar o agregar un punto en una linea",
+            "como convertir una esquina recta en curva o al reves",
+            "donde esta la herramienta punto de ancla"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Pluma (mantén clic para subherramientas)",
+        "atajo_teclado": {
+            "windows": "P (Pluma) / Mayús + C (Punto de ancla)",
+            "mac": "P (Pluma) / Mayús + C (Punto de ancla)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué necesitas hacer con la Pluma?",
+                "ramas": [
+                    {
+                        "id_rama": "dibujar_pluma",
+                        "etiqueta_boton": "Dibujar líneas y curvas nuevas",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Trazar rectas y curvas",
+                                "texto": "Elige la Pluma (tecla P). Haz clics sueltos para líneas rectas, o haz clic y arrastra sin soltar para crear curvas. Cierra la figura haciendo clic en el primer punto o presiona Esc para dejarla abierta.",
+                                "media": "media/illustrator/ai_006_dibujar.webp",
+                                "confirmacion": "¡Ya logré trazar!",
+                                "rescate": {
+                                    "etiqueta": "La curva me jala hacia el lado equivocado",
+                                    "aviso": "Haz un clic directo sobre el último punto de ancla que creaste para cortar el manejador sobrante antes de poner el siguiente punto.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "editar_anclas",
+                        "etiqueta_boton": "Añadir, borrar o convertir un punto en curva",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar subherramientas de la Pluma",
+                                "texto": "Mantén presionado el clic sobre el ícono de la Pluma y elige 'Añadir punto de ancla (+)', 'Eliminar punto de ancla (-)' o 'Herramienta Punto de ancla (Mayús + C)' para transformar vértices rectos en curvas.",
+                                "media": "media/illustrator/ai_006_subherramientas.webp",
+                                "confirmacion": "¡Listo, ya edité el nodo!",
+                                "rescate": {
+                                    "etiqueta": "Me sale un mensaje de error al hacer clic",
+                                    "aviso": "Debes hacer clic exactamente encima de la línea del trazado (para añadir) o exactamente sobre el cuadrito del punto de ancla (para eliminar o curvar).",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si quieres practicar curvas sin batallar con los manejadores, prueba también la herramienta Curvatura."
+    },
+    {
+        "id": "ai_007",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Curvatura",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta curvatura",
+            "como hacer curvas faciles sin usar la pluma",
+            "pluma con una linea curva al lado",
+            "como doblar una linea recta de forma suave"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Curvatura (ícono de pluma con curva)",
+        "atajo_teclado": {
+            "windows": "Mayús + ~",
+            "mac": "Mayús + ~"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Activar Curvatura y colocar puntos",
+                "texto": "Haz clic en el ícono de Curvatura (la pluma con una pequeña línea curva al costado) y haz clics sencillos en el lienzo; Illustrator calculará curvas suaves automáticamente.",
+                "media": "media/illustrator/ai_007_curvatura.webp",
+                "confirmacion": "¡Ya creé mis curvas!",
+                "rescate": {
+                    "etiqueta": "Todo me sale redondo y necesito una esquina recta",
+                    "aviso": "Haz doble clic al colocar un punto (o doble clic sobre un punto ya creado) para convertirlo instantáneamente en esquina recta.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Puedes arrastrar el centro de cualquier línea recta con esta herramienta para doblarla de inmediato."
+    },
+    {
+        "id": "ai_008",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Lápiz (y Suavizar trazados)",
+        "preguntas_frecuentes": [
+            "donde esta el lapiz para dibujar a mano alzada",
+            "como suavizar una linea chueca o temblorosa",
+            "no encuentro la herramienta suavizar",
+            "dibujar libremente como en papel"
+        ],
+        "ruta_resumen": "Barra de herramientas > Mantener clic en Shaper/Lápiz > Lápiz o Suavizar",
+        "atajo_teclado": {
+            "windows": "N (Lápiz)",
+            "mac": "N (Lápiz)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_lapiz"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres dibujar una línea nueva o arreglar una que salió temblorosa?",
+                "ramas": [
+                    {
+                        "id_rama": "dibujar_lapiz",
+                        "etiqueta_boton": "Dibujar a mano alzada (Lápiz)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Dibujar y ajustar suavizado",
+                                "texto": "Elige la herramienta Lápiz (tecla N) y arrastra libremente sobre el lienzo. Si quieres trazos más lisos, haz doble clic en el ícono del Lápiz y mueve la Fidelidad hacia 'Suavizar'.",
+                                "media": "media/illustrator/ai_008_lapiz.webp",
+                                "confirmacion": "¡Listo, ya dibujé!",
+                                "rescate": {
+                                    "etiqueta": "Mis líneas salen muy quebradas",
+                                    "aviso": "Haz doble clic en el ícono del Lápiz y sube la barra de Fidelidad al máximo hacia la derecha ('Suavizar').",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "suavizar_linea",
+                        "etiqueta_boton": "Limpiar una línea chueca (Suavizar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Pasar la herramienta Suavizar",
+                                "texto": "Asegúrate de tener seleccionada tu línea primero, luego elige la herramienta 'Suavizar' en el menú desplegable del Lápiz y pásala por encima del tramo irregular.",
+                                "media": "media/illustrator/ai_008_suavizar.webp",
+                                "confirmacion": "¡Se suavizó mi trazado!",
+                                "rescate": {
+                                    "etiqueta": "Paso la herramienta encima y no pasa nada",
+                                    "aviso": "La línea debe estar seleccionada antes de pasar Suavizar. Selecciónala primero con la flecha negra (V).",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "En las opciones del Lápiz (doble clic), activa 'Mantener seleccionado' para poder redibujar encima de un error al instante."
+    },
+    {
+        "id": "ai_009",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Pincel y Pincel de manchas",
+        "preguntas_frecuentes": [
+            "donde esta el pincel",
+            "como pintar formas rellenas con pincel",
+            "diferencia entre pincel normal y pincel de manchas",
+            "como hacer mas grande o mas chico el pincel",
+            "donde encuentro el pincel de manchas"
+        ],
+        "ruta_resumen": "Barra de herramientas > Pincel (B) / Mantener clic > Pincel de manchas (Mayús + B)",
+        "atajo_teclado": {
+            "windows": "B (Pincel) / Mayús + B (Pincel de manchas)",
+            "mac": "B (Pincel) / Mayús + B (Pincel de manchas)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_pincel"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué tipo de trazo necesitas crear?",
+                "ramas": [
+                    {
+                        "id_rama": "pincel_normal",
+                        "etiqueta_boton": "Líneas editables (Pincel normal)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Pintar líneas con Pincel",
+                                "texto": "Elige Pincel (tecla B) y dibuja en el lienzo. Creará trazos con una línea central editable a los que puedes cambiarles el grosor desde el panel Propiedades.",
+                                "media": "media/illustrator/ai_009_pincel.webp",
+                                "confirmacion": "¡Listo con el Pincel!",
+                                "rescate": {
+                                    "etiqueta": "No cambia de color cuando cambio el relleno",
+                                    "aviso": "El Pincel normal usa el color de Trazo (el cuadro con borde), no el de Relleno.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "pincel_manchas",
+                        "etiqueta_boton": "Zonas rellenas que se fusionan (Pincel de manchas)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Colorear con Pincel de manchas",
+                                "texto": "Elige Pincel de manchas (Mayús + B) y pinta sobre el lienzo. Todo lo que pintes encima con el mismo color se unirá automáticamente en una sola forma vectorial cerrada.",
+                                "media": "media/illustrator/ai_009_manchas.webp",
+                                "confirmacion": "¡Listo con Pincel de manchas!",
+                                "rescate": {
+                                    "etiqueta": "El pincel está muy pequeño o muy grande",
+                                    "aviso": "Haz doble clic sobre el ícono del Pincel de manchas en la barra izquierda para cambiar el Tamaño.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Usa Pincel (B) para contornos/lineart y Pincel de manchas (Mayús + B) para colorear áreas cerradas rápidamente."
+    },
+    {
+        "id": "ai_010",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas de Formas geométricas (Rectángulo, Elipse, Polígono y Estrella)",
+        "preguntas_frecuentes": [
+            "donde esta el circulo o la elipse",
+            "como hacer un cuadrado perfecto",
+            "como crear un triangulo o una estrella",
+            "como cambiar el numero de puntas de una estrella o lados de un poligono",
+            "hacer una figura con medidas exactas"
+        ],
+        "ruta_resumen": "Barra de herramientas > Mantener clic en Rectángulo > Elegir Rectángulo, Elipse, Polígono o Estrella",
+        "atajo_teclado": {
+            "windows": "M (Rectángulo) / L (Elipse)",
+            "mac": "M (Rectángulo) / L (Elipse)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_rectangulo"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué necesitas crear ahora?",
+                "ramas": [
+                    {
+                        "id_rama": "cuadrado_circulo",
+                        "etiqueta_boton": "Un cuadrado o círculo perfecto",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Dibujar manteniendo proporción",
+                                "texto": "Elige Rectángulo (M) o Elipse (L), haz clic y arrastra sobre la mesa de trabajo manteniendo presionada la tecla Mayús (Shift) mientras dibujas.",
+                                "media": "media/illustrator/ai_010_proporcion.webp",
+                                "confirmacion": "¡Figura perfecta creada!",
+                                "rescate": {
+                                    "etiqueta": "Al soltar se me vuelve a deformar",
+                                    "aviso": "Suelta primero el botón izquierdo del ratón y después suelta la tecla Mayús.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "medidas_exactas",
+                        "etiqueta_boton": "Una figura con medidas exactas (cm, mm o px)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ingresar dimensiones en la ventana",
+                                "texto": "Con la forma elegida, haz UN SOLO CLIC sobre el lienzo (sin arrastrar). Escribe la Anchura y Altura exactas en la ventana emergente y presiona OK.",
+                                "media": "media/illustrator/ai_010_medidas.webp",
+                                "confirmacion": "¡Ya creé mi figura a medida!",
+                                "rescate": {
+                                    "etiqueta": "Las unidades salen en puntos (pt) y las necesito en cm o px",
+                                    "aviso": "Puedes escribir directamente el número seguido de la unidad (por ejemplo: '10 cm' o '500 px') e Illustrator hará la conversión automática.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "triangulo_estrella",
+                        "etiqueta_boton": "Un triángulo, polígono o estrella con puntas específicas",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ajustar lados o puntas al dibujar",
+                                "texto": "Elige Polígono o Estrella. Haz clic y arrastra sin soltar el ratón, y mientras arrastras presiona las flechas Arriba o Abajo del teclado para sumar o restar lados/puntas (baja a 3 lados para un triángulo).",
+                                "media": "media/illustrator/ai_010_poligono_estrella.webp",
+                                "confirmacion": "¡Logré hacer mi polígono/triángulo!",
+                                "rescate": {
+                                    "etiqueta": "No me da tiempo de presionar las flechas mientras arrastro",
+                                    "aviso": "Haz un solo clic en el lienzo (sin arrastrar): se abrirá una ventana donde puedes escribir '3' en Lados (para triángulo) o el número exacto de Puntas y pulsar OK.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "En rectángulos y polígonos, arrastra los puntitos blancos que aparecen cerca de las esquinas para redondear los vértices al instante."
+    },
+    {
+        "id": "ai_052",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "es_rescate": true,
+        "titulo": "Restaurar el espacio de trabajo (recuperar paneles perdidos)",
+        "preguntas_frecuentes": [
+            "se me desacomodaron todos los paneles",
+            "desaparecieron mis ventanas de la derecha",
+            "como volver a poner illustrator como estaba al principio",
+            "restaurar espacio de trabajo aspectos esenciales"
+        ],
+        "ruta_resumen": "Ventana > Espacio de trabajo > Restaurar [nombre del espacio activo]",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Entrar a Espacio de trabajo y Restaurar",
+                "texto": "Coloca el cursor sobre 'Espacio de trabajo', elige 'Aspectos esenciales clásicos' (o el espacio que usas en clase) y vuelve a entrar para hacer clic en 'Restaurar [nombre]'.",
+                "media": "media/illustrator/ai_052_restaurar.webp",
+                "confirmacion": "¡Ya recuperé mis paneles!",
+                "rescate": {
+                    "etiqueta": "Sigue sin verse ningún panel ni barra",
+                    "aviso": "Es probable que hayas activado el modo ocultar paneles. Presiona una sola vez la tecla Tab (Tabulador) en tu teclado.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "El espacio 'Aspectos esenciales clásicos' es el más cómodo para aprender porque muestra la barra superior de Control y más herramientas a la vista."
+    },
+    {
+        "id": "ai_053",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "es_rescate": true,
+        "titulo": "Activar la Barra de herramientas Avanzada (cuando faltan íconos)",
+        "preguntas_frecuentes": [
+            "me faltan herramientas en la barra izquierda",
+            "no aparece la barra de herramientas completa",
+            "como activar barra de herramientas avanzada",
+            "no encuentro herramientas que el profe si tiene"
+        ],
+        "ruta_resumen": "Ventana > Barras de herramientas > Avanzada",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Activar Barra de herramientas Avanzada",
+                "texto": "Baja hasta 'Barras de herramientas' y haz clic en 'Avanzada' para mostrar la lista completa de herramientas de Illustrator.",
+                "media": "media/illustrator/ai_053_barra_avanzada.webp",
+                "confirmacion": "¡Ya aparecen todas las herramientas!",
+                "rescate": {
+                    "etiqueta": "Aún no veo la barra lateral por ningún lado",
+                    "aviso": "Presiona una vez la tecla Tab para mostrar la interfaz, o restaura tu espacio de trabajo completo.",
+                    "guia_rescate_id": "ai_052"
+                }
+            }
+        ],
+        "consejo_profe": "Por defecto Illustrator abre la barra 'Básica' que oculta herramientas importantes como Selección de grupos, Lazo o Pincel de manchas. Mantén siempre 'Avanzada' activa."
+    },
+    {
+        "id": "ai_104",
+        "programa": "illustrator",
+        "categoria": "Menú Seleccionar",
+        "titulo": "Invertir selección (y Deseleccionar)",
+        "preguntas_frecuentes": [
+            "como invertir la seleccion",
+            "seleccionar todo menos este objeto",
+            "seleccionar lo contrario a lo que tengo marcado",
+            "como deseleccionar todo rapido"
+        ],
+        "ruta_resumen": "Seleccionar > Invertir (o Seleccionar > Deseleccionar)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + A (Deseleccionar) / Sin atajo fijo (Invertir)",
+            "mac": "Mayús + Cmd + A (Deseleccionar) / Sin atajo fijo (Invertir)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_seleccionar"
+            },
+            {
+                "titulo_corto": "Hacer clic en Invertir",
+                "texto": "Dentro del menú Seleccionar, haz clic en 'Invertir'. Illustrator soltará lo que tenías seleccionado y marcará automáticamente el resto de objetos desbloqueados del documento.",
+                "media": "media/illustrator/ai_104_invertir.webp",
+                "confirmacion": "¡Listo, selección invertida!",
+                "rescate": {
+                    "etiqueta": "No seleccionó algunos objetos del fondo",
+                    "aviso": "Invertir solo abarca objetos que NO estén bloqueados ni en capas ocultas. Revisa el ícono del candado en tu panel Capas (F7).",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Este comando es ideal cuando quieres borrar o mover todo el resto del lienzo excepto una sola figura que ya tienes marcada."
+    }
+]
