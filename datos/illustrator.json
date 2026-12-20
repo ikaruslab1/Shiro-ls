@@ -1584,5 +1584,625 @@
             }
         ],
         "consejo_profe": "No necesitas cambiar de herramienta cada vez para usar la Mano: mantén presionada la Barra espaciadora temporalmente, mueve tu vista y al soltarla volverás a tu herramienta anterior."
+    },
+    {
+        "id": "ai_026",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Propiedades (opciones rápidas del objeto seleccionado)",
+        "preguntas_frecuentes": [
+            "donde esta el panel propiedades",
+            "desaparecio mi panel derecho donde cambio colores y tamaños",
+            "como activar propiedades en illustrator",
+            "no me salen las opciones de alinear o apariencia a la derecha",
+            "como abrir el panel contextual principal"
+        ],
+        "ruta_resumen": "Ventana > Propiedades",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Activar y acoplar el panel Propiedades",
+                "texto": "Baja en orden alfabético dentro del menú Ventana y haz clic en 'Propiedades' para que aparezca con palomita (✓). Si sale flotando, arrastra su pestaña hacia el borde derecho hasta ver una línea azul vertical para fijarlo.",
+                "media": "media/illustrator/ai_026_propiedades.webp",
+                "confirmacion": "¡Ya tengo visible Propiedades!",
+                "rescate": {
+                    "etiqueta": "El panel aparece marcado con palomita pero sigo sin verlo",
+                    "aviso": "Es probable que esté minimizado en un ícono lateral o fuera de la pantalla. Presiona Tab una vez (por si ocultaste paneles) o restaura tu espacio de trabajo.",
+                    "guia_rescate_id": "ai_052"
+                }
+            }
+        ],
+        "consejo_profe": "El panel Propiedades cambia automáticamente según lo que tengas seleccionado: si no seleccionas nada, te muestra las opciones rápidas del documento, reglas y guías."
+    },
+    {
+        "id": "ai_027",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Control (barra horizontal superior clásica)",
+        "preguntas_frecuentes": [
+            "donde esta la barra superior de opciones debajo del menu",
+            "como activar la barra de control en illustrator",
+            "desaparecio la barra de arriba donde salen el trazo y la opacidad",
+            "poner la barra de herramientas horizontal arriba como en clase"
+        ],
+        "ruta_resumen": "Ventana > Control",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Activar la barra de Control",
+                "texto": "En la parte superior de la lista del menú Ventana, haz clic en 'Control' para que quede marcada con palomita (✓). Verás aparecer de inmediato la barra horizontal justo debajo de los menús.",
+                "media": "media/illustrator/ai_027_control.webp",
+                "confirmacion": "¡Ya apareció la barra de Control!",
+                "rescate": {
+                    "etiqueta": "Se ve muy desordenado o siguen faltando barras",
+                    "aviso": "Cambia al espacio 'Aspectos esenciales clásicos' desde la guía de rescate para recuperar la barra de Control y la barra lateral completa al mismo tiempo.",
+                    "guia_rescate_id": "ai_052"
+                }
+            }
+        ],
+        "consejo_profe": "Tener la barra de Control encendida te ahorra muchos clics porque siempre muestra a la mano Relleno, Trazo, Opacidad, Alinear y Medidas exactas."
+    },
+    {
+        "id": "ai_028",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Barra de tareas contextual (barra flotante rápida y de IA)",
+        "preguntas_frecuentes": [
+            "como quitar la barrita flotante que me estorba en el dibujo",
+            "como volver a mostrar la barra de tareas contextual",
+            "donde esta la barra flotante con botones de ia generativa",
+            "ocultar barra flotante debajo de mis figuras"
+        ],
+        "ruta_resumen": "Ventana > Barra de tareas contextual",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Mostrar u ocultar la Barra de tareas contextual",
+                "texto": "Haz clic en 'Barra de tareas contextual' dentro del menú Ventana para encenderla (✓) o apagarla si te estorba sobre el lienzo. También puedes arrastrarla desde su borde izquierdo punteado y fijar su posición desde sus tres puntos (...).",
+                "media": "media/illustrator/ai_028_barra_contextual.webp",
+                "confirmacion": "¡Listo, ya la configuré!",
+                "rescate": {
+                    "etiqueta": "La activé pero no aparece nada en el lienzo",
+                    "aviso": "La barra contextual solo muestra acciones cuando tienes un documento abierto y algún objeto seleccionado (o cuando usas herramientas compatibles). Prueba seleccionar una figura con la flecha negra (V).",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Si la barra te resulta útil pero te molesta que se mueva detrás de tu cursor, haz clic en sus tres puntos (...) y elige 'Fijar posición de la barra' para dejarla quieta en un rincón."
+    },
+    {
+        "id": "ai_029",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Capas (organizar, bloquear, ocultar y reordenar)",
+        "preguntas_frecuentes": [
+            "donde esta el panel de capas",
+            "como crear una capa nueva en illustrator",
+            "como bloquear o poner candado a una capa de boceto",
+            "como ocultar una capa con el ojito",
+            "no puedo seleccionar un objeto porque esta bloqueado en capas"
+        ],
+        "ruta_resumen": "Ventana > Capas (o presiona F7)",
+        "atajo_teclado": {
+            "windows": "F7",
+            "mac": "F7"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Abrir y gestionar tus Capas",
+                "texto": "Haz clic en 'Capas' (o presiona F7). Usa el botón '+' en la parte inferior derecha del panel para crear una capa nueva, el ícono del ojo a la izquierda para ocultar/mostrar, el espacio junto al ojo para poner candado (bloquear) y arrastra las capas arriba o abajo para cambiar su orden.",
+                "media": "media/illustrator/ai_029_capas.webp",
+                "confirmacion": "¡Ya ubiqué y usé Capas!",
+                "rescate": {
+                    "etiqueta": "Una sola capa se ve solo en líneas blancas y negras sin color",
+                    "aviso": "El ícono del ojo de esa capa está hueco (modo Contornear individual). Haz Ctrl + clic (Win) o Cmd + clic (Mac) sobre el ojito de esa capa, o revisa la vista general Contornear.",
+                    "guia_rescate_id": "ai_115"
+                }
+            }
+        ],
+        "consejo_profe": "Haz doble clic sobre el nombre de cada capa para bautizarla (ej. 'Boceto', 'Trazos', 'Color', 'Texto') y bloquea tu capa de boceto para no moverla mientras vectorizas."
+    },
+    {
+        "id": "ai_030",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Mesas de trabajo (gestionar, reordenar y duplicar páginas)",
+        "preguntas_frecuentes": [
+            "donde esta el panel mesas de trabajo",
+            "como agregar mas paginas u hojas en illustrator",
+            "como cambiar el orden o numeracion de mis mesas de trabajo",
+            "como renombrar o borrar una mesa de trabajo",
+            "acomodar automaticamente todas mis mesas en filas o columnas"
+        ],
+        "ruta_resumen": "Ventana > Mesas de trabajo",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo (herramienta: Mayús + O)",
+            "mac": "Sin atajo fijo (herramienta: Mayús + O)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Administrar tus mesas desde el panel",
+                "texto": "Selecciona 'Mesas de trabajo' en el menú Ventana. Desde este panel puedes pulsar '+' abajo para añadir una hoja nueva, arrastrar las mesas para cambiar el orden en que se exportan a PDF, hacer doble clic en el nombre para renombrarlas o pulsar el botón inferior izquierdo 'Reorganizar todo' para alinearlas en cuadrícula.",
+                "media": "media/illustrator/ai_030_mesas_trabajo.webp",
+                "confirmacion": "¡Ya organicé mis mesas de trabajo!",
+                "rescate": {
+                    "etiqueta": "Quiero cambiar el tamaño o arrastrar la hoja manualmente en el lienzo",
+                    "aviso": "Para redimensionar visualmente las hojas con el ratón o duplicarlas arrastrando, utiliza la herramienta Mesa de trabajo (Mayús + O).",
+                    "guia_rescate_id": "ai_025"
+                }
+            }
+        ],
+        "consejo_profe": "El orden de arriba hacia abajo dentro del panel Mesas de trabajo determina el número de página cuando exportes tu proyecto a un PDF multipágina."
+    },
+    {
+        "id": "ai_031",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Buscatrazos (Unificar, Menos frente, Intersección y Dividir)",
+        "preguntas_frecuentes": [
+            "donde esta el panel buscatrazos",
+            "donde encuentro pathfinder en illustrator",
+            "como unir dos figuras o recortar una figura con otra",
+            "como perforar o hacer un hueco a una forma con otra encima",
+            "como dividir formas superpuestas en piezas separadas"
+        ],
+        "ruta_resumen": "Ventana > Buscatrazos (Mayús + Ctrl/Cmd + F9)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + F9",
+            "mac": "Mayús + Cmd + F9"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Abrir el panel Buscatrazos",
+                "texto": "Haz clic en 'Buscatrazos' dentro del menú Ventana (o presiona Mayús + Ctrl/Cmd + F9) y selecciona al menos dos formas vectoriales superpuestas con la flecha negra (V).",
+                "media": "media/illustrator/ai_031_abrir.webp",
+                "confirmacion": "Ya tengo abierto Buscatrazos y mis figuras seleccionadas",
+                "rescate": {
+                    "etiqueta": "Presiono los botones de Buscatrazos pero me dice que seleccione dos trazados",
+                    "aviso": "Debes tener seleccionadas al menos dos figuras vectoriales al mismo tiempo (haz clic en la primera y Mayús + clic en la segunda con la flecha negra).",
+                    "guia_rescate_id": "ai_001"
+                }
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué operación de Buscatrazos necesitas aplicar?",
+                "ramas": [
+                    {
+                        "id_rama": "modos_forma",
+                        "etiqueta_boton": "Unir, perforar/restar o sacar intersección (Modos de forma)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar la fila superior: Modos de forma",
+                                "texto": "En la fila superior elige 'Unificar' (fusiona todo en una silueta), 'Menos frente' (la figura de arriba perfora o recorta a la de abajo), 'Formar intersección' (deja solo el cruce) o 'Excluir' (quita el centro superpuesto).",
+                                "media": "media/illustrator/ai_031_modos.webp",
+                                "confirmacion": "¡Listo, operación aplicada!",
+                                "rescate": {
+                                    "etiqueta": "Al usar 'Menos frente' me recortó la figura equivocada",
+                                    "aviso": "'Menos frente' siempre usa el objeto que está encima como cortador. Deshaz (Ctrl/Cmd + Z), envía el objeto cortador al frente con clic derecho > Organizar > Traer al frente, y vuelve a intentarlo.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "dividir_buscatrazos",
+                        "etiqueta_boton": "Cortar todos los cruces en piezas independientes (Dividir)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Dividir y desagrupar piezas",
+                                "texto": "En la fila inferior ('Buscatrazos'), haz clic en el primer ícono: 'Dividir'. Como Illustrator agrupa las piezas recién cortadas, haz clic derecho sobre ellas y elige 'Desagrupar' (Mayús + Ctrl/Cmd + G) para separar o borrar cada pedazo.",
+                                "media": "media/illustrator/ai_031_dividir.webp",
+                                "confirmacion": "¡Ya dividí y separé mis piezas!",
+                                "rescate": {
+                                    "etiqueta": "Apliqué Dividir pero al mover una pieza se mueven todas juntas",
+                                    "aviso": "Dividir siempre entrega el resultado agrupado. Haz clic derecho > Desagrupar (o entra con doble clic) y luego haz clic en un espacio vacío antes de mover una sola pieza.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si quieres editar después las formas originales en 'Modos de forma', mantén presionada la tecla Alt (Win) u Opción (Mac) al hacer clic en Unificar o Menos frente para crear una forma compuesta no destructiva."
+    },
+    {
+        "id": "ai_032",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Alinear (centrar en mesa de trabajo, entre objetos o con objeto clave)",
+        "preguntas_frecuentes": [
+            "donde esta el panel alinear",
+            "como centrar un texto o figura en medio de la hoja",
+            "como distribuir varios objetos con la misma separacion exacta",
+            "alinear un objeto respecto a otro sin que el primero se mueva",
+            "como usar objeto clave en alinear"
+        ],
+        "ruta_resumen": "Ventana > Alinear (Mayús + F7)",
+        "atajo_teclado": {
+            "windows": "Mayús + F7",
+            "mac": "Mayús + F7"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Abre Ventana > Alinear (Mayús + F7) y selecciona tus objetos. ¿Respecto a qué quieres alinearlos?",
+                "ramas": [
+                    {
+                        "id_rama": "alinear_mesa_o_seleccion",
+                        "etiqueta_boton": "Centrar en la mesa de trabajo o alinear/distribuir varios objetos entre sí",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir 'Alinear con' y pulsar el botón deseado",
+                                "texto": "En la esquina inferior derecha del panel Alinear, despliega el botón 'Alinear con:' y elige 'Alinear con mesa de trabajo' (para centrar en la hoja) o 'Alinear con selección' (para alinear varios entre sí). Luego haz clic en los íconos de Centrar horizontal/vertical o Distribuir.",
+                                "media": "media/illustrator/ai_032_abrir.webp",
+                                "confirmacion": "¡Ya quedaron alineados!",
+                                "rescate": {
+                                    "etiqueta": "No veo la opción 'Alinear con' ni 'Distribuir espaciado'",
+                                    "aviso": "Haz clic en el menú de tres rayitas (≡) en la esquina superior derecha del panel Alinear y selecciona 'Mostrar opciones'.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "alinear_objeto_clave",
+                        "etiqueta_boton": "Alinear contra un objeto fijo que NO quiero que se mueva (Objeto clave)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Marcar el Objeto clave con un clic extra",
+                                "texto": "Selecciona todos los objetos con la flecha negra (V). Luego, SIN mantener Mayús, haz un clic adicional sobre el objeto que deseas dejar inmóvil: verás que su borde se remarca más grueso (Objeto clave). Ahora pulsa los botones de Alinear o escribe una distancia en 'Distribuir espaciado'.",
+                                "media": "media/illustrator/ai_032_objeto_clave.webp",
+                                "confirmacion": "¡Se alinearon sin mover el objeto clave!",
+                                "rescate": {
+                                    "etiqueta": "Al hacer el clic extra se me deseleccionaron los demás objetos",
+                                    "aviso": "Asegúrate de tener al menos 2 objetos seleccionados primero con la flecha negra (V) y hacer un solo clic rápido sobre el relleno o borde de uno de los ya seleccionados (sin arrastrar).",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "El truco del Objeto clave es uno de los más profesionales en Illustrator: te permite centrar un texto dentro de un botón sin que el botón se mueva ni un milímetro."
+    },
+    {
+        "id": "ai_033",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Transformar (medidas exactas, posición X/Y, rotación y vértices)",
+        "preguntas_frecuentes": [
+            "donde esta el panel transformar",
+            "como cambiar el ancho y alto exacto de una figura",
+            "como redondear cada esquina con una medida distinta en milimetros",
+            "como saber las coordenadas X y Y de un objeto",
+            "escalar sin deformar ni engrosar trazos desde transformar"
+        ],
+        "ruta_resumen": "Ventana > Transformar (Mayús + F8)",
+        "atajo_teclado": {
+            "windows": "Mayús + F8",
+            "mac": "Mayús + F8"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Ajustar dimensiones, ángulo y vértices en Transformar",
+                "texto": "Haz clic en 'Transformar' (Mayús + F8). Con tu objeto seleccionado, escribe valores exactos en An (Anchura) y Al (Altura) —activa el ícono de cadena si quieres mantener proporción—, gira en el campo de ángulo o redondea esquinas individuales en 'Propiedades de rectángulo'.",
+                "media": "media/illustrator/ai_033_transformar.webp",
+                "confirmacion": "¡Ya ajusté las medidas exactas!",
+                "rescate": {
+                    "etiqueta": "Cuando cambio el ancho también me cambia el alto (o al revés) y no quiero",
+                    "aviso": "Haz clic en el pequeño ícono de cadena (eslabón) a la derecha de los campos An y Al para desactivar 'Restringir proporciones de anchura y altura'.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "En la parte inferior del panel Transformar tienes la casilla 'Cambiar escala de trazos y efectos' y 'Escalar vértices': actívalas antes de reducir un logotipo para mantener sus proporciones visuales."
+    },
+    {
+        "id": "ai_034",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Color (mezclar colores en CMYK, RGB, HSB o código hexadecimal)",
+        "preguntas_frecuentes": [
+            "donde esta el panel de color",
+            "solo me sale color en escala de grises o blanco y negro",
+            "como escribir un codigo hexadecimal o porcentaje cmyk",
+            "como cambiar los reguladores de color a rgb o cmyk",
+            "donde cambio el color de relleno y de trazo"
+        ],
+        "ruta_resumen": "Ventana > Color (o presiona F6)",
+        "atajo_teclado": {
+            "windows": "F6",
+            "mac": "F6"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Abrir Color y elegir modo de reguladores",
+                "texto": "Haz clic en 'Color' (o presiona F6). Asegúrate de tener al frente el cuadrito de Relleno o el de Trazo (arriba a la izquierda del panel), mueve los reguladores o escribe valores numéricos exactos. Si quieres cambiar entre CMYK, RGB o HSB, abre las tres rayitas (≡) arriba a la derecha del panel.",
+                "media": "media/illustrator/ai_034_color.webp",
+                "confirmacion": "¡Ya ajusté mi color!",
+                "rescate": {
+                    "etiqueta": "El panel Color solo muestra una barra gris (K) y no me deja poner colores",
+                    "aviso": "Ese objeto tiene perfil en Escala de grises. Haz clic en el menú de tres rayitas (≡) en la esquina superior derecha del panel Color y selecciona 'CMYK' (impresión) o 'RGB' (pantalla).",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "El modo HSB (Tono, Saturación y Brillo) en las opciones del panel Color es excelente para crear sombras y luces coherentes moviendo solo Saturación y Brillo."
+    },
+    {
+        "id": "ai_035",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Muestras (guardar paletas, colores globales y bibliotecas)",
+        "preguntas_frecuentes": [
+            "donde esta el panel muestras",
+            "como guardar mi paleta de colores en illustrator",
+            "como crear un color global para cambiarlo en todo el diseño de golpe",
+            "donde estan las bibliotecas de colores pantone o tonos de piel",
+            "como hacer un grupo de colores nuevo"
+        ],
+        "ruta_resumen": "Ventana > Muestras",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Guardar muestras y abrir bibliotecas de color",
+                "texto": "Haz clic en 'Muestras' dentro del menú Ventana. Para guardar un color que ya tienes seleccionado, pulsa el botón '+' ('Nueva muestra') abajo a la derecha (marca la casilla 'Global' si quieres que editarlo actualice todo tu diseño). Usa el ícono de libros en la esquina inferior izquierda para explorar bibliotecas predefinidas.",
+                "media": "media/illustrator/ai_035_muestras.webp",
+                "confirmacion": "¡Ya guardé y usé mis muestras!",
+                "rescate": {
+                    "etiqueta": "Apliqué un color de Muestras pero pintó el borde en vez del interior",
+                    "aviso": "En la barra izquierda o en el panel Color tenías al frente el cuadro de Trazo (el marco hueco). Presiona la tecla X para alternar al frente el Relleno sólido y vuelve a elegir la muestra.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Los colores globales tienen un triangulito blanco en su esquina inferior derecha: acostúmbrate a crear tu paleta de marca con muestras globales para hacer cambios de cliente en segundos."
+    },
+    {
+        "id": "ai_036",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Guía de color (armonías cromáticas, tintes y matices)",
+        "preguntas_frecuentes": [
+            "donde esta el panel guia de color",
+            "como sacar colores complementarios o analogos automaticamente",
+            "como generar tonos mas claros y mas oscuros de un color",
+            "herramienta para combinar colores que se vean bien juntos"
+        ],
+        "ruta_resumen": "Ventana > Guía de color (Mayús + F3)",
+        "atajo_teclado": {
+            "windows": "Mayús + F3",
+            "mac": "Mayús + F3"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Generar armonías desde un color base",
+                "texto": "Abre 'Guía de color' (Mayús + F3). Selecciona un objeto con tu color principal y haz clic en el cuadro superior izquierdo ('Definir color base'). Despliega la flecha de 'Reglas de armonía' para elegir Complementario, Análogo, Tríada o Pentagrama, y pulsa el botón inferior derecho para guardar el grupo en Muestras.",
+                "media": "media/illustrator/ai_036_guia_color.webp",
+                "confirmacion": "¡Ya generé mi armonía de color!",
+                "rescate": {
+                    "etiqueta": "El panel está vacío o muestra solo blanco y negro",
+                    "aviso": "Primero asigna un color vivo (no blanco ni negro) a tu relleno actual y haz clic sobre el primer cuadrito en la esquina superior izquierda de Guía de color para recalcular las armonías.",
+                    "guia_rescate_id": "ai_034"
+                }
+            }
+        ],
+        "consejo_profe": "En las tres rayitas (≡) del panel Guía de color puedes elegir si las filas laterales muestran 'Matices y gradaciones' (hacia negro/blanco) o 'Cálidos y fríos'."
+    },
+    {
+        "id": "ai_037",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Degradado (lineal, radial, forma libre y opacidad)",
+        "preguntas_frecuentes": [
+            "donde esta el panel degradado",
+            "como hacer un degradado de transparente a color",
+            "como cambiar un degradado lineal a radial o de forma libre",
+            "como agregar o quitar colores en un degradado",
+            "poner degradado en un borde o trazo"
+        ],
+        "ruta_resumen": "Ventana > Degradado (Ctrl / Cmd + F9)",
+        "atajo_teclado": {
+            "windows": "Ctrl + F9",
+            "mac": "Cmd + F9"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Configurar tipo, colores y transparencia del degradado",
+                "texto": "Abre 'Degradado' (Ctrl/Cmd + F9). Con tu objeto seleccionado, elige el Tipo (Lineal, Radial o Degradado de forma libre). Haz doble clic en los circulitos debajo de la barra para elegir cada color, haz clic debajo de la barra para añadir un nuevo tono, o baja su 'Opacidad' a 0% para desvanecerlo a transparente.",
+                "media": "media/illustrator/ai_037_degradado.webp",
+                "confirmacion": "¡Ya configuré mi degradado!",
+                "rescate": {
+                    "etiqueta": "Quiero mover la dirección del degradado directamente sobre la figura",
+                    "aviso": "El panel define los colores y el tipo; para arrastrar libremente su dirección y tamaño sobre el lienzo usa la herramienta Degradado (tecla G).",
+                    "guia_rescate_id": "ai_020"
+                }
+            }
+        ],
+        "consejo_profe": "El 'Degradado de forma libre' (tercer ícono de Tipo) te permite colocar puntos de color orgánicos en cualquier zona de la figura, ideal para ilustraciones modernas."
+    },
+    {
+        "id": "ai_038",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Trazo (grosor, extremos redondeados, alineación, líneas discontinuas y flechas)",
+        "preguntas_frecuentes": [
+            "donde esta el panel trazo",
+            "como hacer una linea punteada o discontinua en illustrator",
+            "como poner puntas de flecha al final de una linea",
+            "como redondear las puntas y esquinas de un contorno",
+            "alinear el trazo hacia adentro o hacia afuera de una figura"
+        ],
+        "ruta_resumen": "Ventana > Trazo (Ctrl / Cmd + F10)",
+        "atajo_teclado": {
+            "windows": "Ctrl + F10",
+            "mac": "Cmd + F10"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Personalizar grosor, remates, guiones y flechas",
+                "texto": "Abre 'Trazo' (Ctrl/Cmd + F10). Ajusta el Grosor, elige Remates y Vértices redondeados para suavizar puntas, selecciona 'Alinear trazo' (centro, interior o exterior), marca 'Línea discontinua' para guiones/puntos o elige puntas en 'Puntas de flecha'.",
+                "media": "media/illustrator/ai_038_trazo.webp",
+                "confirmacion": "¡Listo, ya configuré mi trazo!",
+                "rescate": {
+                    "etiqueta": "Solo veo el campo de Grosor y no aparecen Línea discontinua ni Flechas",
+                    "aviso": "El panel está contraído. Haz clic en el menú de tres rayitas (≡) en la esquina superior derecha del panel Trazo y elige 'Mostrar opciones'.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Para hacer una línea de puntitos redondos perfectos: activa Remate redondeado, marca 'Línea discontinua', escribe '0 pt' en Guion y un valor mayor al grosor (ej. '12 pt') en Hueco."
+    },
+    {
+        "id": "ai_039",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Apariencia (múltiples rellenos/trazos y editar o borrar efectos)",
+        "preguntas_frecuentes": [
+            "donde esta el panel apariencia",
+            "como borrar o modificar una sombra o efecto que ya aplique",
+            "como poner dos contornos o dos trazos a un mismo texto o figura",
+            "por que no puedo editar un efecto 3d o deformar que puse antes",
+            "agregar varios rellenos con textura a un solo objeto"
+        ],
+        "ruta_resumen": "Ventana > Apariencia (Mayús + F6)",
+        "atajo_teclado": {
+            "windows": "Mayús + F6",
+            "mac": "Mayús + F6"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "titulo_corto": "Gestionar atributos y editar efectos vivos",
+                "texto": "Abre 'Apariencia' (Mayús + F6) con tu objeto seleccionado. Verás la lista exacta de sus Trazos, Rellenos y Efectos (fx). Haz clic sobre el nombre subrayado de cualquier efecto para volver a editarlo, arrástralo al bote de basura para quitarlo, o usa los botones inferiores para añadir nuevos trazos o rellenos al mismo objeto.",
+                "media": "media/illustrator/ai_039_apariencia.webp",
+                "confirmacion": "¡Ya dominé el panel Apariencia!",
+                "rescate": {
+                    "etiqueta": "El panel dice 'Sin selección' o no muestra el efecto de mi texto",
+                    "aviso": "Selecciona el objeto con la flecha negra (V). Si el efecto lo aplicaste sobre un texto o grupo, revisa la fila 'Caracteres' o 'Contenido' dentro del panel Apariencia haciendo doble clic en ella.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Nunca vuelvas a ir al menú Efecto para 'corregir' una sombra o efecto 3D (eso duplicaría el efecto); siempre haz clic sobre el efecto existente dentro del panel Apariencia."
+    },
+    {
+        "id": "ai_040",
+        "programa": "illustrator",
+        "categoria": "Paneles y Espacio de trabajo",
+        "titulo": "Panel Transparencia (opacidad, modos de fusión y máscara de opacidad)",
+        "preguntas_frecuentes": [
+            "donde esta el panel transparencia",
+            "como hacer un objeto semitransparente o bajarle la opacidad",
+            "donde estan los modos de fusion como multiplicar trama o superponer",
+            "como hacer una mascara de opacidad para difuminar una foto o vector",
+            "me quede atrapado editando una mascara de opacidad y no puedo tocar nada"
+        ],
+        "ruta_resumen": "Ventana > Transparencia (Mayús + Ctrl/Cmd + F10)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + F10",
+            "mac": "Mayús + Cmd + F10"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ventana"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Abre Ventana > Transparencia (Mayús + Ctrl/Cmd + F10). ¿Qué necesitas aplicar?",
+                "ramas": [
+                    {
+                        "id_rama": "opacidad_y_fusion",
+                        "etiqueta_boton": "Bajar la opacidad o aplicar un modo de fusión (Multiplicar, Trama...)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ajustar porcentaje de Opacidad y Modo de fusión",
+                                "texto": "Con tu objeto seleccionado, baja el porcentaje en el campo 'Opacidad' o despliega la lista 'Normal' para probar modos de fusión (por ejemplo, 'Multiplicar' para sombras o quitar fondos blancos, y 'Trama' para brillos).",
+                                "media": "media/illustrator/ai_040_opacidad.webp",
+                                "confirmacion": "¡Ya apliqué la transparencia!",
+                                "rescate": {
+                                    "etiqueta": "El panel está desactivado y no me deja cambiar la opacidad",
+                                    "aviso": "Asegúrate de haber seleccionado primero el objeto con la flecha negra (V). Si solo quieres cambiar la opacidad del relleno sin afectar el borde, hazlo desde el panel Apariencia.",
+                                    "guia_rescate_id": "ai_039"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "mascara_opacidad",
+                        "etiqueta_boton": "Difuminar gradualmente un objeto o imagen (Máscara de opacidad)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Crear máscara con degradado blanco y negro",
+                                "texto": "Coloca un rectángulo con degradado de blanco (visible) a negro (invisible) encima de tu objeto o foto, selecciona ambos y pulsa el botón 'Crear máscara' en el panel Transparencia. Si necesitas editar la máscara, haz clic en el recuadro derecho del panel; al terminar, haz clic de regreso en el recuadro izquierdo.",
+                                "media": "media/illustrator/ai_040_mascara.webp",
+                                "confirmacion": "¡Ya creé mi máscara de opacidad!",
+                                "rescate": {
+                                    "etiqueta": "No puedo seleccionar nada de mi documento después de editar la máscara",
+                                    "aviso": "Sigues dentro del modo edición de máscara (el cuadro derecho en Transparencia está rodeado de borde azul). Haz clic sobre el cuadro IZQUIERDO en el panel Transparencia para regresar a tu documento normal.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "En las máscaras de opacidad recuerda la regla de oro: el blanco revela (100% visible), el negro oculta (transparente) y los grises crean desvanecidos suaves."
     }
 ]
