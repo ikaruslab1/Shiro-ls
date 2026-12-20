@@ -39,7 +39,7 @@
                 "rescate": {
                     "etiqueta": "No me aparecen los cuadritos en las esquinas para escalar",
                     "aviso": "Se ocultó el Cuadro delimitador. Ve a Ver > Mostrar cuadro delimitador (Mayús + Ctrl/Cmd + B).",
-                    "guia_rescate_id": null
+                    "guia_rescate_id": "ai_124"
                 }
             }
         ],
@@ -614,5 +614,975 @@
             }
         ],
         "consejo_profe": "Este comando es ideal cuando quieres borrar o mover todo el resto del lienzo excepto una sola figura que ya tienes marcada."
+    },
+    {
+        "id": "ai_115",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "es_rescate": true,
+        "titulo": "Salir de vista Contornear / Volver a Previsualizar (todo se ve blanco y negro)",
+        "preguntas_frecuentes": [
+            "todo se puso blanco y negro",
+            "desaparecieron todos los colores de mi dibujo",
+            "solo veo lineas negras delgadas sin relleno",
+            "salir de vista contornear y volver a previsualizar",
+            "presione ctrl y sin querer y se borraron los colores"
+        ],
+        "ruta_resumen": "Ver > Previsualizar (o Previsualización de GPU)",
+        "atajo_teclado": {
+            "windows": "Ctrl + Y",
+            "mac": "Cmd + Y"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Cambiar de Contornear a Previsualizar",
+                "texto": "Haz clic en la primera opción del menú Ver: 'Previsualizar' (o 'Previsualización de GPU'). También puedes presionar Ctrl + Y (Cmd + Y en Mac) para recuperar todos los colores al instante.",
+                "media": "media/illustrator/ai_115_previsualizar.webp",
+                "confirmacion": "¡Ya regresaron mis colores!",
+                "rescate": {
+                    "etiqueta": "En el menú ya dice 'Contornear' pero mi dibujo sigue en blanco y negro",
+                    "aviso": "Entonces no estabas en vista Contornear. Revisa si tu archivo está en Escala de grises o si tienes una capa bloqueada u oculta en el panel Capas (F7).",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "La vista Contornear (Ctrl/Cmd + Y) sirve para ver trazados ocultos detrás de otras figuras, pero suele activarse por accidente al intentar rehacer un cambio."
+    },
+    {
+        "id": "ai_123",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "es_rescate": true,
+        "titulo": "Ocultar Cuadrícula de perspectiva (quitar la malla 3D)",
+        "preguntas_frecuentes": [
+            "no puedo cerrar la cuadrícula 3d",
+            "como quitar la cuadricula de perspectiva",
+            "aparecio una malla o rejilla 3d de colores y no se quita",
+            "no funciona la x para cerrar la cuadricula de perspectiva",
+            "ocultar cuadricula de perspectiva en illustrator"
+        ],
+        "ruta_resumen": "Ver > Cuadrícula de perspectiva > Ocultar cuadrícula",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + I",
+            "mac": "Mayús + Cmd + I"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Entrar a Cuadrícula de perspectiva y ocultarla",
+                "texto": "Baja hasta 'Cuadrícula de perspectiva' y haz clic en 'Ocultar cuadrícula' (o presiona Mayús + Ctrl + I en Windows / Mayús + Cmd + I en Mac). La rejilla 3D desaparecerá de inmediato.",
+                "media": "media/illustrator/ai_123_ocultar_perspectiva.webp",
+                "confirmacion": "¡Listo, ya se quitó la cuadrícula!",
+                "rescate": {
+                    "etiqueta": "Intenté hacer clic en la 'X' flotante de la esquina y no se cierra",
+                    "aviso": "Esa 'X' pequeña solo responde si tienes activa la herramienta Cuadrícula de perspectiva (Mayús + P). Usar el menú Ver > Cuadrícula de perspectiva > Ocultar cuadrícula funciona con cualquier herramienta.",
+                    "guia_rescate_id": null
+                }
+            }
+        ],
+        "consejo_profe": "Esta cuadrícula suele abrirse por accidente al presionar Mayús + P. Si te vuelve a ocurrir, presiona Esc o Mayús + Ctrl/Cmd + I sin perder tu avance."
+    },
+    {
+        "id": "ai_124",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "es_rescate": true,
+        "titulo": "Mostrar Cuadro delimitador y desactivar Ajustar a píxel o punto",
+        "preguntas_frecuentes": [
+            "no me salen los cuadritos para hacer grande mi figura",
+            "no aparecen los cuadritos en las esquinas para escalar o rotar",
+            "se oculto el cuadro delimitador",
+            "mi figura se mueve a saltos o brinca y no puedo alinearla bien",
+            "como desactivar ajustar a pixel o ajustar a punto"
+        ],
+        "ruta_resumen": "Ver > Mostrar cuadro delimitador / Ver > Desmarcar Ajustar a píxel o Ajustar a punto",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + B (Mostrar cuadro delimitador)",
+            "mac": "Mayús + Cmd + B (Mostrar cuadro delimitador)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Cuál de estos dos problemas tienes al mover o escalar tu objeto?",
+                "ramas": [
+                    {
+                        "id_rama": "mostrar_cuadro_delimitador",
+                        "etiqueta_boton": "No me salen los cuadritos en las esquinas para escalar o rotar",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Activar Mostrar cuadro delimitador",
+                                "texto": "Dentro del menú Ver, haz clic en 'Mostrar cuadro delimitador' (o presiona Mayús + Ctrl + B en Windows / Mayús + Cmd + B en Mac). Al seleccionar tu objeto con la Flecha negra volverán a aparecer los cuadritos blancos en sus esquinas.",
+                                "media": "media/illustrator/ai_124_cuadro_delimitador.webp",
+                                "confirmacion": "¡Ya veo los cuadritos para escalar!",
+                                "rescate": {
+                                    "etiqueta": "En el menú ya dice 'Ocultar cuadro delimitador' pero sigo sin verlos",
+                                    "aviso": "El cuadro delimitador solo aparece cuando seleccionas el objeto con la herramienta Selección (Flecha negra, tecla V), no con la Flecha blanca.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "desactivar_ajustar_pixel",
+                        "etiqueta_boton": "Mi figura brinca o se mueve a saltos (Ajustar a píxel / punto)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Desactivar Ajustar a píxel y Ajustar a punto",
+                                "texto": "Baja hasta la parte inferior del menú Ver y haz clic para quitar la palomita de 'Ajustar a píxel' (y de 'Ajustar a cuadrícula' o 'Ajustar a punto' si estuvieran marcados). Ahora podrás mover y escalar tus objetos con libertad total.",
+                                "media": "media/illustrator/ai_124_ajustar_pixel.webp",
+                                "confirmacion": "¡Listo, ya se mueve suave!",
+                                "rescate": {
+                                    "etiqueta": "Se sigue pegando a líneas rosas o verdes al moverlo",
+                                    "aviso": "Esas líneas son las Guías inteligentes (Ctrl/Cmd + U), útiles para alinear. Si te estorban para un ajuste milimétrico, desactívalas temporalmente en Ver > Guías inteligentes.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si desaparecen los controles para escalar, revisa siempre dos cosas: tener la Flecha negra (V) activa y el Cuadro delimitador visible (Mayús + Ctrl/Cmd + B)."
+    }
+    {
+        "id": "ai_011",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Segmento de línea (y Arco, Espiral y Cuadrículas)",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta para hacer lineas rectas",
+            "como dibujar una linea derecha en illustrator",
+            "donde estan el arco y la espiral",
+            "como hacer una cuadricula o tabla rapida",
+            "hacer una cuadricula polar o circular"
+        ],
+        "ruta_resumen": "Barra de herramientas > Mantener clic en Segmento de línea > Elegir Línea, Arco, Espiral o Cuadrícula",
+        "atajo_teclado": {
+            "windows": "\ (Segmento de línea)",
+            "mac": "\ (Segmento de línea)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_linea"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué tipo de trazo necesitas dibujar?",
+                "ramas": [
+                    {
+                        "id_rama": "linea_recta",
+                        "etiqueta_boton": "Una línea recta simple o con ángulo exacto",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Trazar una línea recta",
+                                "texto": "Elige Segmento de línea, haz clic y arrastra sobre el lienzo (mantén presionada la tecla Mayús para que quede completamente horizontal, vertical o a 45°). Si quieres una longitud y ángulo exactos, haz un solo clic sin arrastrar.",
+                                "media": "media/illustrator/ai_011_linea.webp",
+                                "confirmacion": "¡Ya dibujé mi línea!",
+                                "rescate": {
+                                    "etiqueta": "Dibujé la línea pero no se ve nada al soltarla",
+                                    "aviso": "Una línea solo muestra color de Trazo (no de Relleno). Revisa en el panel Propiedades que el grosor de Trazo sea al menos 1 pt y tenga un color asignado.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "arco_espiral_cuadricula",
+                        "etiqueta_boton": "Un arco, una espiral o una cuadrícula",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Arco, Espiral o Cuadrícula",
+                                "texto": "Selecciona Arco, Espiral, Cuadrícula rectangular o Cuadrícula polar en el submenú. Haz clic y arrastra; mientras arrastras sin soltar, usa las flechas Arriba/Abajo (y Derecha/Izquierda en cuadrículas) para añadir o quitar divisiones o vueltas.",
+                                "media": "media/illustrator/ai_011_subherramientas.webp",
+                                "confirmacion": "¡Listo, ya lo creé!",
+                                "rescate": {
+                                    "etiqueta": "No me aparecen Espiral ni las Cuadrículas en ese menú",
+                                    "aviso": "Esas herramientas solo aparecen cuando tienes activa la Barra de herramientas Avanzada.",
+                                    "guia_rescate_id": "ai_053"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si necesitas configurar filas y columnas exactas en una Cuadrícula rectangular, haz un solo clic en la mesa de trabajo (sin arrastrar) para escribir los divisores horizontales y verticales."
+    },
+    {
+        "id": "ai_012",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Texto (Puntual, de área, en trazado y vertical)",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta de texto o letra T",
+            "como escribir un titulo o un parrafo en illustrator",
+            "como escribir texto en un circulo o sobre una linea curva",
+            "poner texto alrededor de un circulo",
+            "como escribir texto en vertical"
+        ],
+        "ruta_resumen": "Barra de herramientas > Texto (T) / Mantener clic > Texto de área, Texto en trazado o Texto vertical",
+        "atajo_teclado": {
+            "windows": "T",
+            "mac": "T"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_texto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Cómo necesitas colocar tu texto?",
+                "ramas": [
+                    {
+                        "id_rama": "texto_puntual",
+                        "etiqueta_boton": "Un título o palabra suelta (Texto puntual)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Hacer un clic y escribir",
+                                "texto": "Con la herramienta Texto (T), haz un solo clic sobre la mesa de trabajo (sin arrastrar) y comienza a escribir. Al terminar, presiona Esc para salir de la edición.",
+                                "media": "media/illustrator/ai_012_puntual.webp",
+                                "confirmacion": "¡Ya escribí mi título!",
+                                "rescate": {
+                                    "etiqueta": "Presioné la letra V para moverlo y me escribió una 'v'",
+                                    "aviso": "Mientras el cursor parpadea dentro del texto, las teclas escriben letras en lugar de activar atajos. Presiona primero la tecla Esc y luego V.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "texto_area",
+                        "etiqueta_boton": "Un párrafo dentro de una caja (Texto de área)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Crear una caja de párrafo",
+                                "texto": "Con Texto (T), haz clic y arrastra dibujando un rectángulo del tamaño que tendrá tu columna y escribe dentro. Si quieres meter texto dentro de un círculo u otra figura, elige 'Texto de área' y haz clic justo sobre el borde de la figura.",
+                                "media": "media/illustrator/ai_012_area.webp",
+                                "confirmacion": "¡Ya tengo mi caja de texto!",
+                                "rescate": {
+                                    "etiqueta": "Apareció un cuadrito rojo con un '+' en la esquina de la caja",
+                                    "aviso": "Eso indica texto desbordado (sobra texto que no cabe). Agranda la caja con la flecha negra (V) o reduce el tamaño de letra en Propiedades.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "texto_trazado",
+                        "etiqueta_boton": "Texto siguiendo un círculo o una curva (Texto en trazado)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Escribir sobre el borde de un trazado",
+                                "texto": "Dibuja primero tu círculo o curva, luego elige 'Texto en trazado' en el submenú de la T y haz clic exactamente sobre la línea del contorno (no en el centro) para escribir siguiendo su forma.",
+                                "media": "media/illustrator/ai_012_trazado.webp",
+                                "confirmacion": "¡Listo, ya escribe sobre la curva!",
+                                "rescate": {
+                                    "etiqueta": "Me sale aviso de que debo hacer clic en un trazado no compuesto",
+                                    "aviso": "Debes dar clic exactamente sobre el borde (trazo) de una figura desbloqueada y simple. Si está agrupada, desagrúpala o selecciónala primero con la flecha negra.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Al escalar un Texto puntual con la flecha negra, mantén siempre presionada la tecla Mayús (Shift) para no estirar ni aplastar la tipografía."
+    },
+    {
+        "id": "ai_013",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Retocar texto",
+        "preguntas_frecuentes": [
+            "como mover o girar una sola letra de una palabra",
+            "hacer una letra mas grande que las demas sin separar el texto",
+            "donde esta la herramienta retocar texto",
+            "editar letras individuales sin convertir a contornos"
+        ],
+        "ruta_resumen": "Barra de herramientas > Mantener clic en Texto (T) > Retocar texto",
+        "atajo_teclado": {
+            "windows": "Mayús + T",
+            "mac": "Mayús + T"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_texto"
+            },
+            {
+                "titulo_corto": "Seleccionar y transformar una letra individual",
+                "texto": "Elige 'Retocar texto' (Mayús + T) y haz clic directamente sobre la letra que quieras modificar. Arrastra desde el centro para subirla o bajarla, desde sus esquinas para escalarla o desde el círculo superior para girarla.",
+                "media": "media/illustrator/ai_013_retocar_texto.webp",
+                "confirmacion": "¡Ya modifiqué mi letra!",
+                "rescate": {
+                    "etiqueta": "No aparece Retocar texto en el submenú de la T",
+                    "aviso": "Retocar texto está oculta en la barra Básica. Activa la Barra de herramientas Avanzada o usa el atajo Mayús + T.",
+                    "guia_rescate_id": "ai_053"
+                }
+            }
+        ],
+        "consejo_profe": "La gran ventaja de Retocar texto es que la palabra sigue siendo 100% editable: incluso puedes cambiar la fuente o corregir faltas de ortografía después."
+    },
+    {
+        "id": "ai_014",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Rotar y Reflejar (desde un punto de pivote)",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta rotar o girar",
+            "como girar un objeto desde un punto especifico o centro",
+            "como voltear o hacer espejo de un dibujo",
+            "donde esta la herramienta reflejar",
+            "hacer petalos o copias girando alrededor de un centro"
+        ],
+        "ruta_resumen": "Barra de herramientas > Rotar (R) / Mantener clic > Reflejar (O)",
+        "atajo_teclado": {
+            "windows": "R (Rotar) / O (Reflejar)",
+            "mac": "R (Rotar) / O (Reflejar)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_rotar"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres girar el objeto o voltearlo como espejo?",
+                "ramas": [
+                    {
+                        "id_rama": "rotar_pivote",
+                        "etiqueta_boton": "Girar desde un punto exacto o con grados (Rotar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Fijar el pivote y rotar",
+                                "texto": "Con tu objeto seleccionado, elige Rotar (R). Haz un clic donde quieras colocar el centro de giro (verás una mira azul) y luego arrastra el objeto para girarlo. Si mantienes Alt (Win) u Opción (Mac) al hacer clic en el pivote, podrás escribir los grados exactos y pulsar Copiar.",
+                                "media": "media/illustrator/ai_014_rotar.webp",
+                                "confirmacion": "¡Ya logré rotar mi objeto!",
+                                "rescate": {
+                                    "etiqueta": "No gira nada cuando arrastro el ratón",
+                                    "aviso": "Primero debes tener seleccionado el objeto con la flecha negra (V) antes de activar Rotar (R).",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "reflejar_espejo",
+                        "etiqueta_boton": "Voltear horizontal o verticalmente como espejo (Reflejar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Voltear o duplicar en espejo",
+                                "texto": "Con el objeto seleccionado, elige Reflejar (O) y haz doble clic sobre su ícono en la barra izquierda (o Alt/Opción + clic sobre el eje donde quieres reflejar). Elige 'Vertical' u 'Horizontal' y presiona OK (o 'Copiar' para conservar el original).",
+                                "media": "media/illustrator/ai_014_reflejar.webp",
+                                "confirmacion": "¡Listo, ya quedó reflejado!",
+                                "rescate": {
+                                    "etiqueta": "El objeto se volteó pero no se quedó una copia del lado original",
+                                    "aviso": "En la ventana emergente de Reflejar debes presionar el botón 'Copiar' en lugar de 'OK' para crear el lado simétrico sin borrar el primero.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si giraste un objeto usando 'Copiar' con un ángulo exacto (por ejemplo 30°), presiona Ctrl + D (Win) o Cmd + D (Mac) varias veces para completar una figura radial perfecta."
+    },
+    {
+        "id": "ai_015",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Escala y Distorsión",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta escala",
+            "como cambiar el tamaño por porcentaje exacto",
+            "como inclinar o sesgar una figura o texto",
+            "donde esta la herramienta distorsion o sesgar",
+            "escalar un objeto sin que los trazos se hagan muy gruesos o delgados"
+        ],
+        "ruta_resumen": "Barra de herramientas > Escala (S) / Mantener clic > Distorsión",
+        "atajo_teclado": {
+            "windows": "S (Escala)",
+            "mac": "S (Escala)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_escala"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué transformación precisa necesitas aplicar?",
+                "ramas": [
+                    {
+                        "id_rama": "escala_exacta",
+                        "etiqueta_boton": "Cambiar tamaño por porcentaje exacto (Escala)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Escalar por porcentaje y cuidar trazos",
+                                "texto": "Con el objeto seleccionado, elige Escala (S) y haz doble clic en el ícono de la herramienta. Escribe el porcentaje en 'Uniforme' (ej. 50% o 150%), decide si marcas 'Cambiar escala de trazos y efectos' y presiona OK o Copiar.",
+                                "media": "media/illustrator/ai_015_escala.webp",
+                                "confirmacion": "¡Tamaño ajustado!",
+                                "rescate": {
+                                    "etiqueta": "No me abre ninguna ventana o no cambia nada",
+                                    "aviso": "Asegúrate de seleccionar primero el objeto con la flecha negra (V) antes de hacer doble clic en Escala.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "distorsion_inclinar",
+                        "etiqueta_boton": "Inclinar o sesgar en ángulo (Distorsión)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Inclinar horizontal o verticalmente",
+                                "texto": "Con el objeto seleccionado, elige 'Distorsión' en el submenú de Escala. Arrastra sobre el lienzo para inclinar libremente, o haz doble clic en el ícono para escribir un Ángulo de distorsión exacto (ej. 15°).",
+                                "media": "media/illustrator/ai_015_distorsion.webp",
+                                "confirmacion": "¡Ya incliné mi objeto!",
+                                "rescate": {
+                                    "etiqueta": "No aparece Distorsión debajo de Escala",
+                                    "aviso": "Distorsión solo se muestra cuando activas la Barra de herramientas Avanzada.",
+                                    "guia_rescate_id": "ai_053"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si al reducir un logotipo sus contornos se ven demasiado gruesos y tapan el diseño, haz doble clic en Escala (S) y marca la casilla 'Cambiar escala de trazos y efectos'."
+    },
+    {
+        "id": "ai_016",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Transformación libre (Distorsión libre y en perspectiva)",
+        "preguntas_frecuentes": [
+            "donde esta transformacion libre",
+            "como deformar un dibujo en perspectiva rapidamente",
+            "mover una sola esquina de un grupo o texto para darle perspectiva",
+            "como hacer efecto de perspectiva o trapecio en una figura"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Transformación libre (E)",
+        "atajo_teclado": {
+            "windows": "E",
+            "mac": "E"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Elegir modo y arrastrar las esquinas",
+                "texto": "Selecciona tu objeto con la flecha negra (V), activa Transformación libre (E) y usa el pequeño menú flotante que aparece al lado para elegir 'Distorsión en perspectiva' o 'Distorsión libre'. Luego arrastra cualquier esquina.",
+                "media": "media/illustrator/ai_016_transformacion_libre.webp",
+                "confirmacion": "¡Ya apliqué la distorsión!",
+                "rescate": {
+                    "etiqueta": "Los botones de Distorsión libre y Perspectiva salen en gris",
+                    "aviso": "Primero selecciona el objeto vectorial con la flecha negra (V). Nota: el texto editable primero debe convertirse a contornos o envolvente para distorsionarse en perspectiva.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Con 'Distorsión en perspectiva', al jalar una esquina hacia adentro, la esquina opuesta se mueve en espejo automáticamente: ideal para empaques, pisos y pantallas."
+    },
+    {
+        "id": "ai_017",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Anchura (grosor variable en trazos)",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta anchura",
+            "como hacer una linea mas gruesa en una parte y delgada en otra",
+            "darle efecto de tinta o caligrafia a un trazo",
+            "como afinar las puntas de una linea vectorial"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Anchura (Mayús + W)",
+        "atajo_teclado": {
+            "windows": "Mayús + W",
+            "mac": "Mayús + W"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Ensanchar o adelgazar puntos del trazo",
+                "texto": "Activa la herramienta Anchura (Mayús + W), coloca el cursor sobre cualquier parte de una línea (trazo), haz clic y arrastra hacia afuera para engrosarla o hacia adentro para adelgazarla.",
+                "media": "media/illustrator/ai_017_anchura.webp",
+                "confirmacion": "¡Ya varié el grosor de mi trazo!",
+                "rescate": {
+                    "etiqueta": "No aparece la herramienta o no puedo jalar la figura",
+                    "aviso": "La herramienta Anchura solo funciona sobre líneas con Trazo (no sobre formas rellenas ya expandidas). Si no la ves en la barra lateral, activa la Barra Avanzada.",
+                    "guia_rescate_id": "ai_053"
+                }
+            }
+        ],
+        "consejo_profe": "Mantén presionada la tecla Alt (Win) u Opción (Mac) mientras arrastras un manejador de Anchura si solo quieres engrosar un lado de la línea y dejar el otro fijo."
+    },
+    {
+        "id": "ai_018",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Creador de formas (Unir y restar áreas)",
+        "preguntas_frecuentes": [
+            "donde esta el creador de formas",
+            "como unir dos circulos o figuras arrastrando el mouse",
+            "como cortar o borrar partes que sobran entre varias figuras",
+            "como usar shape builder en illustrator",
+            "quitar pedazos superpuestos de formas"
+        ],
+        "ruta_resumen": "Seleccionar figuras > Barra de herramientas > Creador de formas (Mayús + M)",
+        "atajo_teclado": {
+            "windows": "Mayús + M",
+            "mac": "Mayús + M"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Primero selecciona TODAS las figuras que se cruzan (con V). ¿Qué quieres hacer con ellas?",
+                "ramas": [
+                    {
+                        "id_rama": "unir_formas",
+                        "etiqueta_boton": "Fusionar o unir áreas en una sola figura (+)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Arrastrar sobre las áreas a unir",
+                                "texto": "Activa Creador de formas (Mayús + M). Verás un signo '+' junto al cursor: haz clic y arrastra trazando una línea que cruce todas las zonas sombreadas que quieres fusionar en una sola pieza.",
+                                "media": "media/illustrator/ai_018_unir.webp",
+                                "confirmacion": "¡Ya fusioné mis formas!",
+                                "rescate": {
+                                    "etiqueta": "Paso el cursor encima y las figuras NO se sombrean en gris",
+                                    "aviso": "Olvidaste seleccionar las figuras primero. Cambia a la flecha negra (V), encierra todas las formas que se cruzan y vuelve a pulsar Mayús + M.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "restar_formas",
+                        "etiqueta_boton": "Borrar o recortar áreas sobrantes (-)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Mantener Alt / Opción para eliminar",
+                                "texto": "Con Creador de formas (Mayús + M), mantén presionada la tecla Alt (Windows) u Opción (Mac): el cursor cambiará a un signo '-'. Haz clic o arrastra sobre los pedazos sobrantes para eliminarlos.",
+                                "media": "media/illustrator/ai_018_restar.webp",
+                                "confirmacion": "¡Ya recorté lo que sobraba!",
+                                "rescate": {
+                                    "etiqueta": "En vez de borrar, me las está uniendo",
+                                    "aviso": "Asegúrate de mantener sostenida la tecla Alt (Win) u Opción (Mac) antes y durante el clic (debes ver el signo '-' junto a la flecha). También verifica que las formas estén seleccionadas.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Si una línea abierta se cruza con otra y no se detecta el hueco cerrado, asegúrate de que los trazos realmente se toquen o sobresalgan ligeramente entre sí."
+    },
+    {
+        "id": "ai_019",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Bote de pintura interactiva",
+        "preguntas_frecuentes": [
+            "donde esta el bote de pintura",
+            "como rellenar de color un dibujo hecho con lineas",
+            "colorear como en paint dentro de trazos cerrados",
+            "pintar espacios cerrados entre lineas en illustrator"
+        ],
+        "ruta_resumen": "Seleccionar líneas > Barra de herramientas > Mantener clic en Creador de formas > Bote de pintura interactiva (K)",
+        "atajo_teclado": {
+            "windows": "K",
+            "mac": "K"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_creador_formas"
+            },
+            {
+                "titulo_corto": "Elegir color y hacer clic dentro de cada área",
+                "texto": "Selecciona primero todas las líneas de tu dibujo con la flecha negra (V), activa el Bote de pintura interactiva (K), elige un color de relleno y haz clic dentro de cada espacio cerrado (se iluminará con borde rojo antes de rellenarse).",
+                "media": "media/illustrator/ai_019_pintura_interactiva.webp",
+                "confirmacion": "¡Ya coloreé mi ilustración!",
+                "rescate": {
+                    "etiqueta": "Me sale un ícono de prohibido o no rellena el hueco",
+                    "aviso": "Primero selecciona todo el dibujo con la flecha negra (V). Si el hueco tiene una abertura pequeña entre líneas, ve a Objeto > Pintura interactiva > Opciones de hueco y activa detección de huecos.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Mientras usas la tecla K puedes presionar las flechas Izquierda y Derecha del teclado para cambiar rápidamente entre los colores de tu panel Muestras."
+    },
+    {
+        "id": "ai_020",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Degradado y Malla",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta degradado",
+            "como cambiar la direccion o angulo de un degradado",
+            "donde esta la herramienta malla para sombreado realista",
+            "como poner colores suaves o volumen con malla de degradado",
+            "mover los colores de un degradado directamente sobre la figura"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Degradado (G) o Malla (U)",
+        "atajo_teclado": {
+            "windows": "G (Degradado) / U (Malla)",
+            "mac": "G (Degradado) / U (Malla)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué tipo de transición de color vas a trabajar?",
+                "ramas": [
+                    {
+                        "id_rama": "herramienta_degradado",
+                        "etiqueta_boton": "Cambiar dirección y posición de un degradado (Degradado)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Arrastrar el anotador de degradado",
+                                "texto": "Selecciona tu figura (que ya tenga un degradado aplicado o haz clic en ella con la herramienta) y activa Degradado (G). Haz clic y arrastra sobre la figura para definir dónde empieza y termina el degradado, o haz doble clic en los circulitos de la barra para cambiar cada color.",
+                                "media": "media/illustrator/ai_020_degradado.webp",
+                                "confirmacion": "¡Degradado ajustado!",
+                                "rescate": {
+                                    "etiqueta": "Me sale ícono de prohibido al arrastrar con Degradado",
+                                    "aviso": "Revisa que la figura esté seleccionada con la flecha negra (V) y que en la parte inferior de la barra izquierda esté al frente el cuadro de Relleno (no el de Trazo). Para cambiar tipo Radial o Forma libre abre Ventana > Degradado.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "herramienta_malla",
+                        "etiqueta_boton": "Crear sombreados realistas en varios puntos (Malla)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Agregar nodos de malla y darles color",
+                                "texto": "Con tu forma rellena seleccionada, activa Malla (U) y haz clic en el interior de la figura para crear una intersección de líneas. Con ese punto recién creado seleccionado, elige un color más claro u oscuro para crear luces y sombras suaves.",
+                                "media": "media/illustrator/ai_020_malla.webp",
+                                "confirmacion": "¡Ya creé mi malla de color!",
+                                "rescate": {
+                                    "etiqueta": "Quiero cambiar el color de un punto que creé antes",
+                                    "aviso": "Usa la Flecha blanca (Selección directa, tecla A) para seleccionar uno o varios nodos específicos de la malla y luego cambia su color de relleno.",
+                                    "guia_rescate_id": "ai_002"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "En la herramienta Malla, menos es más: crea solo las líneas necesarias al principio para no saturar tu ilustración de nodos difíciles de controlar."
+    },
+    {
+        "id": "ai_021",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Cuentagotas",
+        "preguntas_frecuentes": [
+            "donde esta el cuentagotas o gotero",
+            "como copiar el color de una foto o de otra figura",
+            "copiar el tipo de letra y tamaño de un texto a otro",
+            "como tomar muestras de color rapidamente"
+        ],
+        "ruta_resumen": "Seleccionar objeto destino > Barra de herramientas > Cuentagotas (I) > Clic en el color muestra",
+        "atajo_teclado": {
+            "windows": "I",
+            "mac": "I"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Copiar color o estilo de texto",
+                "texto": "Selecciona primero el objeto o texto que quieres cambiar (con V), activa el Cuentagotas (tecla I) y haz clic sobre la figura, fotografía o texto del cual deseas copiar el color o formato.",
+                "media": "media/illustrator/ai_021_cuentagotas.webp",
+                "confirmacion": "¡Ya copié el color/estilo!",
+                "rescate": {
+                    "etiqueta": "Hago clic en el color pero mi figura no cambia",
+                    "aviso": "Debes tener seleccionada primero tu figura destino (con la flecha negra V) antes de activar el Cuentagotas y tocar el color muestra.",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres copiar solo el color de un degradado o de una foto sin copiar el grosor de trazo, mantén presionada la tecla Mayús (Shift) al hacer clic con el Cuentagotas."
+    },
+    {
+        "id": "ai_022",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramienta Fusión (Transiciones de forma y color)",
+        "preguntas_frecuentes": [
+            "donde esta la herramienta fusion o blend",
+            "como hacer que una figura se transforme poco a poco en otra",
+            "crear varias copias degradadas entre dos objetos o colores",
+            "como hacer efecto de texto 3d o tubo con fusion"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Fusión (W)",
+        "atajo_teclado": {
+            "windows": "W",
+            "mac": "W"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "titulo_corto": "Conectar dos objetos y ajustar pasos",
+                "texto": "Activa Fusión (tecla W), haz clic en el primer objeto y luego haz clic en el segundo objeto para generar la transición automática. Si quieres controlar cuántos pasos intermedios aparecen, haz doble clic sobre el ícono de Fusión en la barra y cambia el Espaciado a 'Pasos especificados'.",
+                "media": "media/illustrator/ai_022_fusion.webp",
+                "confirmacion": "¡Ya creé mi fusión!",
+                "rescate": {
+                    "etiqueta": "La transición salió retorcida o solo puso una figura en medio",
+                    "aviso": "Haz doble clic en el ícono de Fusión (W) para aumentar el número de 'Pasos especificados'. Si salió torcida, haz clic en esquinas equivalentes de ambas figuras (por ejemplo, esquina superior izquierda de ambas).",
+                    "guia_rescate_id": "ai_001"
+                }
+            }
+        ],
+        "consejo_profe": "La fusión se mantiene viva: puedes mover cualquiera de los dos objetos originales con la flecha blanca (A) o cambiar sus colores y toda la transición se actualizará en tiempo real."
+    },
+    {
+        "id": "ai_023",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Borrador, Tijeras y Cuchilla",
+        "preguntas_frecuentes": [
+            "donde esta el borrador en illustrator",
+            "como cortar una linea o abrir un circulo en un punto",
+            "donde estan las tijeras y la cuchilla",
+            "como partir una figura en dos pedazos a mano alzada"
+        ],
+        "ruta_resumen": "Barra de herramientas > Borrador (Mayús + E) / Mantener clic > Tijeras (C) o Cuchilla",
+        "atajo_teclado": {
+            "windows": "Mayús + E (Borrador) / C (Tijeras)",
+            "mac": "Mayús + E (Borrador) / C (Tijeras)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "ref": "ai_base_grupo_borrador"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué tipo de borrado o corte necesitas hacer?",
+                "ramas": [
+                    {
+                        "id_rama": "borrador_vectorial",
+                        "etiqueta_boton": "Borrar partes de una forma dejando bordes cerrados (Borrador)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Pasar el Borrador sobre la figura",
+                                "texto": "Elige Borrador (Mayús + E) y arrastra sobre la zona que quieres eliminar. Si seleccionas primero una sola figura con la flecha negra (V), el Borrador solo afectará a esa figura y protegerá el resto.",
+                                "media": "media/illustrator/ai_023_borrador.webp",
+                                "confirmacion": "¡Listo con el Borrador!",
+                                "rescate": {
+                                    "etiqueta": "El borrador me borra figuras del fondo que no quiero tocar",
+                                    "aviso": "Selecciona únicamente el objeto que deseas borrar usando la flecha negra (V) antes de pasar el Borrador; así Illustrator ignorará todo lo demás.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "tijeras_trazado",
+                        "etiqueta_boton": "Cortar una línea o abrir un contorno en puntos exactos (Tijeras)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Hacer clic sobre el borde del trazado",
+                                "texto": "Elige Tijeras (tecla C) y haz clic exactamente sobre la línea o punto de ancla donde quieres hacer el corte. Para separar un segmento de un círculo, haz dos clics en dos puntos distintos del borde.",
+                                "media": "media/illustrator/ai_023_tijeras.webp",
+                                "confirmacion": "¡Ya corté el trazado!",
+                                "rescate": {
+                                    "etiqueta": "Me sale un error diciendo que debo usar las tijeras en un segmento",
+                                    "aviso": "Las Tijeras solo cortan si haces clic exactamente encima de la línea del contorno (borde), nunca en el centro vacío ni sobre texto sin contornear.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "cuchilla_rebanar",
+                        "etiqueta_boton": "Rebanar una figura entera en pedazos (Cuchilla)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Atravesar la figura de lado a lado",
+                                "texto": "Elige Cuchilla y arrastra desde afuera de la figura atravesándola por completo hasta salir por el otro lado (mantén Alt/Opción si quieres un corte completamente recto). Después deselecciona y mueve las piezas por separado.",
+                                "media": "media/illustrator/ai_023_cuchilla.webp",
+                                "confirmacion": "¡Figura rebanada!",
+                                "rescate": {
+                                    "etiqueta": "Corté con la cuchilla pero cuando muevo la figura siguen juntas",
+                                    "aviso": "Al terminar de cortar, ambas mitades quedan seleccionadas al mismo tiempo. Haz clic en una zona vacía del lienzo y luego selecciona solo una de las mitades.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Usa Tijeras (C) para abrir trazos/líneas y Cuchilla cuando quieras dividir una figura rellena en partes cerradas listas para pintar de distintos colores."
+    },
+    {
+        "id": "ai_024",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Objetos en trazado y Dimensión",
+        "preguntas_frecuentes": [
+            "como acomodar varios iconos o figuras siguiendo una curva o circulo",
+            "donde esta la herramienta objetos en trazado",
+            "como poner cotas o medidas tecnicas en illustrator",
+            "donde esta la herramienta dimension para medir centimetros o angulos"
+        ],
+        "ruta_resumen": "Barra de herramientas izquierda > Objetos en trazado / Dimensión",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Cuál de estas dos herramientas de precisión quieres usar?",
+                "ramas": [
+                    {
+                        "id_rama": "objetos_en_trazado",
+                        "etiqueta_boton": "Acomodar varios objetos sobre una curva o círculo (Objetos en trazado)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Adjuntar objetos al recorrido del trazado",
+                                "texto": "Activa 'Objetos en trazado', haz clic sobre la línea o círculo guía y luego selecciona o arrastra los objetos que deseas montar sobre ella. Usa los tiradores en pantalla para ajustar su espaciado y rotación.",
+                                "media": "media/illustrator/ai_024_objetos_trazado.webp",
+                                "confirmacion": "¡Objetos alineados en el trazado!",
+                                "rescate": {
+                                    "etiqueta": "No veo el ícono de Objetos en trazado en mi barra",
+                                    "aviso": "Activa la Barra de herramientas Avanzada o haz clic en los tres puntos (...) al final de la barra lateral para arrastrarla a tu barra. También está en Objeto > Objetos en trazado > Adjuntar.",
+                                    "guia_rescate_id": "ai_053"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "herramienta_dimension",
+                        "etiqueta_boton": "Colocar cotas y medidas técnicas visibles (Dimensión)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Trazar cotas lineales, angulares o radiales",
+                                "texto": "Activa la herramienta 'Dimensión' y elige en su barra flotante si medirás distancia lineal, ángulo o radio. Haz clic de un punto a otro (o sobre un borde de tu diseño) y separa el cursor para colocar la línea de cota con su medida.",
+                                "media": "media/illustrator/ai_024_dimension.webp",
+                                "confirmacion": "¡Ya coloqué mis cotas!",
+                                "rescate": {
+                                    "etiqueta": "No encuentro la herramienta Dimensión en la barra izquierda",
+                                    "aviso": "Asegúrate de tener activada la Barra de herramientas Avanzada (o abre los tres puntos '...' abajo de la barra para encontrar el ícono de una escuadra/cota).",
+                                    "guia_rescate_id": "ai_053"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Las cotas creadas con Dimensión se guardan automáticamente en su propia capa llamada 'Dimensiones', así puedes ocultarlas fácilmente antes de mandar tu archivo a impresión."
+    },
+    {
+        "id": "ai_025",
+        "programa": "illustrator",
+        "categoria": "Barra de herramientas",
+        "titulo": "Herramientas Mesa de trabajo, Mano, Rotar vista y Zoom",
+        "preguntas_frecuentes": [
+            "como cambiar el tamaño de mi hoja o agregar otra mesa de trabajo",
+            "donde esta la herramienta mesa de trabajo",
+            "como moverme por el lienzo con la manita",
+            "como acercar o alejar el zoom",
+            "como girar el lienzo para dibujar mas comodo o enderezar la vista girada"
+        ],
+        "ruta_resumen": "Parte inferior de la Barra de herramientas > Mesa de trabajo (Mayús + O), Mano (H), Rotar vista (Mayús + H) y Zoom (Z)",
+        "atajo_teclado": {
+            "windows": "Mayús + O (Mesa) / Barra espaciadora o H (Mano) / Mayús + H (Rotar vista) / Z (Zoom)",
+            "mac": "Mayús + O (Mesa) / Barra espaciadora o H (Mano) / Mayús + H (Rotar vista) / Z (Zoom)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_barra_herramientas"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres editar tus hojas/lienzos o navegar por la pantalla?",
+                "ramas": [
+                    {
+                        "id_rama": "mesa_de_trabajo",
+                        "etiqueta_boton": "Cambiar tamaño, mover o duplicar hojas (Mesa de trabajo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Editar o crear mesas de trabajo",
+                                "texto": "Activa Mesa de trabajo (Mayús + O). Arrastra los bordes de tu hoja para cambiar su tamaño (o escribe medidas exactas en Propiedades), dibuja una hoja nueva en el área gris o mantén Alt/Opción y arrastra para duplicar la mesa con todo su contenido. Presiona Esc o V al terminar.",
+                                "media": "media/illustrator/ai_025_mesa_trabajo.webp",
+                                "confirmacion": "¡Ya ajusté mis mesas de trabajo!",
+                                "rescate": {
+                                    "etiqueta": "No me deja seleccionar mis dibujos después de usar Mesa de trabajo",
+                                    "aviso": "Sigues dentro del modo de edición de mesas de trabajo. Presiona la tecla Esc o la tecla V (Flecha negra) para volver a editar tus objetos.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "navegar_mano_zoom_rotar",
+                        "etiqueta_boton": "Mover la vista, hacer zoom o enderezar pantalla girada (Mano, Zoom, Rotar vista)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Desplazarte y acercarte rápidamente",
+                                "texto": "Mantén presionada la Barra espaciadora para mover el lienzo con la Mano (H); usa Zoom (Z) arrastrando a derecha/izquierda para acercar o alejar; y si giraste el lienzo con Rotar vista (Mayús + H), presiona Esc para volver a 0°.",
+                                "media": "media/illustrator/ai_025_navegacion.webp",
+                                "confirmacion": "¡Ya domino la navegación!",
+                                "rescate": {
+                                    "etiqueta": "Me perdí en el área gris y no encuentro mi dibujo",
+                                    "aviso": "Presiona Ctrl + 0 (Windows) o Cmd + 0 (Mac) para centrar automáticamente tu mesa de trabajo en toda la pantalla.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "No necesitas cambiar de herramienta cada vez para usar la Mano: mantén presionada la Barra espaciadora temporalmente, mueve tu vista y al soltarla volverás a tu herramienta anterior."
     }
 ]

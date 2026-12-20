@@ -487,6 +487,105 @@ def cargar_fichas_resueltas() -> List[Dict[str, Any]]:
     return todas_las_fichas
 
 
+def validar_integridad_datos(lanzar_si_falla: bool = False) -> Dict[str, Any]:
+    """
+    Audita todos los JSON en 'datos/':
+    - Sintaxis UTF-8 válida.
+    - Sin IDs duplicados de guías.
+    - Todas las referencias 'ref' existen en pasos_base_*.json (incluyendo bifurcaciones).
+    - Todos los 'guia_rescate_id' apuntan a guías existentes.
+    """
+    errores: List[str] = []
+    catalogo_base: Dict[str, Dict[str, Any]] = {}
+
+    if not CARPETA_DATOS.exists():
+        errores.append(f"No existe la carpeta '{CARPETA_DATOS}/'.")
+    else:
+        for archivo in sorted(CARPETA_DATOS.glob("pasos_base_*.json")):
+            try:
+                with archivo.open("r", encoding="utf-8") as f:
+                    contenido = json.load(f)
+                if not isinstance(contenido, dict):
+                    errores.append(f"'{archivo.name}' debe ser un objeto JSON.")
+                    continue
+                catalogo_base.update(contenido)
+            except (UnicodeDecodeError, json.JSONDecodeError) as err:
+                errores.append(f"JSON inválido en '{archivo.name}': {err}")
+
+    guias_crudas: List[Tuple[str, Dict[str, Any]]] = []
+    ids_vistos: Set[str] = set()
+    ids_duplicados: List[str] = []
+
+    if CARPETA_DATOS.exists():
+        for archivo in sorted(CARPETA_DATOS.glob("*.json")):
+            if archivo.name.startswith("pasos_base_"):
+                continue
+            try:
+                with archivo.open("r", encoding="utf-8") as f:
+                    contenido = json.load(f)
+                if not isinstance(contenido, list):
+                    errores.append(f"'{archivo.name}' debe ser una lista JSON.")
+                    continue
+                for ficha in contenido:
+                    fid = str(ficha.get("id", "")).strip()
+                    if not fid:
+                        errores.append(f"Guía sin 'id' en '{archivo.name}'.")
+                        continue
+                    if fid in ids_vistos:
+                        ids_duplicados.append(fid)
+                    else:
+                        ids_vistos.add(fid)
+                    guias_crudas.append((archivo.name, ficha))
+            except (UnicodeDecodeError, json.JSONDecodeError) as err:
+                errores.append(f"JSON inválido en '{archivo.name}': {err}")
+
+    if ids_duplicados:
+        errores.append(f"IDs de guía duplicados: {sorted(set(ids_duplicados))}")
+
+    refs_faltantes: List[str] = []
+    rescates_faltantes: List[str] = []
+
+    def _revisar_pasos(pasos: List[Dict[str, Any]], origen: str) -> None:
+        for item in pasos:
+            if item.get("tipo") == "bifurcacion":
+                for rama in item.get("ramas", []):
+                    _revisar_pasos(rama.get("pasos", []), f"{origen} > rama:{rama.get('id_rama', '?')}")
+                continue
+            if "ref" in item and item["ref"] not in catalogo_base:
+                refs_faltantes.append(f"{origen} -> ref '{item['ref']}'")
+            rescate = item.get("rescate")
+            if isinstance(rescate, dict):
+                rid = rescate.get("guia_rescate_id")
+                if rid is not None and str(rid).strip() and rid not in ids_vistos:
+                    rescates_faltantes.append(f"{origen} -> guia_rescate_id '{rid}'")
+
+    for ref_id, paso_base in catalogo_base.items():
+        rescate = paso_base.get("rescate")
+        if isinstance(rescate, dict):
+            rid = rescate.get("guia_rescate_id")
+            if rid is not None and str(rid).strip() and rid not in ids_vistos:
+                rescates_faltantes.append(f"paso_base:{ref_id} -> guia_rescate_id '{rid}'")
+
+    for nombre_arch, ficha in guias_crudas:
+        fid = str(ficha.get("id", "sin_id"))
+        _revisar_pasos(ficha.get("pasos", []), f"{nombre_arch}:{fid}")
+
+    if refs_faltantes:
+        errores.append(f"Referencias 'ref' inexistentes: {refs_faltantes}")
+    if rescates_faltantes:
+        errores.append(f"Referencias 'guia_rescate_id' inexistentes: {rescates_faltantes}")
+
+    reporte = {
+        "valido": len(errores) == 0,
+        "total_pasos_base": len(catalogo_base),
+        "total_guias": len(ids_vistos),
+        "errores": errores,
+    }
+    if errores and lanzar_si_falla:
+        raise ValueError("Falló la validación de integridad de datos:\n- " + "\n- ".join(errores))
+    return reporte
+
+
 def _extraer_campos_ficha(ficha: Dict[str, Any]) -> Dict[str, str]:
     """
     Extrae campos limpios y específicos de la ficha (omitiendo pasos compartidos genéricos
@@ -1114,13 +1213,21 @@ def mostrar_ruta_completa(ficha: Dict[str, Any]) -> None:
 
 
 def simular_recorrido_interactivo(
-    coleccion, ficha: Dict[str, Any], es_subguia_rescate: bool = False
+    coleccion,
+    ficha: Dict[str, Any],
+    es_subguia_rescate: bool = False,
+    pila_ids: Optional[Set[str]] = None,
 ) -> None:
     """Simulador interactivo en terminal para probar las guías paso a paso."""
     pasos = ficha.get("pasos", [])
     if not pasos:
         mostrar_ruta_completa(ficha)
         return
+
+    pila_actual: Set[str] = set(pila_ids) if pila_ids else set()
+    ficha_id_actual = str(ficha.get("id", "")).strip()
+    if ficha_id_actual:
+        pila_actual.add(ficha_id_actual)
 
     estado_actual: Tuple[int, Optional[Dict[str, Any]], int] = (0, None, 0)
     historial: List[Tuple[int, Optional[Dict[str, Any]], int]] = []
@@ -1227,15 +1334,23 @@ def simular_recorrido_interactivo(
             print(f"\n🛟 AYUDA RÁPIDA: {rescate.get('aviso')}")
             rescate_id = rescate.get("guia_rescate_id")
             if rescate_id:
-                ir = input(f"👉 ¿Abrir guía de rescate [{rescate_id}]? (s/n) > ").strip().lower()
-                if ir == "s":
-                    guia_rescate = obtener_guia_por_id(coleccion, rescate_id)
-                    if guia_rescate:
-                        simular_recorrido_interactivo(
-                            coleccion, guia_rescate, es_subguia_rescate=True
-                        )
-                    else:
-                        print(f"⚠️ La guía de rescate '{rescate_id}' no está cargada.")
+                if rescate_id in pila_actual:
+                    print(f"ℹ️ La guía '{rescate_id}' ya está activa en tu recorrido; usa [Q] para volver a ella.")
+                elif len(pila_actual) >= 4:
+                    print("⚠️ Límite de guías de rescate anidadas alcanzado; vuelve a tu guía anterior.")
+                else:
+                    ir = input(f"👉 ¿Abrir guía de rescate [{rescate_id}]? (s/n) > ").strip().lower()
+                    if ir == "s":
+                        guia_rescate = obtener_guia_por_id(coleccion, rescate_id)
+                        if guia_rescate:
+                            simular_recorrido_interactivo(
+                                coleccion,
+                                guia_rescate,
+                                es_subguia_rescate=True,
+                                pila_ids=pila_actual,
+                            )
+                        else:
+                            print(f"⚠️ La guía de rescate '{rescate_id}' no está cargada.")
             continue
 
         if accion in {"s", ""}:

@@ -451,6 +451,17 @@ body {
   border-radius: 5px;
 }
 
+.catalog-item-rescue {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--amber);
+  background-color: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
 .catalog-empty {
   padding: 16px 8px;
   text-align: center;
@@ -657,6 +668,31 @@ body {
   border-color: var(--accent-border);
   background-color: var(--accent-soft);
   color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.rescue-quick-block {
+  margin-top: 18px;
+}
+
+.rescue-quick-label {
+  margin: 0 0 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--amber);
+}
+
+.starter-pill-rescue {
+  border-color: var(--amber-border);
+  background-color: var(--amber-soft);
+  color: var(--amber);
+}
+
+.starter-pill-rescue:hover {
+  border-color: var(--amber-solid);
+  background-color: #f9efd4;
+  color: #744c00;
   transform: translateY(-1px);
 }
 

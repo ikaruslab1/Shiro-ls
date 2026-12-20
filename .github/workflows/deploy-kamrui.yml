@@ -53,10 +53,13 @@ jobs:
             ./venv/bin/pip install --quiet -r requirements.txt
           fi
 
+          echo "Validando integridad de datos JSON..."
+          ./venv/bin/python -c "from buscador_rag import validar_integridad_datos; r = validar_integridad_datos(lanzar_si_falla=True); print('Integridad OK:', r)"
+
           if echo "$CHANGED" | grep -qE '^(FULL_DEPLOY|.*\.py|requirements\.txt)$'; then
             echo "Reiniciando tutor-adobe.service..."
             sudo -n /usr/bin/systemctl restart tutor-adobe
-            for i in $(seq 1 20); do
+            for i in $(seq 1 60); do
               if curl -fsS http://127.0.0.1:8000/salud | grep -q '"estado":"activo"'; then
                 echo "Servidor activo y saludable tras reinicio."
                 break

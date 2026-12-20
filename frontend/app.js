@@ -20,6 +20,8 @@
     todos: "Todos",
   };
 
+  const MAX_PROFUNDIDAD_RESCATE = 4;
+
   // =========================================================================
   // 1. ESTADO GLOBAL
   // =========================================================================
@@ -345,6 +347,10 @@
         });
         btn.appendChild(createEl("span", { className: "catalog-item-title", text: item.titulo }));
 
+        if (item.es_rescate) {
+          btn.appendChild(createEl("span", { className: "catalog-item-rescue", text: "Rescate" }));
+        }
+
         if (item.atajo_win && !item.atajo_win.toLowerCase().includes("sin atajo")) {
           const corto = item.atajo_win.split("/")[0].split("(")[0].trim();
           if (corto && corto.length <= 12) {
@@ -406,6 +412,7 @@
       atajosAbiertos: false,
       rescateAbierto: false,
       rescateError: "",
+      cargandoRescate: false,
       pilaRetorno: [],
     };
   }
@@ -803,6 +810,41 @@
     };
 
     const abrirRescateEnTarjeta = async (guiaRescateId) => {
+      if (!guiaRescateId || gState.cargandoRescate) return;
+
+      // Evitar bucle sobre la misma guía activa
+      if (gState.guia && gState.guia.id === guiaRescateId) {
+        gState.rescateError = "Ya te encuentras en esta guía.";
+        pintarCuerpo();
+        return;
+      }
+
+      // Evitar bucles circulares (ej. ai_001 -> ai_124 -> ai_001): volver limpiamente al snapshot previo
+      const idxExistente = gState.pilaRetorno.findIndex(
+        (snap) => snap && snap.guia && snap.guia.id === guiaRescateId
+      );
+      if (idxExistente !== -1) {
+        const snap = gState.pilaRetorno[idxExistente];
+        gState.pilaRetorno = gState.pilaRetorno.slice(0, idxExistente);
+        Object.assign(gState, snap, {
+          rescateAbierto: false,
+          rescateError: "",
+          cargandoRescate: false,
+        });
+        refrescarConFade();
+        showToast(`Volviste a: ${snap.guia.titulo}`);
+        return;
+      }
+
+      // Acotar profundidad máxima del stack de rescates
+      if (gState.pilaRetorno.length >= MAX_PROFUNDIDAD_RESCATE) {
+        gState.rescateError =
+          "Ya tienes varias guías de rescate abiertas. Vuelve a tu guía anterior antes de abrir otra.";
+        pintarCuerpo();
+        return;
+      }
+
+      gState.cargandoRescate = true;
       try {
         const resp = await fetch(`/guia/${encodeURIComponent(guiaRescateId)}`);
         const data = await resp.json().catch(() => null);
@@ -827,6 +869,8 @@
       } catch (err) {
         gState.rescateError = err.message || "No se pudo cargar la guía de rescate.";
         pintarCuerpo();
+      } finally {
+        gState.cargandoRescate = false;
       }
     };
 
@@ -1059,13 +1103,19 @@
           text: rescate.aviso || "Abre la guía de rescate para resolver este paso.",
         })
       );
-      if (rescate.guia_rescate_id) {
+      if (rescate.guia_rescate_id && (!gState.guia || gState.guia.id !== rescate.guia_rescate_id)) {
+        const snapEnPila = gState.pilaRetorno.find(
+          (snap) => snap && snap.guia && snap.guia.id === rescate.guia_rescate_id
+        );
         const rActions = createEl("div", { className: "rescue-drawer-actions" });
         const openBtn = createEl("button", {
           className: "btn btn-amber",
           attrs: { type: "button" },
         });
-        openBtn.append(document.createTextNode("Abrir guía de rescate"), createIcon("arrow"));
+        const labelAccion = snapEnPila
+          ? `Volver a ${snapEnPila.guia.titulo}`
+          : "Abrir guía de rescate";
+        openBtn.append(document.createTextNode(labelAccion), createIcon("arrow"));
         openBtn.addEventListener("click", () => onOpenRescue(rescate.guia_rescate_id));
         rActions.appendChild(openBtn);
         drawer.appendChild(rActions);
