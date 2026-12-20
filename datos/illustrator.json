@@ -4606,5 +4606,479 @@
             }
         ],
         "consejo_profe": "Trazado compuesto (Ctrl/Cmd + 8) es el requisito secreto cuando quieres meter UNA sola fotografía dentro de múltiples formas separadas (como un collage de hexágonos o letras convertidas a contornos)."
+    },
+    {
+        "id": "ai_095",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Crear contornos (convertir texto a curvas o vectores editables)",
+        "preguntas_frecuentes": [
+            "como convertir un texto a curvas o contornos en illustrator",
+            "como volver editable la forma de las letras para modificar un logotipo",
+            "donde esta crear contornos en illustrator",
+            "preparar las tipografias para mandar a imprenta sin que se cambie la fuente",
+            "como vectorizar letras escritas con la herramienta texto"
+        ],
+        "ruta_resumen": "Texto > Crear contornos (Mayús + Ctrl / Cmd + O)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + O",
+            "mac": "Mayús + Cmd + O"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Aplicar Crear contornos sobre el texto seleccionado",
+                "texto": "Selecciona tu caja o título de texto con la flecha negra (V) —no con el cursor escribiendo adentro— y haz clic en 'Texto > Crear contornos' (o presiona Mayús + Ctrl/Cmd + O). Cada letra se transformará en un trazado vectorial con nodos editables.",
+                "media": "media/illustrator/ai_095_crear_contornos.webp",
+                "confirmacion": "¡Ya convertí mi texto a contornos!",
+                "rescate": {
+                    "etiqueta": "La opción 'Crear contornos' sale en gris o quiero separar cada letra",
+                    "aviso": "Si está en gris, presiona Esc y selecciona el texto con la flecha negra (V). Si ya lo convertiste y quieres mover cada letra de forma independiente, haz clic derecho > Desagrupar (Mayús + Ctrl/Cmd + G).",
+                    "guia_rescate_id": "ai_076"
+                }
+            }
+        ],
+        "consejo_profe": "Una vez convertido a contornos ya no podrás corregir faltas de ortografía ni cambiar de fuente; guarda siempre una copia editable de tu texto afuera de la mesa de trabajo antes de aplicar este comando."
+    },
+    {
+        "id": "ai_096",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Opciones de texto de área (dividir caja en columnas, filas y márgenes internos)",
+        "preguntas_frecuentes": [
+            "como dividir una caja de texto en dos o tres columnas en illustrator",
+            "donde esta opciones de texto de area",
+            "como poner margen interno o espaciado dentro de un cuadro de texto",
+            "hacer columnas de revista o folleto con medianil en illustrator",
+            "como centrar verticalmente el texto dentro de una caja"
+        ],
+        "ruta_resumen": "Texto > Opciones de texto de área...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Configurar columnas, medianil y espaciado de margen",
+                "texto": "Selecciona tu caja de párrafo (Texto de área) y haz clic en 'Opciones de texto de área...'. Activa 'Previsualizar', aumenta el número de 'Columnas' (y su 'Medianil' o espacio entre columnas), ajusta 'Espaciado de margen' si quieres aire interior o cambia la alineación vertical y pulsa 'OK'.",
+                "media": "media/illustrator/ai_096_texto_area.webp",
+                "confirmacion": "¡Ya configuré mis columnas y márgenes!",
+                "rescate": {
+                    "etiqueta": "La opción 'Opciones de texto de área...' aparece en gris",
+                    "aviso": "Tu texto fue creado con un solo clic (Texto puntual) en lugar de arrastrar una caja. Crea una caja de párrafo arrastrando con Texto (T), o convierte el texto actual en 'Texto > Convertir en texto de área'.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "En la parte inferior de esta ventana puedes activar 'Tamaño automático' si quieres que la caja se alargue o encoja sola conforme escribes, evitando textos desbordados."
+    },
+    {
+        "id": "ai_097",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Opciones de texto en trazado (voltear texto en círculos y centrarlo)",
+        "preguntas_frecuentes": [
+            "mi texto en un circulo quedo al reves o de cabeza como lo volteo",
+            "donde esta opciones de texto en trazado",
+            "como meter texto por dentro de la parte de abajo de un circulo",
+            "como alinear al centro del trazo un texto circular para un sello o logo"
+        ],
+        "ruta_resumen": "Texto > Texto en trazado > Opciones de texto en trazado...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Activar 'Voltear' y ajustar 'Alinear al trazado'",
+                "texto": "Con tu texto circular seleccionado, entra a 'Texto > Texto en trazado > Opciones de texto en trazado...'. Activa 'Previsualizar', marca la casilla 'Voltear' para que el texto de la parte inferior del círculo se lea derecho, y cambia 'Alinear al trazado' a 'Centro' (o 'Ascendente') para que quede equilibrado con la curva.",
+                "media": "media/illustrator/ai_097_texto_trazado.webp",
+                "confirmacion": "¡Ya quedó derecho y centrado mi texto circular!",
+                "rescate": {
+                    "etiqueta": "El submenú 'Texto en trazado' está en gris",
+                    "aviso": "Solo se activa cuando tienes seleccionado un texto que ya fue escrito sobre una línea o círculo usando la herramienta Texto en trazado.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "Para sellos circulares con texto arriba y abajo, usa dos círculos del mismo tamaño superpuestos: en el primero deja el texto normal arriba y en el segundo marca 'Voltear' con alineación al Centro."
+    },
+    {
+        "id": "ai_098",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Texto enlazado (conectar cajas para que un párrafo largo fluya entre ellas)",
+        "preguntas_frecuentes": [
+            "como conectar dos cajas de texto en illustrator",
+            "como continuar un parrafo desbordado en otra columna o mesa de trabajo",
+            "donde esta texto enlazado crear en illustrator",
+            "quitar el cuadrito rojo con signo de mas pasando el texto a otra caja",
+            "como soltar o romper el enlace entre dos cajas de texto"
+        ],
+        "ruta_resumen": "Texto > Texto enlazado > Crear",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Seleccionar ambas cajas y crear el enlace de texto",
+                "texto": "Selecciona con la flecha negra (V) la caja que tiene el texto sobrante y, manteniendo Mayús, selecciona una segunda caja o forma vacía. Luego haz clic en 'Texto > Texto enlazado > Crear'. Verás una línea azul conectándolas y el texto fluirá automáticamente de una a otra.",
+                "media": "media/illustrator/ai_098_texto_enlazado.webp",
+                "confirmacion": "¡Ya enlacé mis cajas de texto!",
+                "rescate": {
+                    "etiqueta": "La opción 'Crear' aparece en gris o no sé cómo hacer cajas de párrafo",
+                    "aviso": "También puedes hacerlo con un clic directo: pulsa sobre el cuadrito rojo '+' en la esquina inferior derecha de tu caja de texto y luego haz clic y arrastra en otra zona para crear la caja enlazada automáticamente.",
+                    "guia_rescate_id": "ai_012"
+                }
+            }
+        ],
+        "consejo_profe": "Si necesitas desconectar dos cajas después sin borrar el contenido, selecciona una de ellas y ve a 'Texto > Texto enlazado > Soltar selección' (o 'Quitar texto enlazado')."
+    },
+    {
+        "id": "ai_099",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Ceñir texto alrededor de un objeto (hacer que el texto rodee una imagen o figura)",
+        "preguntas_frecuentes": [
+            "como hacer que el texto rodee una imagen o ilustracion en illustrator",
+            "donde esta cenir texto alrededor de un objeto",
+            "como separar el parrafo de una foto para que no se encime",
+            "como cambiar el margen de separacion en cenir texto",
+            "quitar el cenido de texto de una figura"
+        ],
+        "ruta_resumen": "Objeto > Ceñir texto > Crear (con la figura encima del texto de área)",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_objeto"
+            },
+            {
+                "titulo_corto": "Colocar el objeto arriba del texto y crear el ceñido",
+                "texto": "Asegúrate de que la figura o fotografía esté EN LA MISMA CAPA y ENCIMA de tu caja de texto de área. Selecciona ÚNICAMENTE la figura/imagen (no el texto) y haz clic en 'Objeto > Ceñir texto > Crear'. Para dar más aire entre la figura y las letras, entra a 'Objeto > Ceñir texto > Opciones de ceñido de texto...'.",
+                "media": "media/illustrator/ai_099_cenir_texto.webp",
+                "confirmacion": "¡El texto ya rodea limpiamente mi figura!",
+                "rescate": {
+                    "etiqueta": "Apliqué Ceñir texto pero las letras siguen pasando por encima de mi figura",
+                    "aviso": "Revisa dos reglas obligatorias: 1) El texto debe ser una caja de Texto de área (no puntual). 2) La figura DEBE estar arriba del texto en orden de apilamiento: selecciónala y aplícale 'Traer al frente'.",
+                    "guia_rescate_id": "ai_075"
+                }
+            }
+        ],
+        "consejo_profe": "Aunque controla el flujo tipográfico, recuerda que este comando vive en el menú 'Objeto' (no en 'Texto') porque se aplica directamente sobre el objeto que empuja al párrafo."
+    },
+    {
+        "id": "ai_100",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Retype (identificar fuentes y volver editable texto dentro de imágenes o vectores)",
+        "preguntas_frecuentes": [
+            "como saber que tipo de letra tiene una imagen o logo en illustrator",
+            "como editar el texto de una foto jpg o de un texto ya convertido a curvas",
+            "donde esta la herramienta retype en illustrator 2026",
+            "identificar tipografia automaticamente con illustrator",
+            "volver editable un texto rasterizado o en contornos"
+        ],
+        "ruta_resumen": "Texto > Retype",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Detectar la fuente y convertir el texto en editable",
+                "texto": "Selecciona con la flecha negra (V) la imagen (JPG/PNG) o el texto en contornos y haz clic en 'Texto > Retype'. Illustrator encerrará automáticamente cada palabra detectada: haz clic en una palabra para ver las fuentes coincidentes de Adobe Fonts y tu sistema, elige una y pulsa 'Aplicar' para volverlo texto editable.",
+                "media": "media/illustrator/ai_100_retype.webp",
+                "confirmacion": "¡Ya identifiqué y edité la tipografía!",
+                "rescate": {
+                    "etiqueta": "Quiero vectorizar todo el dibujo o logotipo completo, no solo identificar la letra",
+                    "aviso": "Retype está enfocado únicamente en identificar y reemplazar tipografías. Para convertir una imagen completa en vectores editables, utiliza el panel Calco de imagen.",
+                    "guia_rescate_id": "ai_048"
+                }
+            }
+        ],
+        "consejo_profe": "Para obtener mejores resultados con Retype, asegúrate de que la imagen de referencia esté derecha (horizontal) y con buen contraste; recuerda que necesitas internet para consultar el catálogo de Adobe Fonts."
+    },
+    {
+        "id": "ai_101",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Cambiar mayúsculas y minúsculas (sin tener que volver a escribir)",
+        "preguntas_frecuentes": [
+            "como pasar un texto de minusculas a mayusculas sin reescribir",
+            "como cambiar un titulo en mayusculas a minusculas en illustrator",
+            "donde esta cambiar mayusculas y minusculas",
+            "poner primera letra de cada palabra en mayuscula automaticamente",
+            "convertir texto a tipo frase o tipo titulo"
+        ],
+        "ruta_resumen": "Texto > Cambiar mayúsculas y minúsculas > MAYÚSCULAS / minúsculas / Tipo título / Tipo frase",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "titulo_corto": "Elegir el estilo de capitalización",
+                "texto": "Selecciona tu bloque de texto (con V o sombreando palabras con T), coloca el cursor sobre 'Cambiar mayúsculas y minúsculas' y elige 'MAYÚSCULAS', 'minúsculas', 'Tipo título' (Inicial De Cada Palabra) o 'Tipo frase' (solo la primera letra tras un punto).",
+                "media": "media/illustrator/ai_101_mayusculas.webp",
+                "confirmacion": "¡Texto transformado sin reescribir!",
+                "rescate": {
+                    "etiqueta": "Cambié a minúsculas pero las letras siguen viéndose todas en mayúsculas",
+                    "aviso": "Es probable que en el panel Carácter esté encendido el botón 'Todo en mayúsculas' (TT) o que hayas elegido una tipografía que solo existe en mayúsculas. Revisa el panel Carácter (Ctrl/Cmd + T).",
+                    "guia_rescate_id": "ai_044"
+                }
+            }
+        ],
+        "consejo_profe": "A diferencia del botón 'TT' del panel Carácter (que solo cambia la apariencia), este comando modifica los caracteres reales del texto de forma permanente."
+    },
+    {
+        "id": "ai_102",
+        "programa": "illustrator",
+        "categoria": "Menú Texto",
+        "titulo": "Buscar/reemplazar fuente y Mostrar caracteres ocultos",
+        "preguntas_frecuentes": [
+            "como cambiar una tipografia que falta en todo el documento a la vez",
+            "donde esta buscar y reemplazar fuente en illustrator",
+            "como ver los espacios saltos de linea y tabulaciones en un texto",
+            "como quitar unos simbolos azules raros que salen en mi texto",
+            "donde esta mostrar caracteres ocultos"
+        ],
+        "ruta_resumen": "Texto > Buscar/reemplazar fuente... / Texto > Mostrar caracteres ocultos (Alt / Opción + Ctrl / Cmd + I)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + I (Caracteres ocultos)",
+            "mac": "Opción + Cmd + I (Caracteres ocultos)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_texto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Qué herramienta tipográfica del menú Texto necesitas usar?",
+                "ramas": [
+                    {
+                        "id_rama": "reemplazar_fuente",
+                        "etiqueta_boton": "Sustituir una tipografía por otra en todo el archivo (Buscar/reemplazar fuente)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir la fuente vieja, la nueva y pulsar Cambiar todo",
+                                "texto": "Haz clic en 'Buscar/reemplazar fuente...'. En la lista superior ('Fuentes del documento') selecciona la tipografía vieja o faltante (con triángulo amarillo), abajo en 'Reemplazar con fuente de:' elige la nueva tipografía y estilo, y pulsa 'Cambiar todo' y luego 'Hecho'.",
+                                "media": "media/illustrator/ai_102_fuente.webp",
+                                "confirmacion": "¡Tipografía reemplazada en todo el documento!",
+                                "rescate": {
+                                    "etiqueta": "Lo que quiero cambiar es una palabra escrita, no el tipo de letra",
+                                    "aviso": "Para buscar y sustituir palabras específicas dentro de tus textos, usa Edición > Buscar y reemplazar...",
+                                    "guia_rescate_id": "ai_069"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "caracteres_ocultos",
+                        "etiqueta_boton": "Ver u ocultar puntos azules de espacios y saltos de línea (Caracteres ocultos)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Activar o desactivar Mostrar caracteres ocultos",
+                                "texto": "Baja hasta el final del menú Texto y haz clic en 'Mostrar caracteres ocultos' (o presiona Alt/Opción + Ctrl/Cmd + I). Verás puntitos azules en cada espacio y símbolos '¶' al final de cada párrafo (vuelve a hacer clic para ocultarlos si te estorban).",
+                                "media": "media/illustrator/ai_102_ocultos.webp",
+                                "confirmacion": "¡Listo con los caracteres ocultos!",
+                                "rescate": {
+                                    "etiqueta": "Activé la opción pero sigo sin ver ningún símbolo azul",
+                                    "aviso": "Los caracteres ocultos solo se muestran en textos editables (no convertidos a contornos) y con un zoom suficiente; además toman el color de la capa donde está el texto. Acerca la vista con Z para verlos.",
+                                    "guia_rescate_id": null
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "'Mostrar caracteres ocultos' no se imprime ni aparece al exportar: es un diagnóstico visual fantástico para detectar dobles espacios o saltos de línea accidentales en textos editoriales."
+    },
+    {
+        "id": "ai_103",
+        "programa": "illustrator",
+        "categoria": "Menú Seleccionar",
+        "titulo": "Seleccionar todo y Seleccionar todo en la mesa de trabajo activa",
+        "preguntas_frecuentes": [
+            "como seleccionar todos los objetos del documento",
+            "como seleccionar solo lo que esta dentro de una mesa de trabajo o pagina",
+            "atajo ctrl a en illustrator",
+            "donde esta seleccionar todo en la mesa de trabajo activa",
+            "seleccionar todo mi diseño rapido para escalarlo o moverlo"
+        ],
+        "ruta_resumen": "Seleccionar > Todo (Ctrl / Cmd + A) / Todo en la mesa de trabajo activa (Alt / Opción + Ctrl / Cmd + A)",
+        "atajo_teclado": {
+            "windows": "Ctrl + A (Todo) / Alt + Ctrl + A (Mesa activa)",
+            "mac": "Cmd + A (Todo) / Opción + Cmd + A (Mesa activa)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_seleccionar"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Quieres seleccionar todo el archivo completo o solo el contenido de una hoja?",
+                "ramas": [
+                    {
+                        "id_rama": "todo_documento",
+                        "etiqueta_boton": "Todo lo desbloqueado del archivo completo (Todo)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ejecutar Seleccionar > Todo (Ctrl / Cmd + A)",
+                                "texto": "Asegúrate de NO estar escribiendo dentro de un texto (pulsa Esc si es necesario) y haz clic en 'Seleccionar > Todo' (Ctrl/Cmd + A). Quedarán marcados todos los objetos visibles y desbloqueados en todas tus mesas y fuera de ellas.",
+                                "media": "media/illustrator/ai_103_todo.webp",
+                                "confirmacion": "¡Todo el documento seleccionado!",
+                                "rescate": {
+                                    "etiqueta": "Varios elementos no se seleccionaron con Ctrl/Cmd + A",
+                                    "aviso": "Este comando respeta los objetos y capas bloqueadas o escondidas. Si necesitas incluirlos, desbloquea todo primero desde Objeto > Desbloquear todo.",
+                                    "guia_rescate_id": "ai_077"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "todo_mesa_activa",
+                        "etiqueta_boton": "Solo los objetos de la página actual (Todo en la mesa de trabajo activa)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ejecutar Todo en la mesa de trabajo activa",
+                                "texto": "Haz clic primero en la hoja que te interesa para volverla activa y luego elige 'Seleccionar > Todo en la mesa de trabajo activa' (Alt/Opción + Ctrl/Cmd + A). Así protegerás los diseños de tus demás mesas de trabajo.",
+                                "media": "media/illustrator/ai_103_mesa_activa.webp",
+                                "confirmacion": "¡Seleccioné solo la mesa activa!",
+                                "rescate": {
+                                    "etiqueta": "Me seleccionó los dibujos de otra hoja equivocada",
+                                    "aviso": "La mesa activa era otra. Abre el panel Mesas de trabajo y haz clic sobre el nombre de la página deseada antes de volver a ejecutar el comando.",
+                                    "guia_rescate_id": "ai_030"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Cuando trabajes con carruseles o documentos de muchas hojas, acostúmbrate a usar 'Alt/Opción + Ctrl/Cmd + A' para evitar borrar o mover sin querer las demás páginas."
+    },
+    {
+        "id": "ai_105",
+        "programa": "illustrator",
+        "categoria": "Menú Seleccionar",
+        "titulo": "Seleccionar mismo (Color de relleno, Color de trazo, Grosor o Apariencia)",
+        "preguntas_frecuentes": [
+            "como seleccionar todas las figuras que tienen exactamente el mismo color",
+            "como cambiar el color de todas las lineas iguales en un dibujo complejo",
+            "donde esta seleccionar mismo color de relleno o grosor de trazo",
+            "seleccionar todos los objetos con el mismo borde o apariencia"
+        ],
+        "ruta_resumen": "Seleccionar un objeto muestra > Seleccionar > Mismo > Color de relleno / Color de trazo / Grosor de trazo",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_seleccionar"
+            },
+            {
+                "titulo_corto": "Elegir el atributo idéntico en 'Mismo'",
+                "texto": "Primero selecciona UN objeto de ejemplo con la flecha negra (V) o blanca (A). Luego entra a 'Seleccionar > Mismo' y elige 'Color de relleno', 'Color de trazo', 'Grosor de trazo', 'Relleno y trazo' o 'Apariencia'. Todos los elementos idénticos se marcarán al instante para editarlos de golpe.",
+                "media": "media/illustrator/ai_105_mismo.webp",
+                "confirmacion": "¡Ya seleccioné todos los objetos iguales!",
+                "rescate": {
+                    "etiqueta": "Quiero seleccionar tonos parecidos aunque no sean 100% idénticos",
+                    "aviso": "'Seleccionar > Mismo' exige coincidencia exacta. Si quieres atrapar tonos similares ajustando tolerancia, utiliza la herramienta Varita mágica (tecla Y).",
+                    "guia_rescate_id": "ai_004"
+                }
+            }
+        ],
+        "consejo_profe": "Este comando incluso entra dentro de grupos sin desagruparlos si seleccionaste primero el elemento de muestra con la Flecha blanca (A) o Selección de grupos."
+    },
+    {
+        "id": "ai_106",
+        "programa": "illustrator",
+        "categoria": "Menú Seleccionar",
+        "titulo": "Seleccionar por tipo de objeto (Todos los textos, Máscaras de recorte o Puntos sueltos)",
+        "preguntas_frecuentes": [
+            "como seleccionar todos los textos de mi archivo a la vez",
+            "donde esta seleccionar objeto todos los objetos de texto",
+            "como encontrar puntos de ancla sueltos o basura invisible en illustrator",
+            "como seleccionar todas las mascaras de recorte de un documento"
+        ],
+        "ruta_resumen": "Seleccionar > Objeto > Todos los objetos de texto / Máscaras de recorte / Puntos sueltos",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_seleccionar"
+            },
+            {
+                "titulo_corto": "Elegir la categoría en Seleccionar > Objeto",
+                "texto": "Coloca el cursor sobre 'Objeto' dentro del menú Seleccionar y elige lo que buscas: 'Todos los objetos de texto' (perfecto antes de convertir a curvas para imprenta), 'Máscaras de recorte', 'Trazos de pincel' o 'Puntos sueltos' (para limpiar nodos fantasma con Suprimir).",
+                "media": "media/illustrator/ai_106_por_objeto.webp",
+                "confirmacion": "¡Ya seleccioné todos esos elementos!",
+                "rescate": {
+                    "etiqueta": "Ya seleccioné todos los textos del documento, ¿cómo los convierto ahora a contornos?",
+                    "aviso": "Sin hacer clic fuera del lienzo, presiona Mayús + Ctrl/Cmd + O o sigue la guía de Crear contornos para vectorizarlos todos de una sola vez.",
+                    "guia_rescate_id": "ai_095"
+                }
+            }
+        ],
+        "consejo_profe": "Antes de enviar un archivo a imprenta, haz la limpieza profesional: 'Seleccionar > Objeto > Puntos sueltos' → Suprimir, y luego 'Seleccionar > Objeto > Todos los objetos de texto' → Crear contornos (sobre una copia de entrega)."
+    },
+    {
+        "id": "ai_107",
+        "programa": "illustrator",
+        "categoria": "Menú Seleccionar",
+        "titulo": "Guardar selección (recuperar selecciones complejas con un clic)",
+        "preguntas_frecuentes": [
+            "como guardar una seleccion de muchos objetos para no volver a elegirlos uno por uno",
+            "donde esta guardar seleccion en illustrator",
+            "como recuperar una seleccion guardada en el menu seleccionar",
+            "guardar grupo de seleccion sin cambiar el orden de capas"
+        ],
+        "ruta_resumen": "Seleccionar > Guardar selección... (y recuperarla al final del menú Seleccionar)",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_seleccionar"
+            },
+            {
+                "titulo_corto": "Nombrar la selección y recuperarla cuando la necesites",
+                "texto": "Selecciona todos los objetos difíciles con Mayús + clic, haz clic en 'Seleccionar > Guardar selección...', escribe un nombre claro (ej. 'Sombras rostro' o 'Iconos rojos') y pulsa 'OK'. Cada vez que necesites volver a marcarlos todos juntos, solo abre el menú 'Seleccionar' y haz clic en tu nombre al final de la lista.",
+                "media": "media/illustrator/ai_107_guardar_seleccion.webp",
+                "confirmacion": "¡Ya guardé mi selección!",
+                "rescate": {
+                    "etiqueta": "Quiero que estas piezas siempre se muevan juntas al hacer clic, sin abrir menús",
+                    "aviso": "'Guardar selección' solo recuerda qué seleccionar sin alterar tus capas. Si prefieres mantener los elementos físicamente unidos al arrastrarlos, usa Agrupar (Ctrl/Cmd + G).",
+                    "guia_rescate_id": "ai_076"
+                }
+            }
+        ],
+        "consejo_profe": "A diferencia de Agrupar (que junta todo en la misma capa), 'Guardar selección' respeta que cada objeto siga viviendo en su capa original y se guarda dentro del archivo .ai."
     }
 ]
