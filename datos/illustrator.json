@@ -5080,5 +5080,634 @@
             }
         ],
         "consejo_profe": "A diferencia de Agrupar (que junta todo en la misma capa), 'Guardar selección' respeta que cada objeto siga viviendo en su capa original y se guarda dentro del archivo .ai."
+    },
+    {
+        "id": "ai_108",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Aplicar último efecto (repetir rápidamente un efecto en otro objeto)",
+        "preguntas_frecuentes": [
+            "como aplicar exactamente el mismo efecto o sombra a otro objeto",
+            "donde esta aplicar ultimo efecto en illustrator",
+            "como repetir la ultima sombra o deformacion rapidamente",
+            "atajo para repetir efecto mayus ctrl e en illustrator",
+            "volver a abrir las opciones del ultimo efecto que use"
+        ],
+        "ruta_resumen": "Efecto > Aplicar [nombre del efecto] (Mayús + Ctrl / Cmd + E)",
+        "atajo_teclado": {
+            "windows": "Mayús + Ctrl + E (Aplicar) / Alt + Mayús + Ctrl + E (Abrir opciones)",
+            "mac": "Mayús + Cmd + E (Aplicar) / Opción + Mayús + Cmd + E (Abrir opciones)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "titulo_corto": "Elegir la primera opción para repetir el efecto",
+                "texto": "Selecciona el nuevo objeto con la flecha negra (V) y haz clic en la primera opción del menú Efecto: 'Aplicar [nombre del efecto]' (Mayús + Ctrl/Cmd + E) para aplicarlo con los mismos valores exactos. Si quieres modificar los números antes de aplicarlo, elige la segunda opción con puntos suspensivos '...'.",
+                "media": "media/illustrator/ai_108_ultimo_efecto.webp",
+                "confirmacion": "¡Ya repetí el efecto en mi objeto!",
+                "rescate": {
+                    "etiqueta": "Quiero cambiar un efecto que YA tiene este objeto, no agregarle otro encima",
+                    "aviso": "No vuelvas a aplicarlo desde el menú Efecto o lo duplicarás. Abre el panel Apariencia (Mayús + F6) y haz clic sobre el nombre del efecto existente para editarlo.",
+                    "guia_rescate_id": "ai_039"
+                }
+            }
+        ],
+        "consejo_profe": "Si necesitas repetir el mismo conjunto de varios efectos y colores a lo largo de todo un proyecto, guárdalo mejor como Estilo gráfico (Ventana > Estilos gráficos)."
+    },
+    {
+        "id": "ai_109",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Efectos 3D y materiales (Extrusión y biselado, Girar e Inflar desde el menú Efecto)",
+        "preguntas_frecuentes": [
+            "donde estan los efectos 3d en el menu efecto",
+            "como dar volumen 3d extrusion o biselado a un texto o logo",
+            "como hacer una botella o copa en 3d girando un perfil en illustrator",
+            "como inflar una figura o tipografia con efecto 3d",
+            "donde esta el 3d clasico antiguo de illustrator"
+        ],
+        "ruta_resumen": "Efecto > 3D y materiales > Extrusión y biselado / Girar / Inflar",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "titulo_corto": "Elegir Extrusión, Girar o Inflar y ajustar en el panel",
+                "texto": "Con tu objeto o texto seleccionado, coloca el cursor sobre '3D y materiales' y elige 'Extrusión y biselado' (profundidad), 'Girar' (envases/botellas a partir de media silueta) o 'Inflar' (volumen de globo). Se abrirá automáticamente el panel 3D y materiales para rotarlo y darle iluminación.",
+                "media": "media/illustrator/ai_109_3d_efecto.webp",
+                "confirmacion": "¡Ya apliqué el efecto 3D!",
+                "rescate": {
+                    "etiqueta": "Quiero modificar mi objeto 3D después o aprender a ponerle texturas y sombras",
+                    "aviso": "Para ajustar materiales, luces y renderizado abre el panel 3D y materiales (o haz clic sobre el efecto en el panel Apariencia para no duplicarlo).",
+                    "guia_rescate_id": "ai_049"
+                }
+            }
+        ],
+        "consejo_profe": "Si tu computadora es sencilla y necesitas hacer un 3D más ligero para íconos planos, dentro del mismo submenú puedes entrar a 'Efecto > 3D y materiales > 3D (Clásico)'."
+    },
+    {
+        "id": "ai_110",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Deformar (Arco, Bandera, Pez, Abombar y estilos editables)",
+        "preguntas_frecuentes": [
+            "como curvar un texto en forma de arco o bandera en illustrator",
+            "donde esta efecto deformar arco bandera abombar",
+            "como hacer letras onduladas retro sin perder la edicion del texto",
+            "deformar un rectangulo o etiqueta en forma de escudo o arco inferior"
+        ],
+        "ruta_resumen": "Efecto > Deformar > Arco / Bandera / Abombar / Pez...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "titulo_corto": "Elegir el estilo de deformación y ajustar la curvatura",
+                "texto": "Con tu texto o figura seleccionada, coloca el cursor sobre 'Deformar' y elige un estilo (ej. 'Arco...', 'Bandera...' o 'Abombar...'). Marca 'Previsualizar', mueve el deslizador de 'Curvar' (positivo o negativo) y los de 'Distorsión', y pulsa 'OK'.",
+                "media": "media/illustrator/ai_110_deformar.webp",
+                "confirmacion": "¡Ya deformé mi diseño!",
+                "rescate": {
+                    "etiqueta": "Quiero cambiar la curva que acabo de hacer o quitar la deformación",
+                    "aviso": "No vuelvas a entrar al menú Efecto o sumarás dos deformaciones. Abre el panel Apariencia (Mayús + F6) y haz clic sobre 'Deformar: ...' para editarlo o arrastrarlo a la basura.",
+                    "guia_rescate_id": "ai_039"
+                }
+            }
+        ],
+        "consejo_profe": "Mientras sea un efecto vivo podrás corregir faltas de ortografía en el texto con la tecla T; cuando necesites convertir la forma curvada en vector definitivo para un logotipo, usa 'Objeto > Expandir apariencia'."
+    },
+    {
+        "id": "ai_111",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Distorsionar y transformar (Transformar en vivo, Zigzag y Emborronar)",
+        "preguntas_frecuentes": [
+            "como hacer bordes ondulados o picos de sello con zigzag en illustrator",
+            "como darle efecto hecho a mano o rugoso a un vector con emborronar",
+            "como hacer copias repetidas en vivo con efecto transformar",
+            "donde esta efecto distorsionar y transformar",
+            "hacer una linea ondulada o estampa vintage en illustrator"
+        ],
+        "ruta_resumen": "Efecto > Distorsionar y transformar > Transformar... / Zigzag... / Emborronar...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Distorsionar y transformar'. ¿Qué efecto creativo quieres aplicar?",
+                "ramas": [
+                    {
+                        "id_rama": "efecto_transformar",
+                        "etiqueta_boton": "Crear copias en serie o espirales editables en vivo (Transformar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Configurar copias, desplazamiento, escala o ángulo",
+                                "texto": "Elige 'Transformar...', activa 'Previsualizar', sube el número en 'Copias' (ej. 6 o 12) y mueve 'Mover', 'Escala' o 'Ángulo' (elige el punto de referencia en el cuadrito de 9 puntos). Si editas la figura original después, todas las copias cambiarán al instante.",
+                                "media": "media/illustrator/ai_111_transformar.webp",
+                                "confirmacion": "¡Copias en vivo aplicadas!",
+                                "rescate": {
+                                    "etiqueta": "Quiero volver a ajustar las copias o convertirlas en objetos reales",
+                                    "aviso": "Para ajustar los valores abre el panel Apariencia (Mayús + F6) y pulsa sobre 'Transformar'. Si ya terminaste y quieres editar cada copia por separado, aplica 'Objeto > Expandir apariencia'.",
+                                    "guia_rescate_id": "ai_039"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "efecto_zigzag_emborronar",
+                        "etiqueta_boton": "Crear ondas, sellos o bordes orgánicos hechos a mano (Zigzag / Emborronar)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Ajustar tamaño, crestas y suavizado",
+                                "texto": "Elige 'Zigzag...' (cambia Puntos a 'Suavizar' para ondas perfectas o sello de estrella, o 'Vértice' para picos) o 'Emborronar...' (baja Tamaño a 1–3% y marca 'Suavizar' para efecto tinta artesanal), activa 'Previsualizar' y pulsa 'OK'.",
+                                "media": "media/illustrator/ai_111_zigzag_emborronar.webp",
+                                "confirmacion": "¡Borde ondulado u orgánico listo!",
+                                "rescate": {
+                                    "etiqueta": "El contorno real de selección no coincide con las ondas y quiero editarlas",
+                                    "aviso": "Mientras sea un efecto vivo, el trazado sigue siendo la línea recta o círculo original. Cuando quieras hornear las ondas en nodos reales, aplica 'Objeto > Expandir apariencia'.",
+                                    "guia_rescate_id": "ai_080"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Zigzag en modo 'Suavizar' sobre una línea recta crea olas geométricas perfectas en 3 segundos, y sobre un círculo crea medallas o sellos promocionales."
+    },
+    {
+        "id": "ai_112",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Estilizar: Sombra paralela, Resplandor y Desvanecer",
+        "preguntas_frecuentes": [
+            "como poner sombra a un texto o figura en illustrator",
+            "donde esta sombra paralela en illustrator",
+            "como hacer un brillo neon o resplandor exterior",
+            "como difuminar los bordes de una forma con desvanecer",
+            "como cambiar el color o quitar una sombra ya aplicada"
+        ],
+        "ruta_resumen": "Efecto > Estilizar > Sombra paralela... / Resplandor exterior... / Desvanecer...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "titulo_corto": "Elegir Sombra paralela, Resplandor o Desvanecer y configurar suavidad",
+                "texto": "Coloca el cursor sobre 'Estilizar' (el primer 'Estilizar' en la sección Efectos de Illustrator) y elige 'Sombra paralela...', 'Resplandor exterior...', 'Resplandor interior...' o 'Desvanecer...'. Activa 'Previsualizar', ajusta Opacidad, Desplazamiento X/Y y Desenfocar para suavizar el borde, y presiona 'OK'.",
+                "media": "media/illustrator/ai_112_sombra_desvanecer.webp",
+                "confirmacion": "¡Sombra o resplandor aplicado!",
+                "rescate": {
+                    "etiqueta": "La sombra quedó muy oscura o quiero borrarla",
+                    "aviso": "No vuelvas a entrar al menú Efecto o pondrás una segunda sombra encima. Abre el panel Apariencia (Mayús + F6) y haz clic en 'Sombra paralela' para bajar su opacidad o arrastrarla al bote de basura.",
+                    "guia_rescate_id": "ai_039"
+                }
+            }
+        ],
+        "consejo_profe": "Para sombras elegantes y profesionales evita dejar el 75% de opacidad negro por defecto: prueba bajar la Opacidad a 20%–35% y usar un tono oscuro del color del fondo."
+    },
+    {
+        "id": "ai_113",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Estilizar: Redondear vértices y Garabatear",
+        "preguntas_frecuentes": [
+            "como redondear todas las esquinas de una estrella o forma compleja con efecto",
+            "donde esta efecto estilizar redondear vertices",
+            "como hacer un relleno con textura de crayola o rayones de lapiz",
+            "donde esta el efecto garabatear o scribble en illustrator"
+        ],
+        "ruta_resumen": "Efecto > Estilizar > Redondear vértices... / Garabatear...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Estilizar'. ¿Qué estilo necesitas aplicar?",
+                "ramas": [
+                    {
+                        "id_rama": "redondear_vertices",
+                        "etiqueta_boton": "Suavizar todas las esquinas de forma no destructiva (Redondear vértices)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Definir el Radio de redondeo",
+                                "texto": "Haz clic en 'Redondear vértices...', activa 'Previsualizar', ajusta el valor de 'Radio' hasta lograr la curva deseada y pulsa 'OK'. Funciona incluso en estrellas, grupos o textos donde no aparecen puntitos interactivos.",
+                                "media": "media/illustrator/ai_113_redondear.webp",
+                                "confirmacion": "¡Esquinas redondeadas!",
+                                "rescate": {
+                                    "etiqueta": "Solo quiero redondear UNA sola esquina y no todas a la vez",
+                                    "aviso": "Este efecto redondea todas las esquinas por igual. Para redondear una sola esquina puntual, usa la Flecha blanca (A), selecciona solo ese vértice y jala su circulito blanco.",
+                                    "guia_rescate_id": "ai_002"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "efecto_garabatear",
+                        "etiqueta_boton": "Dar textura de trazos de lápiz o crayola al relleno (Garabatear)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Elegir ajuste de Garabatear y controlar trazos",
+                                "texto": "Haz clic en 'Garabatear...', activa 'Previsualizar', prueba los Ajustes preestablecidos (como 'Bosquejo', 'Infantil' o 'Zigzag'), ajusta el Ángulo, Anchura de trazo y Espaciado, y presiona 'OK'.",
+                                "media": "media/illustrator/ai_113_garabatear.webp",
+                                "confirmacion": "¡Textura de garabateo lista!",
+                                "rescate": {
+                                    "etiqueta": "Quiero editar los parámetros de Garabatear o quitarlo después",
+                                    "aviso": "Abre el panel Apariencia (Mayús + F6) con tu figura seleccionada y haz clic sobre 'Garabatear' para modificarlo o eliminarlo.",
+                                    "guia_rescate_id": "ai_039"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "A diferencia de los efectos de desenfoque o Photoshop, 'Garabatear' y 'Redondear vértices' son 100% vectoriales, por lo que nunca se pixelan al imprimir en gran formato."
+    },
+    {
+        "id": "ai_114",
+        "programa": "illustrator",
+        "categoria": "Menú Efecto",
+        "titulo": "Desenfocar y Galería de efectos (Efectos de Photoshop: Gaussiano, Grano y Texturas)",
+        "preguntas_frecuentes": [
+            "como difuminar o desenfocar un objeto en illustrator",
+            "donde esta desenfoque gaussiano en illustrator",
+            "como poner textura de grano ruido o semitono con galeria de efectos",
+            "por que galeria de efectos aparece en gris y no me deja abrirla",
+            "mis efectos de desenfoque o sombra se ven cortados en cuadro o pixelados"
+        ],
+        "ruta_resumen": "Efecto > Desenfocar > Desenfoque gaussiano... / Efecto > Galería de efectos...",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_efecto"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Baja a la mitad inferior del menú Efecto ('Efectos de Photoshop'). ¿Qué efecto buscas?",
+                "ramas": [
+                    {
+                        "id_rama": "desenfoque_gaussiano",
+                        "etiqueta_boton": "Difuminar suavemente un vector o luz (Desenfoque gaussiano)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Aplicar Desenfoque gaussiano y controlar el radio",
+                                "texto": "Coloca el cursor sobre 'Desenfocar' (en la mitad inferior del menú) y elige 'Desenfoque gaussiano...'. Activa 'Previsualizar', mueve el deslizador de 'Radio' hasta lograr la suavidad deseada y pulsa 'OK'.",
+                                "media": "media/illustrator/ai_114_desenfocar.webp",
+                                "confirmacion": "¡Desenfoque aplicado!",
+                                "rescate": {
+                                    "etiqueta": "El desenfoque se ve cortado en un borde cuadrado o muy pixelado",
+                                    "aviso": "Entra a 'Efecto > Ajustes de efectos de rasterizado del documento...': sube la Resolución a 150 o 300 ppp y aumenta el valor en 'Añadir alrededor del objeto' para dar más margen al difuminado. Para editar el desenfoque luego, usa Apariencia.",
+                                    "guia_rescate_id": "ai_039"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "galeria_efectos",
+                        "etiqueta_boton": "Añadir grano, texturas, trazos de pincel o bosquejo (Galería de efectos)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Explorar texturas dentro de Galería de efectos",
+                                "texto": "Haz clic en 'Galería de efectos...' (en la sección Efectos de Photoshop). Explora carpetas como 'Textura > Granulado' o 'Bosquejar > Modelo de semitono', ajusta los controles a la derecha y presiona 'OK'.",
+                                "media": "media/illustrator/ai_114_galeria.webp",
+                                "confirmacion": "¡Textura aplicada desde Galería de efectos!",
+                                "rescate": {
+                                    "etiqueta": "'Galería de efectos...' aparece desactivada en gris y no abre",
+                                    "aviso": "La Galería de efectos de Photoshop solo funciona cuando tu documento está en modo de color RGB (no CMYK). Cambia primero el modo de color del documento a RGB.",
+                                    "guia_rescate_id": "ai_064"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Todos los efectos de la mitad inferior ('Efectos de Photoshop') generan píxeles en tiempo real; úsalos con moderación y revisa 'Efecto > Ajustes de efectos de rasterizado del documento...' (300 ppp para impresión) antes de exportar."
+    },
+    {
+        "id": "ai_116",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Previsualización de recorte (ocultar todo lo que sobresale fuera de la hoja)",
+        "preguntas_frecuentes": [
+            "como ver mi diseño limpio sin lo que sobresale de la mesa de trabajo",
+            "donde esta previsualizacion de recorte en illustrator",
+            "como ocultar los elementos que estan afuera de la hoja sin borrarlos",
+            "desaparecieron mis bocetos de alrededor de la hoja blanca"
+        ],
+        "ruta_resumen": "Ver > Previsualización de recorte",
+        "atajo_teclado": {
+            "windows": "Sin atajo fijo",
+            "mac": "Sin atajo fijo"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Activar o desactivar Previsualización de recorte",
+                "texto": "Haz clic en 'Previsualización de recorte' dentro del menú Ver. Todo lo que sobresale fuera de tus mesas de trabajo (incluidos sangrados y bocetos externos) se ocultará temporalmente para que evalúes el encuadre final; vuelve a hacer clic en la misma opción para mostrar todo otra vez.",
+                "media": "media/illustrator/ai_116_recorte.webp",
+                "confirmacion": "¡Ya activé/desactivé la Previsualización de recorte!",
+                "rescate": {
+                    "etiqueta": "Aquí se ve recortado pero al exportar a JPG/PNG vuelve a salir lo de afuera",
+                    "aviso": "Previsualización de recorte solo afecta cómo lo ves en pantalla. Para que al exportar también se recorte al borde de la hoja, marca la casilla 'Usar mesas de trabajo' al exportar.",
+                    "guia_rescate_id": "ai_060"
+                }
+            }
+        ],
+        "consejo_profe": "Es la mejor vista para presentar avances de clase o revisar composición sin distraerte con las pruebas que dejaste en el área gris."
+    },
+    {
+        "id": "ai_117",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Previsualización de píxeles (ver nitidez real para pantalla y web)",
+        "preguntas_frecuentes": [
+            "por que mis vectores se ven pixelados o cuadriculados al hacer zoom",
+            "donde esta previsualizacion de pixeles en illustrator",
+            "como comprobar como se vera mi icono o banner al exportarse para web",
+            "quitar los cuadritos de pixeles que aparecen cuando acerco mucho mi dibujo"
+        ],
+        "ruta_resumen": "Ver > Previsualización de píxeles (Alt / Opción + Ctrl / Cmd + Y)",
+        "atajo_teclado": {
+            "windows": "Alt + Ctrl + Y",
+            "mac": "Opción + Cmd + Y"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Encender o apagar Previsualización de píxeles",
+                "texto": "Haz clic en 'Previsualización de píxeles' (o presiona Alt/Opción + Ctrl/Cmd + Y). Activada te muestra cómo se rasterizarán tus íconos en pantalla a 72 ppp; si se encendió por accidente y ves tus vectores pixelados, vuelve a hacer clic para quitarle la palomita (✓).",
+                "media": "media/illustrator/ai_117_pixeles.webp",
+                "confirmacion": "¡Listo con Previsualización de píxeles!",
+                "rescate": {
+                    "etiqueta": "Al quitarla mis objetos siguen dando saltitos raros al moverlos",
+                    "aviso": "A veces 'Ajustar a píxel' queda encendido al mismo tiempo. Revisa la guía de rescate para desactivar Ajustar a píxel en el menú Ver.",
+                    "guia_rescate_id": "ai_124"
+                }
+            }
+        ],
+        "consejo_profe": "Es muy útil activarla momentáneamente cuando diseñas íconos pequeños (16×16 o 32×32 px) para verificar que las líneas rectas queden nítidas y no borrosas."
+    },
+    {
+        "id": "ai_118",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Encajar mesa de trabajo en ventana y Encajar todo en ventana",
+        "preguntas_frecuentes": [
+            "me perdi en el lienzo gris y no encuentro mi hoja o dibujo",
+            "como centrar mi mesa de trabajo en la pantalla rapido",
+            "atajo ctrl 0 en illustrator",
+            "como ver todas mis mesas de trabajo juntas al mismo tiempo en la pantalla",
+            "donde esta encajar mesa de trabajo en ventana"
+        ],
+        "ruta_resumen": "Ver > Encajar mesa de trabajo en ventana (Ctrl / Cmd + 0) / Encajar todo en ventana (Alt / Opción + Ctrl / Cmd + 0)",
+        "atajo_teclado": {
+            "windows": "Ctrl + 0 (Mesa actual) / Alt + Ctrl + 0 (Todas las mesas)",
+            "mac": "Cmd + 0 (Mesa actual) / Opción + Cmd + 0 (Todas las mesas)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Centrar la hoja actual o todas las mesas a la vez",
+                "texto": "Haz clic en 'Encajar mesa de trabajo en ventana' (Ctrl/Cmd + 0) para centrar inmediatamente tu página activa en toda la pantalla, o elige 'Encajar todo en ventana' (Alt/Opción + Ctrl/Cmd + 0) para tener una vista panorámica de todas tus mesas de trabajo juntas.",
+                "media": "media/illustrator/ai_118_encajar.webp",
+                "confirmacion": "¡Ya recuperé mi vista centrada!",
+                "rescate": {
+                    "etiqueta": "Quiero aprender a moverme y acercar/alejar más cómodo sin perderme",
+                    "aviso": "Recuerda que puedes mantener presionada la Barra espaciadora para desplazarte con la Mano y usar Z para Zoom.",
+                    "guia_rescate_id": "ai_025"
+                }
+            }
+        ],
+        "consejo_profe": "Ctrl/Cmd + 0 (cero) y Ctrl/Cmd + 1 (zoom real al 100%) son dos atajos que usarás docenas de veces en cada sesión de diseño."
+    },
+    {
+        "id": "ai_119",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Reglas (Mostrar / Ocultar reglas y cambiar unidades con clic derecho)",
+        "preguntas_frecuentes": [
+            "como mostrar o activar las reglas en illustrator",
+            "donde esta ver reglas mostrar reglas ctrl r",
+            "como sacar lineas guia desde las reglas",
+            "como cambiar de puntos a centimetros o pixeles desde la regla"
+        ],
+        "ruta_resumen": "Ver > Reglas > Mostrar reglas (Ctrl / Cmd + R)",
+        "atajo_teclado": {
+            "windows": "Ctrl + R",
+            "mac": "Cmd + R"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Activar las reglas superiores y laterales",
+                "texto": "Coloca el cursor sobre 'Reglas' y haz clic en 'Mostrar reglas' (o presiona Ctrl/Cmd + R). Desde las reglas visibles puedes hacer clic y arrastrar hacia adentro del lienzo para sacar líneas guía, o hacer clic derecho sobre los números de la regla para cambiar al instante entre píxeles, centímetros o milímetros.",
+                "media": "media/illustrator/ai_119_reglas.webp",
+                "confirmacion": "¡Ya tengo mis reglas visibles!",
+                "rescate": {
+                    "etiqueta": "Quiero cambiar también el sangrado además de las unidades del documento",
+                    "aviso": "Para configurar unidades, sangrado y transparencia en una sola ventana, entra a Archivo > Ajustar documento.",
+                    "guia_rescate_id": "ai_063"
+                }
+            }
+        ],
+        "consejo_profe": "Si quieres reiniciar el punto cero (0,0) de las reglas en otra esquina de tu diseño, arrastra desde el pequeño cuadrito donde se cruzan ambas reglas arriba a la izquierda (doble clic ahí para restaurarlo)."
+    },
+    {
+        "id": "ai_120",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Guías (Mostrar, Bloquear, Crear guías desde figuras y Soltar guías)",
+        "preguntas_frecuentes": [
+            "como poner lineas guia o margenes en illustrator",
+            "como bloquear o desbloquear guias para poder borrarlas o moverlas",
+            "como convertir un rectangulo o circulo en linea guia",
+            "donde esta ver guias crear guias o ocultar guias",
+            "no puedo seleccionar ni borrar una linea guia azul"
+        ],
+        "ruta_resumen": "Ver > Guías > Ocultar / Bloquear / Crear guías (Ctrl / Cmd + 5) / Soltar guías",
+        "atajo_teclado": {
+            "windows": "Ctrl + 5 (Crear guías) / Ctrl + ; (Ocultar/Mostrar) / Alt + Ctrl + ; (Bloquear/Desbloquear)",
+            "mac": "Cmd + 5 (Crear guías) / Cmd + ; (Ocultar/Mostrar) / Opción + Cmd + ; (Bloquear/Desbloquear)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "Coloca el cursor sobre 'Guías'. ¿Qué necesitas hacer con tus líneas guía?",
+                "ramas": [
+                    {
+                        "id_rama": "gestionar_guias",
+                        "etiqueta_boton": "Ocultar, mostrar, bloquear, desbloquear o borrar guías",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Controlar visibilidad y bloqueo de guías",
+                                "texto": "Elige 'Ocultar guías' / 'Mostrar guías' (Ctrl/Cmd + ;) para limpiar la vista, 'Bloquear guías' / 'Desbloquear guías' para poder seleccionarlas y moverlas o borrarlas con Suprimir, o 'Borrar guías' para eliminar todas las del documento de una vez.",
+                                "media": "media/illustrator/ai_120_guias_basicas.webp",
+                                "confirmacion": "¡Guías configuradas!",
+                                "rescate": {
+                                    "etiqueta": "No sé desde dónde se arrastran líneas guía nuevas",
+                                    "aviso": "Primero debes tener visibles las Reglas (Ctrl/Cmd + R) para poder hacer clic dentro de la regla superior o lateral y arrastrar guías hacia el lienzo.",
+                                    "guia_rescate_id": "ai_119"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "crear_soltar_guias",
+                        "etiqueta_boton": "Convertir cualquier figura o retícula en guía (Crear / Soltar guías)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Usar Crear guías (Ctrl / Cmd + 5) o Soltar guías",
+                                "texto": "Dibuja cualquier forma vectorial (como un marco de márgenes o un círculo guía), selecciónala con la flecha negra (V) y elige 'Ver > Guías > Crear guías' (Ctrl/Cmd + 5). Si después quieres que vuelva a ser un vector normal imprimible, desbloquéala, selecciónala y elige 'Soltar guías'.",
+                                "media": "media/illustrator/ai_120_crear_guias.webp",
+                                "confirmacion": "¡Figura convertida en guía!",
+                                "rescate": {
+                                    "etiqueta": "'Crear guías' aparece desactivado en gris",
+                                    "aviso": "Debes tener seleccionada primero una figura o línea vectorial con la flecha negra (V) antes de entrar a Ver > Guías > Crear guías.",
+                                    "guia_rescate_id": "ai_001"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Las guías jamás salen impresas ni aparecen al exportar imágenes o PDFs; son únicamente tu andamio visual de precisión."
+    },
+    {
+        "id": "ai_121",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Guías inteligentes (líneas guía rosas automáticas de alineación)",
+        "preguntas_frecuentes": [
+            "donde estan las guias inteligentes en illustrator",
+            "desaparecieron las lineas rosas o moradas que me ayudaban a centrar y alinear",
+            "como activar o desactivar guias inteligentes ctrl u",
+            "como saber cuando dos objetos estan alineados al centro mientras los arrastro"
+        ],
+        "ruta_resumen": "Ver > Guías inteligentes (Ctrl / Cmd + U)",
+        "atajo_teclado": {
+            "windows": "Ctrl + U",
+            "mac": "Cmd + U"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "titulo_corto": "Activar o desactivar Guías inteligentes (Ctrl / Cmd + U)",
+                "texto": "Baja en el menú Ver y haz clic en 'Guías inteligentes' para asegurarte de que tenga la palomita (✓) activa (o presiona Ctrl/Cmd + U). Al mover figuras verás aparecer líneas rosas y etiquetas como 'centro', 'intersección' o medidas de espaciado.",
+                "media": "media/illustrator/ai_121_guias_inteligentes.webp",
+                "confirmacion": "¡Ya tengo mis Guías inteligentes listas!",
+                "rescate": {
+                    "etiqueta": "Las apagué pero mis figuras siguen brincando en pasos rígidos al moverlas",
+                    "aviso": "Esos saltos rígidos los causa 'Ajustar a cuadrícula' o 'Ajustar a píxel', no las Guías inteligentes. Abre la guía de rescate para apagarlos.",
+                    "guia_rescate_id": "ai_124"
+                }
+            }
+        ],
+        "consejo_profe": "Mantén Guías inteligentes encendidas el 95% del tiempo: te ahorran muchísimos viajes al panel Alinear y te muestran exactamente cuándo tocas un punto de ancla o el centro de la hoja."
+    },
+    {
+        "id": "ai_122",
+        "programa": "illustrator",
+        "categoria": "Menú Ver",
+        "titulo": "Mostrar cuadrícula y Mostrar cuadrícula de transparencia",
+        "preguntas_frecuentes": [
+            "como poner o quitar la cuadricula cuadriculada de fondo en illustrator",
+            "como ver si mi logotipo tiene fondo transparente con los cuadritos blancos y grises",
+            "donde esta mostrar cuadricula de transparencia mayus ctrl d",
+            "salieron unos cuadritos grises y blancos detras de mi dibujo y quiero quitarlos",
+            "quitar la hoja blanca y ver transparencia real en illustrator"
+        ],
+        "ruta_resumen": "Ver > Mostrar cuadrícula (Ctrl / Cmd + ') / Ver > Mostrar cuadrícula de transparencia (Mayús + Ctrl / Cmd + D)",
+        "atajo_teclado": {
+            "windows": "Ctrl + ' (Cuadrícula) / Mayús + Ctrl + D (Cuadrícula de transparencia)",
+            "mac": "Cmd + ' (Cuadrícula) / Mayús + Cmd + D (Cuadrícula de transparencia)"
+        },
+        "pasos": [
+            {
+                "ref": "ai_base_menu_ver"
+            },
+            {
+                "tipo": "bifurcacion",
+                "pregunta": "¿Cuál de las dos cuadrículas quieres mostrar u ocultar?",
+                "ramas": [
+                    {
+                        "id_rama": "cuadricula_reticula",
+                        "etiqueta_boton": "Cuadrícula de retícula tipo hoja cuadriculada (Mostrar / Ocultar cuadrícula)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Activar o desactivar Mostrar cuadrícula",
+                                "texto": "Baja en el menú Ver y haz clic en 'Mostrar cuadrícula' (o 'Ocultar cuadrícula' si ya está activa; atajo Ctrl/Cmd + '). Si además quieres que tus trazos se peguen a sus cruces, activa justo debajo 'Ajustar a cuadrícula'.",
+                                "media": "media/illustrator/ai_122_cuadricula.webp",
+                                "confirmacion": "¡Listo con la cuadrícula de retícula!",
+                                "rescate": {
+                                    "etiqueta": "Oculté la cuadrícula pero mis objetos siguen brincando en pasos invisibles",
+                                    "aviso": "Desactivaste la vista de la cuadrícula pero quedó marcada 'Ajustar a cuadrícula' en el menú Ver. Revisa la guía de rescate para desmarcarla.",
+                                    "guia_rescate_id": "ai_124"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id_rama": "cuadricula_transparencia",
+                        "etiqueta_boton": "Cuadritos blancos y grises para comprobar fondo transparente (Cuadrícula de transparencia)",
+                        "pasos": [
+                            {
+                                "titulo_corto": "Activar o quitar Cuadrícula de transparencia (Mayús + Ctrl / Cmd + D)",
+                                "texto": "Haz clic en 'Mostrar cuadrícula de transparencia' (o 'Ocultar cuadrícula de transparencia' para volver a ver la mesa blanca normal; atajo Mayús + Ctrl/Cmd + D). Todo lo que muestre cuadritos grises y blancos quedará realmente transparente al exportar a PNG o SVG.",
+                                "media": "media/illustrator/ai_122_transparencia.webp",
+                                "confirmacion": "¡Ya comprobé/quité la cuadrícula de transparencia!",
+                                "rescate": {
+                                    "etiqueta": "Ya comprobé que es transparente, ¿cómo lo exporto ahora en PNG sin fondo blanco?",
+                                    "aviso": "Ve a Archivo > Exportar > Exportar como..., elige formato PNG, marca 'Usar mesas de trabajo' y verifica 'Color de fondo: Transparente'.",
+                                    "guia_rescate_id": "ai_060"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "consejo_profe": "Antes de entregar un logotipo en PNG sin fondo, pulsa un segundo Mayús + Ctrl/Cmd + D: así detectas de inmediato si se te olvidó borrar un rectángulo blanco detrás del logo."
     }
 ]
