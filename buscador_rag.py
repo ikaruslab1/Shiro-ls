@@ -954,6 +954,11 @@ class IndiceHibrido:
                 continue
             f = doc.ficha
             atajos = f.get("atajo_teclado", {}) or {}
+            preguntas = [
+                str(p).strip()
+                for p in (f.get("preguntas_frecuentes") or [])
+                if str(p).strip()
+            ]
             items.append({
                 "id": doc.ficha_id,
                 "programa": doc.programa,
@@ -961,6 +966,7 @@ class IndiceHibrido:
                 "titulo": str(f.get("titulo", "")),
                 "es_rescate": bool(f.get("es_rescate", False)),
                 "atajo_win": str(atajos.get("windows", "")),
+                "preguntas_frecuentes": preguntas,
             })
         return items
 

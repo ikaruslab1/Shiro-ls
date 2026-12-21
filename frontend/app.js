@@ -42,9 +42,33 @@
     neutral: { stroke: "#3c4350", earShade: "#e2e5ec" },
   };
 
+  const FALLBACK_FAQS_BY_PROGRAM = {
+    illustrator: [
+      "cómo poner o quitar la cuadrícula de perspectiva en illustrator",
+      "cómo mover solo una esquina o un punto de una figura",
+      "cómo seleccionar todas las figuras del mismo color",
+      "cómo vectorizar o calcar un dibujo con curvas",
+      "cómo exportar mi proyecto en png o pdf",
+    ],
+    photoshop: [
+      "cómo quitar el fondo de una imagen en photoshop",
+      "cómo usar máscaras de capa sin borrar la foto",
+      "cómo cambiar el tamaño de un lienzo sin deformar",
+      "cómo corregir el color y brillo de una fotografía",
+    ],
+    indesign: [
+      "cómo configurar márgenes y columnas en indesign",
+      "cómo numerar páginas automáticamente con páginas maestras",
+      "cómo ajustar texto alrededor de una imagen",
+      "cómo exportar un archivo listo para imprenta en pdf",
+    ],
+  };
+
   const STORAGE_PROGRAM_KEY = "shiro_programa_activo";
   const VALID_PROGRAMS = new Set(["illustrator", "photoshop", "indesign", "todos"]);
   const MAX_PROFUNDIDAD_RESCATE = 4;
+  const VIEW_FADEOUT_MS = 1000;
+  const FAQ_INTERVAL_MS = 4000;
 
   // =========================================================================
   // 1. ESTADO GLOBAL
@@ -53,12 +77,17 @@
     programa: "illustrator",
     tieneProgramaGuardado: false,
     selectorAbierto: false,
+    transicionandoVista: false,
     modoRapido: false,
     consultando: false,
     catalogo: [],
     turnos: [],
     dropdownActivo: null,
     toastTimer: null,
+    faqLista: [],
+    faqIndice: 0,
+    faqTimer: null,
+    faqPausado: false,
   };
 
   // =========================================================================
@@ -66,6 +95,7 @@
   // =========================================================================
   const dom = {
     appFavicon: document.getElementById("app-favicon"),
+    appShell: document.getElementById("app-shell"),
     programSelectorScreen: document.getElementById("program-selector-screen"),
     selectorCloseBtn: document.getElementById("selector-close-btn"),
     selectorColumns: Array.from(document.querySelectorAll(".selector-column")),
@@ -92,8 +122,8 @@
     chatViewport: document.getElementById("chat-viewport"),
     emptyState: document.getElementById("empty-state"),
     emptyTitle: document.getElementById("empty-title"),
+    faqRotatorStage: document.getElementById("faq-rotator-stage"),
     chatThread: document.getElementById("chat-thread"),
-    starterPills: Array.from(document.querySelectorAll(".starter-pill")),
 
     chatForm: document.getElementById("chat-form"),
     queryInput: document.getElementById("query-input"),
@@ -341,48 +371,239 @@
     });
   }
 
-  function abrirPanelSeleccion({ animar = true } = {}) {
-    if (!dom.programSelectorScreen) return;
-    cerrarDropdowns();
-    appState.selectorAbierto = true;
-    actualizarIndicadoresSelector();
-
-    dom.programSelectorScreen.classList.remove("is-leaving");
-    dom.programSelectorScreen.hidden = false;
-    document.documentElement.setAttribute("data-selector-open", "true");
-
-    if (animar && !prefersReducedMotion()) {
-      dom.programSelectorScreen.classList.remove("is-entering");
-      void dom.programSelectorScreen.offsetWidth;
-      dom.programSelectorScreen.classList.add("is-entering");
-    }
-
+  function animarEntradaElemento(el, className = "is-view-entering", duracionMs = 720) {
+    if (!el || prefersReducedMotion()) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
     window.setTimeout(() => {
-      if (appState.selectorAbierto && dom.programSelectorScreen) {
-        dom.programSelectorScreen.focus({ preventScroll: true });
-      }
-    }, 40);
+      el.classList.remove(className);
+    }, duracionMs);
   }
 
-  function cerrarPanelSeleccion({ enfocarComposer = true } = {}) {
-    if (!dom.programSelectorScreen || !appState.tieneProgramaGuardado) return;
-    appState.selectorAbierto = false;
-    document.documentElement.removeAttribute("data-selector-open");
+  // =========================================================================
+  // 4B. CARRUSEL 3D VERTICAL DE PREGUNTAS FRECUENTES (CADA 4 SEGUNDOS)
+  // =========================================================================
+  function barajarLista(lista) {
+    const copia = lista.slice();
+    for (let i = copia.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
 
-    const finalizar = () => {
-      dom.programSelectorScreen.hidden = true;
-      dom.programSelectorScreen.classList.remove("is-leaving", "is-entering");
-      if (enfocarComposer) dom.queryInput.focus();
-    };
+  function formatearPreguntaVisible(texto) {
+    const limpio = String(texto || "").trim();
+    if (!limpio) return "";
+    return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+  }
 
-    if (prefersReducedMotion()) {
-      finalizar();
+  function construirListaFaq(programa) {
+    const unicas = new Set();
+    appState.catalogo.forEach((item) => {
+      if (programa !== "todos" && item.programa !== programa) return;
+      const faqs = Array.isArray(item.preguntas_frecuentes) ? item.preguntas_frecuentes : [];
+      faqs.forEach((q) => {
+        const limpia = String(q || "").trim();
+        if (limpia.length >= 10 && limpia.length <= 82) {
+          unicas.add(limpia);
+        }
+      });
+    });
+
+    if (unicas.size > 0) {
+      return barajarLista(Array.from(unicas));
+    }
+
+    const respaldo =
+      FALLBACK_FAQS_BY_PROGRAM[programa] || [
+        ...FALLBACK_FAQS_BY_PROGRAM.illustrator,
+        ...FALLBACK_FAQS_BY_PROGRAM.photoshop,
+        ...FALLBACK_FAQS_BY_PROGRAM.indesign,
+      ];
+    return barajarLista(respaldo);
+  }
+
+  function crearBotonFaq(preguntaRaw, claseAnimacion) {
+    const btn = createEl("button", {
+      className: `faq-cube-pill ${claseAnimacion}`.trim(),
+      text: formatearPreguntaVisible(preguntaRaw),
+      attrs: {
+        type: "button",
+        "data-query": preguntaRaw,
+      },
+    });
+    btn.addEventListener("click", () => {
+      enviarConsulta(preguntaRaw);
+    });
+    btn.addEventListener("mouseenter", () => {
+      appState.faqPausado = true;
+    });
+    btn.addEventListener("mouseleave", () => {
+      appState.faqPausado = false;
+    });
+    btn.addEventListener("focus", () => {
+      appState.faqPausado = true;
+    });
+    btn.addEventListener("blur", () => {
+      appState.faqPausado = false;
+    });
+    return btn;
+  }
+
+  function detenerRotadorFaq() {
+    if (appState.faqTimer) {
+      window.clearInterval(appState.faqTimer);
+      appState.faqTimer = null;
+    }
+  }
+
+  function rotarSiguienteFaq() {
+    if (!dom.faqRotatorStage || appState.faqLista.length < 2) return;
+    if (appState.faqPausado || appState.selectorAbierto || dom.emptyState.hidden || document.hidden) {
       return;
     }
 
-    dom.programSelectorScreen.classList.remove("is-entering");
-    dom.programSelectorScreen.classList.add("is-leaving");
-    window.setTimeout(finalizar, 230);
+    appState.faqIndice = (appState.faqIndice + 1) % appState.faqLista.length;
+    const siguientePregunta = appState.faqLista[appState.faqIndice];
+    const actualBtn = dom.faqRotatorStage.querySelector(".faq-cube-pill:not(.is-cube-out)");
+
+    if (prefersReducedMotion() || !actualBtn) {
+      dom.faqRotatorStage.textContent = "";
+      dom.faqRotatorStage.appendChild(crearBotonFaq(siguientePregunta, "is-cube-initial"));
+      return;
+    }
+
+    actualBtn.classList.remove("is-cube-initial", "is-cube-in");
+    actualBtn.classList.add("is-cube-out");
+    actualBtn.setAttribute("aria-hidden", "true");
+    actualBtn.tabIndex = -1;
+
+    const nuevoBtn = crearBotonFaq(siguientePregunta, "is-cube-in");
+    dom.faqRotatorStage.appendChild(nuevoBtn);
+
+    window.setTimeout(() => {
+      if (actualBtn.parentNode) actualBtn.parentNode.removeChild(actualBtn);
+    }, 660);
+  }
+
+  function iniciarRotadorFaq({ reiniciarLista = false } = {}) {
+    if (!dom.faqRotatorStage) return;
+    detenerRotadorFaq();
+
+    if (reiniciarLista || appState.faqLista.length === 0) {
+      appState.faqLista = construirListaFaq(appState.programa);
+      appState.faqIndice = 0;
+    }
+
+    if (appState.faqLista.length === 0) {
+      dom.faqRotatorStage.textContent = "";
+      return;
+    }
+
+    dom.faqRotatorStage.textContent = "";
+    dom.faqRotatorStage.appendChild(
+      crearBotonFaq(appState.faqLista[appState.faqIndice], "is-cube-initial")
+    );
+
+    if (appState.faqLista.length > 1) {
+      appState.faqTimer = window.setInterval(rotarSiguienteFaq, FAQ_INTERVAL_MS);
+    }
+  }
+
+  function abrirPanelSeleccion({ animar = true } = {}) {
+    if (!dom.programSelectorScreen || appState.transicionandoVista) return;
+    cerrarDropdowns();
+    detenerRotadorFaq();
+
+    const mostrarSelector = () => {
+      appState.selectorAbierto = true;
+      actualizarIndicadoresSelector();
+      dom.programSelectorScreen.classList.remove("is-view-leaving");
+      dom.programSelectorScreen.hidden = false;
+      document.documentElement.setAttribute("data-selector-open", "true");
+
+      if (dom.appShell) {
+        dom.appShell.classList.remove("is-view-leaving", "is-view-entering");
+      }
+
+      animarEntradaElemento(dom.programSelectorScreen, "is-view-entering", 720);
+      appState.transicionandoVista = false;
+
+      window.setTimeout(() => {
+        if (appState.selectorAbierto && dom.programSelectorScreen) {
+          dom.programSelectorScreen.focus({ preventScroll: true });
+        }
+      }, 60);
+    };
+
+    if (!animar || prefersReducedMotion() || !dom.appShell) {
+      mostrarSelector();
+      return;
+    }
+
+    // Fade-out completo de 1 segundo de la vista de conversación antes de mostrar el selector
+    appState.transicionandoVista = true;
+    dom.appShell.classList.remove("is-view-entering");
+    dom.appShell.classList.add("is-view-leaving");
+
+    window.setTimeout(() => {
+      mostrarSelector();
+    }, VIEW_FADEOUT_MS);
+  }
+
+  function cerrarPanelSeleccion({
+    enfocarComposer = true,
+    nuevoPrograma = null,
+    nuevoBadge = null,
+  } = {}) {
+    if (!dom.programSelectorScreen || appState.transicionandoVista) return;
+    if (!nuevoPrograma && !appState.tieneProgramaGuardado) return;
+
+    const finalizarEntradaChat = () => {
+      if (nuevoPrograma) {
+        seleccionarPrograma(nuevoPrograma, nuevoBadge, {
+          persistir: true,
+          enfocarInput: false,
+        });
+      }
+
+      appState.selectorAbierto = false;
+      dom.programSelectorScreen.hidden = true;
+      dom.programSelectorScreen.classList.remove("is-view-leaving", "is-view-entering");
+      document.documentElement.removeAttribute("data-selector-open");
+
+      if (dom.appShell) {
+        dom.appShell.classList.remove("is-view-leaving");
+        animarEntradaElemento(dom.appShell, "is-view-entering", 720);
+      }
+
+      if (!dom.emptyState.hidden) {
+        const emptyInner = dom.emptyState.querySelector(".empty-inner");
+        animarEntradaElemento(emptyInner, "fade-in", 620);
+        iniciarRotadorFaq({ reiniciarLista: Boolean(nuevoPrograma) });
+      }
+
+      appState.transicionandoVista = false;
+      if (enfocarComposer) {
+        window.setTimeout(() => dom.queryInput.focus(), 80);
+      }
+    };
+
+    if (prefersReducedMotion()) {
+      finalizarEntradaChat();
+      return;
+    }
+
+    // Fade-out completo de 1 segundo del selector antes de revelar la conversación
+    appState.transicionandoVista = true;
+    dom.programSelectorScreen.classList.remove("is-view-entering");
+    dom.programSelectorScreen.classList.add("is-view-leaving");
+
+    window.setTimeout(() => {
+      finalizarEntradaChat();
+    }, VIEW_FADEOUT_MS);
   }
 
   function actualizarFaviconYTitle(programa) {
@@ -447,6 +668,9 @@
 
     actualizarIndicadoresSelector();
     cerrarDropdowns();
+    if (!appState.selectorAbierto && !dom.emptyState.hidden) {
+      iniciarRotadorFaq({ reiniciarLista: true });
+    }
     if (enfocarInput && !appState.selectorAbierto) {
       dom.queryInput.focus();
     }
@@ -500,6 +724,9 @@
       appState.catalogo = Array.isArray(data.guias) ? data.guias : [];
       dom.catalogCount.textContent = String(appState.catalogo.length);
       renderCatalogoDropdown(dom.catalogFilterInput.value);
+      if (!appState.selectorAbierto && !dom.emptyState.hidden) {
+        iniciarRotadorFaq({ reiniciarLista: true });
+      }
     } catch (_err) {
       dom.catalogList.textContent = "";
       dom.catalogList.appendChild(
@@ -585,6 +812,7 @@
   // 6. FLUJO CONVERSACIONAL CON STREAMING SSE Y FADE IN-OUT
   // =========================================================================
   function activarVistaHilo() {
+    detenerRotadorFaq();
     if (!dom.emptyState.hidden) {
       fadeOutAndHide(dom.emptyState, () => {
         dom.chatThread.hidden = false;
@@ -842,7 +1070,8 @@
       dom.chatThread.textContent = "";
       dom.emptyState.hidden = false;
       dom.emptyState.classList.remove("is-fading-out");
-      dom.emptyState.classList.add("fade-in");
+      animarEntradaElemento(dom.emptyState, "fade-in", 620);
+      iniciarRotadorFaq({ reiniciarLista: false });
     });
     fadeOutAndHide(dom.newChatBtn);
     dom.queryInput.focus();
@@ -1605,8 +1834,11 @@
       col.addEventListener("click", () => {
         const programa = col.dataset.selectProgram || "illustrator";
         const badge = col.dataset.badge || PROGRAM_BADGES[programa] || "Ai";
-        seleccionarPrograma(programa, badge, { persistir: true, enfocarInput: false });
-        cerrarPanelSeleccion({ enfocarComposer: true });
+        cerrarPanelSeleccion({
+          enfocarComposer: true,
+          nuevoPrograma: programa,
+          nuevoBadge: badge,
+        });
       });
     });
 
@@ -1641,14 +1873,6 @@
       abrirPanelSeleccion({ animar: true });
     });
 
-    // Sugerencias de bienvenida
-    dom.starterPills.forEach((pill) => {
-      pill.addEventListener("click", () => {
-        const q = pill.dataset.query || pill.textContent.trim();
-        enviarConsulta(q);
-      });
-    });
-
     // Composer textarea (Enter envía, Shift+Enter salto de línea)
     dom.queryInput.addEventListener("input", () => {
       autoajustarTextarea();
@@ -1676,12 +1900,13 @@
   const programaPersistido = leerProgramaGuardado();
   if (programaPersistido) {
     appState.tieneProgramaGuardado = true;
+    document.documentElement.removeAttribute("data-selector-open");
+    if (dom.programSelectorScreen) dom.programSelectorScreen.hidden = true;
     seleccionarPrograma(programaPersistido, PROGRAM_BADGES[programaPersistido], {
       persistir: false,
       enfocarInput: true,
     });
-    document.documentElement.removeAttribute("data-selector-open");
-    if (dom.programSelectorScreen) dom.programSelectorScreen.hidden = true;
+    animarEntradaElemento(dom.appShell, "is-view-entering", 720);
   } else {
     appState.tieneProgramaGuardado = false;
     abrirPanelSeleccion({ animar: false });

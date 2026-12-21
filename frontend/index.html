@@ -183,7 +183,14 @@
     </div>
   </section>
 
-  <div class="app-shell">
+  <div id="app-shell" class="app-shell">
+    <!-- Brillo ambiental pastel animado desde la zona inferior (color del programa) -->
+    <div class="ambient-glow" aria-hidden="true">
+      <span class="ambient-orb ambient-orb-1"></span>
+      <span class="ambient-orb ambient-orb-2"></span>
+      <span class="ambient-orb ambient-orb-3"></span>
+    </div>
+
     <!-- Barra superior minimalista (52px) con menús desplegables compactos -->
     <header class="topbar">
       <div class="topbar-left">
@@ -452,34 +459,9 @@
             Describe con tus palabras la herramienta o tarea y te guiaré paso a paso.
           </p>
 
-          <div class="starter-pills" aria-label="Sugerencias rápidas">
-            <button type="button" class="starter-pill" data-query="cómo hacer un triángulo con medidas exactas">
-              Triángulo con medidas exactas
-            </button>
-            <button type="button" class="starter-pill" data-query="flecha blanca">
-              Mover un solo nodo
-            </button>
-            <button type="button" class="starter-pill" data-query="invertir selección">
-              Invertir selección
-            </button>
-          </div>
-
-          <div class="rescue-quick-block" aria-label="Rescates rápidos de emergencia">
-            <p class="rescue-quick-label">Rescates rápidos</p>
-            <div class="starter-pills">
-              <button type="button" class="starter-pill starter-pill-rescue" data-query="me faltan herramientas">
-                Me faltan herramientas
-              </button>
-              <button type="button" class="starter-pill starter-pill-rescue" data-query="todo se puso blanco y negro">
-                Todo en blanco y negro
-              </button>
-              <button type="button" class="starter-pill starter-pill-rescue" data-query="no puedo cerrar la cuadrícula 3d">
-                Quitar cuadrícula 3D
-              </button>
-              <button type="button" class="starter-pill starter-pill-rescue" data-query="no me salen los cuadritos para hacer grande mi figura">
-                Sin cuadritos para escalar
-              </button>
-            </div>
+          <!-- Carrusel vertical tipo cubo 3D con preguntas frecuentes de la base de datos -->
+          <div class="faq-rotator" aria-label="Preguntas frecuentes sugeridas">
+            <div class="faq-rotator-stage" id="faq-rotator-stage"></div>
           </div>
         </div>
       </section>

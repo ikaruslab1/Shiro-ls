@@ -587,6 +587,7 @@ class ItemCatalogo(BaseModel):
     titulo: str
     es_rescate: bool = False
     atajo_win: str = ""
+    preguntas_frecuentes: List[str] = Field(default_factory=list)
 
 
 class RespuestaCatalogo(BaseModel):
