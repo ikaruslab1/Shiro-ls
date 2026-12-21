@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tutor Visual de Adobe — Interfaz Conversacional Minimalista
+   Shiro-ls — Interfaz Conversacional Minimalista
    Paleta sobria, cero ruido visual y transiciones suaves fade in-out.
    ========================================================================== */
 
@@ -153,15 +153,19 @@
 }
 
 .selector-brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background-color: #5a6270;
-  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: #e6e9ef;
+  border: 1px solid #d0d5df;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: visible;
+  --shiro-stroke: #3c4350;
+  --shiro-fill: #ffffff;
+  --shiro-ear-shade: #e2e5ec;
 }
 
 .selector-heading {
@@ -546,16 +550,145 @@ body {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background-color: var(--accent);
-  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color var(--dur-base) ease;
+  overflow: visible;
+  transition: background-color var(--dur-base) ease, border-color var(--dur-base) ease;
+}
+
+/* ==========================================================================
+   Logo Shiro-ls (cubo-gato isométrico reactivo al tema + animación hover)
+   ========================================================================== */
+.shiro-logo {
+  display: block;
+  overflow: visible;
+  transform-origin: center bottom;
+}
+
+.shiro-logo-sm {
+  width: 24px;
+  height: 24px;
+}
+
+.shiro-logo-avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.shiro-logo-lg {
+  width: 62px;
+  height: 62px;
+  filter: drop-shadow(0 6px 14px var(--accent-shadow));
+  transition: filter var(--dur-base) ease;
+}
+
+.shiro-logo .shiro-head-fill {
+  fill: var(--shiro-fill, #ffffff);
+  transition: fill var(--dur-base) ease;
+}
+
+.shiro-logo .shiro-ear-shade {
+  fill: var(--shiro-ear-shade, var(--accent-soft));
+  transition: fill var(--dur-base) ease;
+}
+
+.shiro-logo .shiro-stroke {
+  stroke: var(--shiro-stroke, var(--accent));
+  transition: stroke var(--dur-base) ease;
+}
+
+.shiro-logo .shiro-ink-fill {
+  fill: var(--shiro-stroke, var(--accent));
+  transition: fill var(--dur-base) ease;
+}
+
+.shiro-logo [data-part="ear-left"] {
+  transform-box: fill-box;
+  transform-origin: 55% 92%;
+}
+
+.shiro-logo [data-part="ear-right"] {
+  transform-box: fill-box;
+  transform-origin: 35% 88%;
+}
+
+@keyframes shiroJump {
+  0% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  18% {
+    transform: translateY(1.5px) scale(1.05, 0.94) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-6px) scale(0.97, 1.05) rotate(-2.2deg);
+  }
+  70% {
+    transform: translateY(0.5px) scale(1.03, 0.97) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes shiroEarLeftWiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(-14deg);
+  }
+  58% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes shiroEarRightWiggle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(14deg);
+  }
+  60% {
+    transform: rotate(-8deg);
+  }
+  82% {
+    transform: rotate(5deg);
+  }
+}
+
+.shiro-logo-interactive:hover,
+.brand-btn:hover .shiro-logo-interactive,
+.selector-brand:hover .shiro-logo-interactive,
+.empty-emblem:hover .shiro-logo-interactive,
+.assistant-avatar:hover .shiro-logo-interactive {
+  animation: shiroJump 540ms var(--ease-out) both;
+}
+
+.shiro-logo-interactive:hover [data-part="ear-left"],
+.brand-btn:hover .shiro-logo-interactive [data-part="ear-left"],
+.selector-brand:hover .shiro-logo-interactive [data-part="ear-left"],
+.empty-emblem:hover .shiro-logo-interactive [data-part="ear-left"],
+.assistant-avatar:hover .shiro-logo-interactive [data-part="ear-left"] {
+  animation: shiroEarLeftWiggle 540ms var(--ease-out) both;
+}
+
+.shiro-logo-interactive:hover [data-part="ear-right"],
+.brand-btn:hover .shiro-logo-interactive [data-part="ear-right"],
+.selector-brand:hover .shiro-logo-interactive [data-part="ear-right"],
+.empty-emblem:hover .shiro-logo-interactive [data-part="ear-right"],
+.assistant-avatar:hover .shiro-logo-interactive [data-part="ear-right"] {
+  animation: shiroEarRightWiggle 540ms var(--ease-out) 35ms both;
 }
 
 .topbar-ghost-btn,
@@ -941,16 +1074,17 @@ body {
 }
 
 .empty-emblem {
-  width: 44px;
-  height: 44px;
+  width: 72px;
+  height: 72px;
   margin: 0 auto 18px;
-  border-radius: 13px;
+  border-radius: 20px;
   background-color: var(--accent-soft);
-  color: var(--accent);
+  border: 1px solid var(--accent-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--dur-base) ease, color var(--dur-base) ease;
+  overflow: visible;
+  transition: background-color var(--dur-base) ease, border-color var(--dur-base) ease;
 }
 
 .empty-title {
@@ -1075,15 +1209,17 @@ body {
 
 .assistant-avatar {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  margin-top: 2px;
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 9px;
   background-color: var(--accent-soft);
-  color: var(--accent);
+  border: 1px solid var(--accent-border);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
+  transition: background-color var(--dur-base) ease, border-color var(--dur-base) ease;
 }
 
 .assistant-content {

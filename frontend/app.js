@@ -1,5 +1,5 @@
 /**
- * Tutor Visual de Adobe — Interfaz Conversacional Minimalista (Vanilla JS)
+ * Shiro-ls — Interfaz Conversacional Minimalista (Vanilla JS)
  * Streaming SSE nativo (/preguntar/stream), menús desplegables accesibles,
  * historial multi-turno interactivo y transiciones suaves fade in-out.
  */
@@ -34,6 +34,14 @@
     todos: "¿Qué necesitas hacer en Adobe?",
   };
 
+  const PROGRAM_FAVICON_THEME = {
+    illustrator: { stroke: "#c45500", earShade: "#fff4e8" },
+    photoshop: { stroke: "#0072ce", earShade: "#ebf6ff" },
+    indesign: { stroke: "#c81d52", earShade: "#fff0f4" },
+    todos: { stroke: "#0b2f70", earShade: "#eef3fa" },
+    neutral: { stroke: "#3c4350", earShade: "#e2e5ec" },
+  };
+
   const STORAGE_PROGRAM_KEY = "shiro_programa_activo";
   const VALID_PROGRAMS = new Set(["illustrator", "photoshop", "indesign", "todos"]);
   const MAX_PROFUNDIDAD_RESCATE = 4;
@@ -57,6 +65,7 @@
   // 2. REFERENCIAS DOM
   // =========================================================================
   const dom = {
+    appFavicon: document.getElementById("app-favicon"),
     programSelectorScreen: document.getElementById("program-selector-screen"),
     selectorCloseBtn: document.getElementById("selector-close-btn"),
     selectorColumns: Array.from(document.querySelectorAll(".selector-column")),
@@ -119,6 +128,47 @@
     return el;
   }
 
+  function createShiroLogo(sizeClass = "shiro-logo-avatar") {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 128 128");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("data-shiro-mood", "happy");
+    svg.setAttribute("class", `shiro-logo shiro-logo-interactive ${sizeClass}`);
+    svg.innerHTML =
+      '<g data-part="head">' +
+        '<path d="M 54.5 26.2 C 60.5 22.8 67.5 22.8 73.5 26.2 L 103.8 43.4 C 109.0 46.4 111.8 51.4 111.8 57.5 L 111.8 87.2 C 111.8 93.2 108.8 98.2 103.5 101.2 L 75.0 117.2 C 68.5 120.8 60.5 120.8 54.0 117.1 L 24.5 100.4 C 19.3 97.4 16.4 92.4 16.4 86.4 L 16.4 56.6 C 16.4 50.6 19.4 45.6 24.6 42.6 Z" class="shiro-head-fill shiro-stroke" stroke-width="3.6" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<g data-part="ear-left">' +
+        '<path d="M 35.6 8.5 L 29.0 39.2 L 52.0 44.2 Z" class="shiro-head-fill shiro-stroke" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M 35.6 8.5 L 52.0 44.2 L 64.9 27.2 Z" class="shiro-ear-shade shiro-stroke" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<g data-part="ear-right">' +
+        '<path d="M 86.8 24.8 L 69.2 48.1 L 94.3 63.6 Z" class="shiro-head-fill shiro-stroke" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M 86.8 24.8 L 94.3 63.6 L 105.5 47.6 Z" class="shiro-ear-shade shiro-stroke" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<g data-part="face">' +
+        '<path data-part="eye-left" d="M 22.5 77.8 Q 30.0 73.0 33.4 86.5" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<path data-part="eye-right" d="M 52.4 96.2 Q 59.9 88.3 67.4 97.3" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<g data-part="nose-mouth">' +
+          '<path d="M 39.4 93.2 L 44.8 95.6 L 41.2 97.7 Z" class="shiro-stroke shiro-ink-fill" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M 41.2 96.9 C 40.2 100.8 36.2 101.0 35.4 95.8 M 41.2 96.9 C 41.5 101.6 45.2 104.0 47.8 101.4" class="shiro-stroke" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</g>' +
+        '<g data-part="whiskers-left" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">' +
+          '<path d="M 16.8 79.0 L 20.3 81.6"/>' +
+          '<path d="M 16.8 84.9 L 19.7 85.7"/>' +
+          '<path d="M 16.8 90.8 L 20.5 89.8"/>' +
+        '</g>' +
+        '<g data-part="whiskers-right" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">' +
+          '<path d="M 74.6 99.2 L 80.8 96.4"/>' +
+          '<path d="M 75.2 103.1 L 82.3 103.1"/>' +
+          '<path d="M 74.2 106.8 L 80.0 109.5"/>' +
+        '</g>' +
+      '</g>';
+    return svg;
+  }
+
   function createIcon(name) {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
@@ -127,7 +177,6 @@
     svg.setAttribute("aria-hidden", "true");
 
     const paths = {
-      spark: [15, '<path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/><circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.6"/>'],
       check: [16, '<path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
       arrow: [14, '<path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
       chevron: [13, '<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
@@ -336,6 +385,35 @@
     window.setTimeout(finalizar, 230);
   }
 
+  function actualizarFaviconYTitle(programa) {
+    const tema = PROGRAM_FAVICON_THEME[programa] || PROGRAM_FAVICON_THEME.neutral;
+    if (dom.appFavicon) {
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">` +
+          `<path d="M 54.5 26.2 C 60.5 22.8 67.5 22.8 73.5 26.2 L 103.8 43.4 C 109.0 46.4 111.8 51.4 111.8 57.5 L 111.8 87.2 C 111.8 93.2 108.8 98.2 103.5 101.2 L 75.0 117.2 C 68.5 120.8 60.5 120.8 54.0 117.1 L 24.5 100.4 C 19.3 97.4 16.4 92.4 16.4 86.4 L 16.4 56.6 C 16.4 50.6 19.4 45.6 24.6 42.6 Z" fill="#FFFFFF" stroke="${tema.stroke}" stroke-width="4.4" stroke-linejoin="round"/>` +
+          `<path d="M 35.6 8.5 L 29.0 39.2 L 52.0 44.2 Z" fill="#FFFFFF" stroke="${tema.stroke}" stroke-width="4.2" stroke-linejoin="round"/>` +
+          `<path d="M 35.6 8.5 L 52.0 44.2 L 64.9 27.2 Z" fill="${tema.earShade}" stroke="${tema.stroke}" stroke-width="4.2" stroke-linejoin="round"/>` +
+          `<path d="M 86.8 24.8 L 69.2 48.1 L 94.3 63.6 Z" fill="#FFFFFF" stroke="${tema.stroke}" stroke-width="4.2" stroke-linejoin="round"/>` +
+          `<path d="M 86.8 24.8 L 94.3 63.6 L 105.5 47.6 Z" fill="${tema.earShade}" stroke="${tema.stroke}" stroke-width="4.2" stroke-linejoin="round"/>` +
+          `<path d="M 22.5 77.8 Q 30.0 73.0 33.4 86.5" stroke="${tema.stroke}" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M 52.4 96.2 Q 59.9 88.3 67.4 97.3" stroke="${tema.stroke}" stroke-width="3.8" stroke-linecap="round"/>` +
+          `<path d="M 39.4 93.2 L 44.8 95.6 L 41.2 97.7 Z" fill="${tema.stroke}" stroke="${tema.stroke}" stroke-width="1.6" stroke-linejoin="round"/>` +
+          `<path d="M 41.2 96.9 C 40.2 100.8 36.2 101.0 35.4 95.8 M 41.2 96.9 C 41.5 101.6 45.2 104.0 47.8 101.4" stroke="${tema.stroke}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+          `<g stroke="${tema.stroke}" stroke-width="3.2" stroke-linecap="round">` +
+            `<path d="M 16.8 79.0 L 20.3 81.6"/><path d="M 16.8 84.9 L 19.7 85.7"/><path d="M 16.8 90.8 L 20.5 89.8"/>` +
+            `<path d="M 74.6 99.2 L 80.8 96.4"/><path d="M 75.2 103.1 L 82.3 103.1"/><path d="M 74.2 106.8 L 80.0 109.5"/>` +
+          `</g>` +
+        `</svg>`;
+      dom.appFavicon.setAttribute("href", `data:image/svg+xml,${encodeURIComponent(svg)}`);
+    }
+
+    if (programa && programa !== "todos" && PROGRAM_NAMES[programa]) {
+      document.title = `Shiro-ls · ${PROGRAM_NAMES[programa]}`;
+    } else {
+      document.title = "Shiro-ls";
+    }
+  }
+
   function seleccionarPrograma(
     programa,
     badgeText,
@@ -345,6 +423,7 @@
     appState.programa = programaValido;
 
     document.documentElement.setAttribute("data-program", programaValido);
+    actualizarFaviconYTitle(programaValido);
 
     dom.programLabel.textContent = PROGRAM_NAMES[programaValido] || programaValido;
     dom.programBadge.textContent = badgeText || PROGRAM_BADGES[programaValido] || "Ai";
@@ -558,7 +637,7 @@
     // Respuesta del asistente
     const aiRow = createEl("div", { className: "assistant-row" });
     const avatar = createEl("div", { className: "assistant-avatar" });
-    avatar.appendChild(createIcon("spark"));
+    avatar.appendChild(createShiroLogo("shiro-logo-avatar"));
 
     const content = createEl("div", { className: "assistant-content" });
 
@@ -1556,7 +1635,7 @@
       }
     });
 
-    // Nueva conversación / Abrir panel de selección desde "Tutor Adobe"
+    // Nueva conversación / Abrir panel de selección desde "Shiro-ls"
     dom.newChatBtn.addEventListener("click", reiniciarConversacion);
     dom.brandHomeBtn.addEventListener("click", () => {
       abrirPanelSeleccion({ animar: true });

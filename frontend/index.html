@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Tutor Visual de Adobe — Asistente conversacional interactivo paso a paso para Illustrator, Photoshop e InDesign.">
-  <title>Tutor Adobe · Asistente Visual</title>
+  <meta name="description" content="Shiro-ls — Asistente conversacional interactivo paso a paso para Illustrator, Photoshop e InDesign.">
+  <title>Shiro-ls</title>
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,12 +43,71 @@
     <header class="selector-topbar">
       <div class="selector-brand">
         <span class="selector-brand-mark" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
-            <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.65"/>
+          <svg
+            viewBox="0 0 128 128"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            data-shiro-mood="happy"
+            class="shiro-logo shiro-logo-interactive shiro-logo-sm"
+          >
+            <g data-part="head">
+              <path
+                d="M 54.5 26.2 C 60.5 22.8 67.5 22.8 73.5 26.2 L 103.8 43.4 C 109.0 46.4 111.8 51.4 111.8 57.5 L 111.8 87.2 C 111.8 93.2 108.8 98.2 103.5 101.2 L 75.0 117.2 C 68.5 120.8 60.5 120.8 54.0 117.1 L 24.5 100.4 C 19.3 97.4 16.4 92.4 16.4 86.4 L 16.4 56.6 C 16.4 50.6 19.4 45.6 24.6 42.6 Z"
+                class="shiro-head-fill shiro-stroke"
+                stroke-width="3.6"
+                stroke-linejoin="round"
+              />
+            </g>
+            <g data-part="ear-left">
+              <path
+                d="M 35.6 8.5 L 29.0 39.2 L 52.0 44.2 Z"
+                class="shiro-head-fill shiro-stroke"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 35.6 8.5 L 52.0 44.2 L 64.9 27.2 Z"
+                class="shiro-ear-shade shiro-stroke"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+            </g>
+            <g data-part="ear-right">
+              <path
+                d="M 86.8 24.8 L 69.2 48.1 L 94.3 63.6 Z"
+                class="shiro-head-fill shiro-stroke"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 86.8 24.8 L 94.3 63.6 L 105.5 47.6 Z"
+                class="shiro-ear-shade shiro-stroke"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+            </g>
+            <g data-part="face">
+              <path data-part="eye-left" d="M 22.5 77.8 Q 30.0 73.0 33.4 86.5" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+              <path data-part="eye-right" d="M 52.4 96.2 Q 59.9 88.3 67.4 97.3" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+              <g data-part="nose-mouth">
+                <path d="M 39.4 93.2 L 44.8 95.6 L 41.2 97.7 Z" class="shiro-stroke shiro-ink-fill" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M 41.2 96.9 C 40.2 100.8 36.2 101.0 35.4 95.8 M 41.2 96.9 C 41.5 101.6 45.2 104.0 47.8 101.4" class="shiro-stroke" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g data-part="whiskers-left" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                <path d="M 16.8 79.0 L 20.3 81.6" />
+                <path d="M 16.8 84.9 L 19.7 85.7" />
+                <path d="M 16.8 90.8 L 20.5 89.8" />
+              </g>
+              <g data-part="whiskers-right" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                <path d="M 74.6 99.2 L 80.8 96.4" />
+                <path d="M 75.2 103.1 L 82.3 103.1" />
+                <path d="M 74.2 106.8 L 80.0 109.5" />
+              </g>
+            </g>
           </svg>
         </span>
-        <span class="selector-brand-name">Tutor Adobe</span>
+        <span class="selector-brand-name">Shiro-ls</span>
       </div>
 
       <h1 id="selector-heading" class="selector-heading">
@@ -132,15 +192,74 @@
           id="brand-home-btn"
           class="brand-btn"
           title="Cambiar programa"
-          aria-label="Tutor Adobe — Cambiar de programa"
+          aria-label="Shiro-ls — Cambiar de programa"
         >
           <span class="brand-mark" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
-              <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.65"/>
+            <svg
+              viewBox="0 0 128 128"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              data-shiro-mood="happy"
+              class="shiro-logo shiro-logo-interactive shiro-logo-sm"
+            >
+              <g data-part="head">
+                <path
+                  d="M 54.5 26.2 C 60.5 22.8 67.5 22.8 73.5 26.2 L 103.8 43.4 C 109.0 46.4 111.8 51.4 111.8 57.5 L 111.8 87.2 C 111.8 93.2 108.8 98.2 103.5 101.2 L 75.0 117.2 C 68.5 120.8 60.5 120.8 54.0 117.1 L 24.5 100.4 C 19.3 97.4 16.4 92.4 16.4 86.4 L 16.4 56.6 C 16.4 50.6 19.4 45.6 24.6 42.6 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.6"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="ear-left">
+                <path
+                  d="M 35.6 8.5 L 29.0 39.2 L 52.0 44.2 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M 35.6 8.5 L 52.0 44.2 L 64.9 27.2 Z"
+                  class="shiro-ear-shade shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="ear-right">
+                <path
+                  d="M 86.8 24.8 L 69.2 48.1 L 94.3 63.6 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M 86.8 24.8 L 94.3 63.6 L 105.5 47.6 Z"
+                  class="shiro-ear-shade shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="face">
+                <path data-part="eye-left" d="M 22.5 77.8 Q 30.0 73.0 33.4 86.5" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+                <path data-part="eye-right" d="M 52.4 96.2 Q 59.9 88.3 67.4 97.3" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+                <g data-part="nose-mouth">
+                  <path d="M 39.4 93.2 L 44.8 95.6 L 41.2 97.7 Z" class="shiro-stroke shiro-ink-fill" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M 41.2 96.9 C 40.2 100.8 36.2 101.0 35.4 95.8 M 41.2 96.9 C 41.5 101.6 45.2 104.0 47.8 101.4" class="shiro-stroke" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <g data-part="whiskers-left" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M 16.8 79.0 L 20.3 81.6" />
+                  <path d="M 16.8 84.9 L 19.7 85.7" />
+                  <path d="M 16.8 90.8 L 20.5 89.8" />
+                </g>
+                <g data-part="whiskers-right" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M 74.6 99.2 L 80.8 96.4" />
+                  <path d="M 75.2 103.1 L 82.3 103.1" />
+                  <path d="M 74.2 106.8 L 80.0 109.5" />
+                </g>
+              </g>
             </svg>
           </span>
-          <span class="brand-name">Tutor Adobe</span>
+          <span class="brand-name">Shiro-ls</span>
         </button>
 
         <button
@@ -261,10 +380,71 @@
       <!-- Estado inicial minimalista y sereno (desaparece con fade-out al consultar) -->
       <section id="empty-state" class="empty-state" aria-label="Inicio de conversación">
         <div class="empty-inner">
-          <div class="empty-emblem" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
-              <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.6"/>
+          <div class="empty-emblem">
+            <svg
+              viewBox="0 0 128 128"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+              aria-label="Shiro-ls"
+              data-shiro-mood="happy"
+              class="shiro-logo shiro-logo-interactive shiro-logo-lg"
+            >
+              <title>Shiro-ls</title>
+              <g data-part="head">
+                <path
+                  d="M 54.5 26.2 C 60.5 22.8 67.5 22.8 73.5 26.2 L 103.8 43.4 C 109.0 46.4 111.8 51.4 111.8 57.5 L 111.8 87.2 C 111.8 93.2 108.8 98.2 103.5 101.2 L 75.0 117.2 C 68.5 120.8 60.5 120.8 54.0 117.1 L 24.5 100.4 C 19.3 97.4 16.4 92.4 16.4 86.4 L 16.4 56.6 C 16.4 50.6 19.4 45.6 24.6 42.6 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.6"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="ear-left">
+                <path
+                  d="M 35.6 8.5 L 29.0 39.2 L 52.0 44.2 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M 35.6 8.5 L 52.0 44.2 L 64.9 27.2 Z"
+                  class="shiro-ear-shade shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="ear-right">
+                <path
+                  d="M 86.8 24.8 L 69.2 48.1 L 94.3 63.6 Z"
+                  class="shiro-head-fill shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M 86.8 24.8 L 94.3 63.6 L 105.5 47.6 Z"
+                  class="shiro-ear-shade shiro-stroke"
+                  stroke-width="3.5"
+                  stroke-linejoin="round"
+                />
+              </g>
+              <g data-part="face">
+                <path data-part="eye-left" d="M 22.5 77.8 Q 30.0 73.0 33.4 86.5" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+                <path data-part="eye-right" d="M 52.4 96.2 Q 59.9 88.3 67.4 97.3" class="shiro-stroke" stroke-width="3.2" stroke-linecap="round" />
+                <g data-part="nose-mouth">
+                  <path d="M 39.4 93.2 L 44.8 95.6 L 41.2 97.7 Z" class="shiro-stroke shiro-ink-fill" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M 41.2 96.9 C 40.2 100.8 36.2 101.0 35.4 95.8 M 41.2 96.9 C 41.5 101.6 45.2 104.0 47.8 101.4" class="shiro-stroke" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+                <g data-part="whiskers-left" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M 16.8 79.0 L 20.3 81.6" />
+                  <path d="M 16.8 84.9 L 19.7 85.7" />
+                  <path d="M 16.8 90.8 L 20.5 89.8" />
+                </g>
+                <g data-part="whiskers-right" class="shiro-stroke" stroke-width="2.8" stroke-linecap="round">
+                  <path d="M 74.6 99.2 L 80.8 96.4" />
+                  <path d="M 75.2 103.1 L 82.3 103.1" />
+                  <path d="M 74.2 106.8 L 80.0 109.5" />
+                </g>
+              </g>
             </svg>
           </div>
           <h1 id="empty-title" class="empty-title">¿Qué necesitas hacer en Adobe?</h1>
@@ -308,7 +488,7 @@
       <section
         id="chat-thread"
         class="chat-thread"
-        aria-label="Conversación con el tutor"
+        aria-label="Conversación con Shiro-ls"
         aria-live="polite"
         hidden
       ></section>
