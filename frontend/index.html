@@ -11,13 +11,129 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/static/styles.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("shiro_programa_activo");
+        var valid = ["illustrator", "photoshop", "indesign", "todos"];
+        if (saved && valid.indexOf(saved) !== -1) {
+          document.documentElement.setAttribute("data-program", saved);
+        } else {
+          document.documentElement.setAttribute("data-selector-open", "true");
+        }
+      } catch (_e) {
+        document.documentElement.setAttribute("data-selector-open", "true");
+      }
+    })();
+  </script>
 </head>
 <body>
+  <!-- Panel de selección inicial de programa (3 columnas grises con hover por programa) -->
+  <section
+    id="program-selector-screen"
+    class="program-selector-screen"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="selector-heading"
+    tabindex="-1"
+    hidden
+  >
+    <header class="selector-topbar">
+      <div class="selector-brand">
+        <span class="selector-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
+            <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.65"/>
+          </svg>
+        </span>
+        <span class="selector-brand-name">Tutor Adobe</span>
+      </div>
+
+      <h1 id="selector-heading" class="selector-heading">
+        Elige el programa con el que vas a trabajar
+      </h1>
+
+      <div class="selector-topbar-actions">
+        <button
+          type="button"
+          id="selector-close-btn"
+          class="selector-close-btn"
+          hidden
+        >
+          Volver al chat
+        </button>
+      </div>
+    </header>
+
+    <div class="selector-columns" role="group" aria-label="Programas de Adobe disponibles">
+      <button
+        type="button"
+        class="selector-column"
+        data-select-program="illustrator"
+        data-badge="Ai"
+      >
+        <div class="selector-column-inner">
+          <div class="selector-logo-tile" aria-hidden="true">
+            <span class="selector-logo-glyph">Ai</span>
+          </div>
+          <div class="selector-column-copy">
+            <span class="selector-program-name">Illustrator</span>
+            <span class="selector-program-desc">Vectores, logotipos e ilustración</span>
+          </div>
+          <span class="selector-current-pill" hidden>Programa actual</span>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        class="selector-column"
+        data-select-program="photoshop"
+        data-badge="Ps"
+      >
+        <div class="selector-column-inner">
+          <div class="selector-logo-tile" aria-hidden="true">
+            <span class="selector-logo-glyph">Ps</span>
+          </div>
+          <div class="selector-column-copy">
+            <span class="selector-program-name">Photoshop</span>
+            <span class="selector-program-desc">Fotografía, retoque y composición</span>
+          </div>
+          <span class="selector-current-pill" hidden>Programa actual</span>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        class="selector-column"
+        data-select-program="indesign"
+        data-badge="Id"
+      >
+        <div class="selector-column-inner">
+          <div class="selector-logo-tile" aria-hidden="true">
+            <span class="selector-logo-glyph">Id</span>
+          </div>
+          <div class="selector-column-copy">
+            <span class="selector-program-name">InDesign</span>
+            <span class="selector-program-desc">Revistas, libros y maquetación</span>
+          </div>
+          <span class="selector-current-pill" hidden>Programa actual</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
   <div class="app-shell">
     <!-- Barra superior minimalista (52px) con menús desplegables compactos -->
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" id="brand-home-btn" class="brand-btn" title="Volver al inicio">
+        <button
+          type="button"
+          id="brand-home-btn"
+          class="brand-btn"
+          title="Cambiar programa"
+          aria-label="Tutor Adobe — Cambiar de programa"
+        >
           <span class="brand-mark" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path d="M12 3L21 19H15.8L12 12L8.2 19H3L12 3Z" fill="currentColor"/>
@@ -151,7 +267,7 @@
               <circle cx="12" cy="18.2" r="2.2" fill="currentColor" opacity="0.6"/>
             </svg>
           </div>
-          <h1 class="empty-title">¿Qué necesitas hacer en Adobe?</h1>
+          <h1 id="empty-title" class="empty-title">¿Qué necesitas hacer en Adobe?</h1>
           <p class="empty-subtitle">
             Describe con tus palabras la herramienta o tarea y te guiaré paso a paso.
           </p>

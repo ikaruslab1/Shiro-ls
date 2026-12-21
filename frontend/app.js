@@ -20,6 +20,22 @@
     todos: "Todos",
   };
 
+  const PROGRAM_BADGES = {
+    illustrator: "Ai",
+    photoshop: "Ps",
+    indesign: "Id",
+    todos: "All",
+  };
+
+  const PROGRAM_EMPTY_TITLES = {
+    illustrator: "¿Qué necesitas hacer en Illustrator?",
+    photoshop: "¿Qué necesitas hacer en Photoshop?",
+    indesign: "¿Qué necesitas hacer en InDesign?",
+    todos: "¿Qué necesitas hacer en Adobe?",
+  };
+
+  const STORAGE_PROGRAM_KEY = "shiro_programa_activo";
+  const VALID_PROGRAMS = new Set(["illustrator", "photoshop", "indesign", "todos"]);
   const MAX_PROFUNDIDAD_RESCATE = 4;
 
   // =========================================================================
@@ -27,6 +43,8 @@
   // =========================================================================
   const appState = {
     programa: "illustrator",
+    tieneProgramaGuardado: false,
+    selectorAbierto: false,
     modoRapido: false,
     consultando: false,
     catalogo: [],
@@ -39,6 +57,10 @@
   // 2. REFERENCIAS DOM
   // =========================================================================
   const dom = {
+    programSelectorScreen: document.getElementById("program-selector-screen"),
+    selectorCloseBtn: document.getElementById("selector-close-btn"),
+    selectorColumns: Array.from(document.querySelectorAll(".selector-column")),
+
     brandHomeBtn: document.getElementById("brand-home-btn"),
     newChatBtn: document.getElementById("new-chat-btn"),
 
@@ -60,6 +82,7 @@
 
     chatViewport: document.getElementById("chat-viewport"),
     emptyState: document.getElementById("empty-state"),
+    emptyTitle: document.getElementById("empty-title"),
     chatThread: document.getElementById("chat-thread"),
     starterPills: Array.from(document.querySelectorAll(".starter-pill")),
 
@@ -236,20 +259,118 @@
     if (onOpen) onOpen();
   }
 
-  function seleccionarPrograma(programa, badgeText) {
-    appState.programa = programa;
-    dom.programLabel.textContent = PROGRAM_NAMES[programa] || programa;
-    dom.programBadge.textContent = badgeText || "Ai";
-    dom.programBadge.className = `program-badge ${BADGE_CLASSES[programa] || "badge-all"}`;
+  function leerProgramaGuardado() {
+    try {
+      const guardado = window.localStorage.getItem(STORAGE_PROGRAM_KEY);
+      if (guardado && VALID_PROGRAMS.has(guardado)) {
+        return guardado;
+      }
+    } catch (_err) {
+      // Ignorar si localStorage no está disponible
+    }
+    return null;
+  }
+
+  function guardarPrograma(programa) {
+    try {
+      window.localStorage.setItem(STORAGE_PROGRAM_KEY, programa);
+    } catch (_err) {
+      // Ignorar si localStorage no está disponible
+    }
+  }
+
+  function actualizarIndicadoresSelector() {
+    if (dom.selectorCloseBtn) {
+      dom.selectorCloseBtn.hidden = !appState.tieneProgramaGuardado;
+    }
+    dom.selectorColumns.forEach((col) => {
+      const esActual =
+        appState.tieneProgramaGuardado && col.dataset.selectProgram === appState.programa;
+      const pill = col.querySelector(".selector-current-pill");
+      if (pill) pill.hidden = !esActual;
+      col.setAttribute("aria-pressed", String(esActual));
+    });
+  }
+
+  function abrirPanelSeleccion({ animar = true } = {}) {
+    if (!dom.programSelectorScreen) return;
+    cerrarDropdowns();
+    appState.selectorAbierto = true;
+    actualizarIndicadoresSelector();
+
+    dom.programSelectorScreen.classList.remove("is-leaving");
+    dom.programSelectorScreen.hidden = false;
+    document.documentElement.setAttribute("data-selector-open", "true");
+
+    if (animar && !prefersReducedMotion()) {
+      dom.programSelectorScreen.classList.remove("is-entering");
+      void dom.programSelectorScreen.offsetWidth;
+      dom.programSelectorScreen.classList.add("is-entering");
+    }
+
+    window.setTimeout(() => {
+      if (appState.selectorAbierto && dom.programSelectorScreen) {
+        dom.programSelectorScreen.focus({ preventScroll: true });
+      }
+    }, 40);
+  }
+
+  function cerrarPanelSeleccion({ enfocarComposer = true } = {}) {
+    if (!dom.programSelectorScreen || !appState.tieneProgramaGuardado) return;
+    appState.selectorAbierto = false;
+    document.documentElement.removeAttribute("data-selector-open");
+
+    const finalizar = () => {
+      dom.programSelectorScreen.hidden = true;
+      dom.programSelectorScreen.classList.remove("is-leaving", "is-entering");
+      if (enfocarComposer) dom.queryInput.focus();
+    };
+
+    if (prefersReducedMotion()) {
+      finalizar();
+      return;
+    }
+
+    dom.programSelectorScreen.classList.remove("is-entering");
+    dom.programSelectorScreen.classList.add("is-leaving");
+    window.setTimeout(finalizar, 230);
+  }
+
+  function seleccionarPrograma(
+    programa,
+    badgeText,
+    { persistir = true, enfocarInput = true } = {}
+  ) {
+    const programaValido = VALID_PROGRAMS.has(programa) ? programa : "illustrator";
+    appState.programa = programaValido;
+
+    document.documentElement.setAttribute("data-program", programaValido);
+
+    dom.programLabel.textContent = PROGRAM_NAMES[programaValido] || programaValido;
+    dom.programBadge.textContent = badgeText || PROGRAM_BADGES[programaValido] || "Ai";
+    dom.programBadge.className = `program-badge ${BADGE_CLASSES[programaValido] || "badge-all"}`;
+
+    if (dom.emptyTitle) {
+      dom.emptyTitle.textContent =
+        PROGRAM_EMPTY_TITLES[programaValido] || "¿Qué necesitas hacer en Adobe?";
+    }
 
     dom.programOptions.forEach((opt) => {
-      const activo = opt.dataset.programa === programa;
+      const activo = opt.dataset.programa === programaValido;
       opt.classList.toggle("is-selected", activo);
       opt.setAttribute("aria-selected", String(activo));
     });
 
+    if (persistir) {
+      appState.tieneProgramaGuardado = true;
+      guardarPrograma(programaValido);
+    }
+
+    actualizarIndicadoresSelector();
     cerrarDropdowns();
-    dom.queryInput.focus();
+    if (enfocarInput && !appState.selectorAbierto) {
+      dom.queryInput.focus();
+    }
   }
 
   // =========================================================================
@@ -1400,7 +1521,23 @@
       });
     });
 
-    // Cerrar dropdowns al hacer clic fuera o pulsar Escape
+    // Panel de selección inicial / cambio de programa
+    dom.selectorColumns.forEach((col) => {
+      col.addEventListener("click", () => {
+        const programa = col.dataset.selectProgram || "illustrator";
+        const badge = col.dataset.badge || PROGRAM_BADGES[programa] || "Ai";
+        seleccionarPrograma(programa, badge, { persistir: true, enfocarInput: false });
+        cerrarPanelSeleccion({ enfocarComposer: true });
+      });
+    });
+
+    if (dom.selectorCloseBtn) {
+      dom.selectorCloseBtn.addEventListener("click", () => {
+        cerrarPanelSeleccion({ enfocarComposer: true });
+      });
+    }
+
+    // Cerrar dropdowns o volver desde el selector al pulsar Escape
     document.addEventListener("click", (e) => {
       if (!appState.dropdownActivo) return;
       const { trigger, menu } = appState.dropdownActivo;
@@ -1410,12 +1547,20 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") cerrarDropdowns();
+      if (e.key === "Escape") {
+        if (appState.selectorAbierto && appState.tieneProgramaGuardado) {
+          cerrarPanelSeleccion({ enfocarComposer: true });
+        } else {
+          cerrarDropdowns();
+        }
+      }
     });
 
-    // Nueva conversación / Inicio
+    // Nueva conversación / Abrir panel de selección desde "Tutor Adobe"
     dom.newChatBtn.addEventListener("click", reiniciarConversacion);
-    dom.brandHomeBtn.addEventListener("click", reiniciarConversacion);
+    dom.brandHomeBtn.addEventListener("click", () => {
+      abrirPanelSeleccion({ animar: true });
+    });
 
     // Sugerencias de bienvenida
     dom.starterPills.forEach((pill) => {
@@ -1449,7 +1594,19 @@
 
   // Arranque inicial
   inicializarEventos();
-  seleccionarPrograma("illustrator", "Ai");
+  const programaPersistido = leerProgramaGuardado();
+  if (programaPersistido) {
+    appState.tieneProgramaGuardado = true;
+    seleccionarPrograma(programaPersistido, PROGRAM_BADGES[programaPersistido], {
+      persistir: false,
+      enfocarInput: true,
+    });
+    document.documentElement.removeAttribute("data-selector-open");
+    if (dom.programSelectorScreen) dom.programSelectorScreen.hidden = true;
+  } else {
+    appState.tieneProgramaGuardado = false;
+    abrirPanelSeleccion({ animar: false });
+  }
   actualizarEstadoBotonEnviar();
   verificarSaludServidor();
   cargarCatalogoGuias();
