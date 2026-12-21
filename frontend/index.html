@@ -562,6 +562,62 @@
     </div>
   </div>
 
+  <!-- Modal interactivo de zoom y paneo para inspeccionar GIFs -->
+  <div
+    id="media-zoom-modal"
+    class="zoom-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="zoom-modal-title"
+    tabindex="-1"
+    hidden
+  >
+    <div class="zoom-modal-topbar">
+      <div class="zoom-modal-meta">
+        <span id="zoom-modal-title" class="zoom-modal-title">Demostración visual</span>
+        <span class="zoom-modal-hint">Rueda para zoom · Arrastra para mover · Doble clic para acercar</span>
+      </div>
+
+      <div class="zoom-modal-controls">
+        <div class="zoom-control-group" role="group" aria-label="Controles de zoom">
+          <button type="button" id="zoom-out-btn" class="zoom-ctrl-btn" aria-label="Alejar" title="Alejar (-)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" id="zoom-level-btn" class="zoom-level-btn" title="Restablecer al 100%">
+            100%
+          </button>
+          <button type="button" id="zoom-in-btn" class="zoom-ctrl-btn" aria-label="Acercar" title="Acercar (+)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="zoom-reset-btn" class="zoom-action-btn" title="Restablecer vista (0)">
+          Restablecer
+        </button>
+
+        <button type="button" id="zoom-close-btn" class="zoom-close-btn" aria-label="Cerrar vista ampliada" title="Cerrar (Esc)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="zoom-modal-stage" class="zoom-modal-stage">
+      <img
+        id="zoom-modal-img"
+        class="zoom-modal-img"
+        src=""
+        alt="Demostración ampliada"
+        draggable="false"
+      >
+    </div>
+  </div>
+
   <!-- Aviso flotante discreto (toast) para notificaciones de sistema -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

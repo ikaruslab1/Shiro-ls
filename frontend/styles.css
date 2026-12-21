@@ -65,6 +65,7 @@
   --glow-opacity: 0.24;
 
   --col-width: 720px;
+  --thread-width: 860px;
 }
 
 /* ==========================================================================
@@ -1342,25 +1343,25 @@ body {
 }
 
 /* ==========================================================================
-   Hilo conversacional
+   Hilo conversacional (formato media-first con prioridad al GIF)
    ========================================================================== */
 .chat-thread {
   width: 100%;
-  max-width: var(--col-width);
+  max-width: var(--thread-width);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 32px;
 }
 
 .turn {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   animation: fadeIn var(--dur-slow) var(--ease-out) both;
 }
 
-/* Mensaje del estudiante (derecha, limpio y discreto) */
+/* Mensaje del estudiante (derecha, píldora suave y discreta) */
 .user-row {
   display: flex;
   justify-content: flex-end;
@@ -1368,12 +1369,14 @@ body {
 
 .user-bubble {
   max-width: 82%;
-  padding: 10px 16px;
-  border-radius: 18px 18px 4px 18px;
-  background-color: var(--surface-subtle);
+  padding: 9px 17px;
+  border-radius: 999px;
+  background-color: rgba(240, 242, 246, 0.92);
+  border: 1px solid rgba(226, 230, 238, 0.8);
   color: var(--ink);
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: 0.91rem;
+  font-weight: 500;
+  line-height: 1.45;
   word-break: break-word;
 }
 
@@ -1386,19 +1389,27 @@ body {
   vertical-align: middle;
 }
 
-/* Respuesta del asistente (izquierda, tipografía directa sobre lienzo) */
+/* Respuesta del asistente */
 .assistant-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
 }
 
+.turn.has-guide .assistant-row {
+  display: block;
+}
+
+.turn.has-guide .assistant-row > .assistant-avatar {
+  display: none;
+}
+
 .assistant-avatar {
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   margin-top: 1px;
-  border-radius: 9px;
+  border-radius: 10px;
   background-color: var(--accent-soft);
   border: 1px solid var(--accent-border);
   display: inline-flex;
@@ -1413,7 +1424,7 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* Estado "pensando" con fade in-out sereno */
@@ -1421,7 +1432,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 0;
+  padding: 7px 0;
   color: var(--ink-secondary);
   font-size: 0.88rem;
   animation: fadeInSoft var(--dur-base) var(--ease-out) both;
@@ -1452,11 +1463,19 @@ body {
 
 /* Prosa conversacional de la IA */
 .assistant-prose {
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.6;
   color: var(--ink);
   max-width: 64ch;
   animation: fadeInSoft var(--dur-base) var(--ease-out) both;
+}
+
+.assistant-prose.is-guide-caption {
+  max-width: 720px;
+  margin: 4px auto 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
 }
 
 .assistant-prose p {
@@ -1497,35 +1516,123 @@ body {
 }
 
 /* ==========================================================================
-   Tarjeta interactiva embebida en la respuesta (limpia y enfocada)
+   Escenario interactivo Media-First (Prioridad al GIF + barra flotante)
    ========================================================================== */
-.guide-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
+.guide-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   animation: fadeIn var(--dur-slow) var(--ease-out) both;
 }
 
-.guide-progress-track {
-  width: 100%;
-  height: 3px;
-  background-color: var(--surface-subtle);
-  overflow: hidden;
+.guide-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
-.guide-progress-fill {
-  height: 100%;
-  width: 100%;
+.guide-stage-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.guide-stage-avatar {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  transition: background-color var(--dur-base) ease, border-color var(--dur-base) ease;
+}
+
+.guide-stage-avatar .shiro-logo {
+  width: 28px;
+  height: 28px;
+}
+
+.guide-stage-avatar:hover .shiro-logo-interactive {
+  animation: shiroJump 540ms var(--ease-out) both;
+}
+
+.guide-stage-avatar:hover .shiro-logo-interactive [data-part="ear-left"] {
+  animation: shiroEarLeftWiggle 540ms var(--ease-out) both;
+}
+
+.guide-stage-avatar:hover .shiro-logo-interactive [data-part="ear-right"] {
+  animation: shiroEarRightWiggle 540ms var(--ease-out) 35ms both;
+}
+
+.guide-head-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guide-head-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.guide-step-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.guide-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #d6dae2;
+  transition: background-color 240ms ease, transform 240ms var(--ease-out);
+}
+
+.guide-dot.is-done {
+  background-color: var(--accent-border);
+}
+
+.guide-dot.is-active {
   background-color: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 280ms var(--ease-out), background-color 240ms ease;
+  transform: scale(1.15);
 }
 
-.guide-progress-fill.is-complete {
+.guide-dot.is-complete {
   background-color: var(--ok);
+}
+
+.guide-step-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.guide-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
 /* Banner discreto cuando se está en una guía de rescate */
@@ -1535,8 +1642,9 @@ body {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 16px;
+  border-radius: var(--radius-md);
   background-color: var(--amber-soft);
-  border-bottom: 1px solid var(--amber-border);
+  border: 1px solid var(--amber-border);
   font-size: 0.82rem;
   color: var(--amber);
   animation: fadeInSoft var(--dur-base) var(--ease-out) both;
@@ -1547,66 +1655,27 @@ body {
   font-weight: 500;
 }
 
-.guide-card-head {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.guide-head-left {
-  min-width: 0;
-  flex: 1 1 220px;
-}
-
-.guide-head-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.75rem;
-  color: var(--ink-muted);
-  margin-bottom: 2px;
-}
-
-.guide-head-title {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-}
-
-.guide-head-tools {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-/* Botones de utilidad dentro de la guía */
+/* Botones de utilidad dentro de la cabecera */
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
+  gap: 6px;
+  height: 33px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background-color: var(--surface);
+  background-color: rgba(255, 255, 255, 0.92);
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 0.77rem;
+  font-size: 0.79rem;
   font-weight: 500;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .pill-btn:hover {
-  background-color: var(--surface-subtle);
+  background-color: var(--surface);
   border-color: var(--border-strong);
   color: var(--ink);
 }
@@ -1617,15 +1686,17 @@ body {
   color: var(--accent);
 }
 
-/* Panel desplegable de atajos dentro de la cabecera */
+/* Panel desplegable de atajos */
 .shortcuts-drawer {
-  padding: 10px 18px;
-  background-color: var(--canvas);
-  border-bottom: 1px solid var(--border);
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 20px;
-  font-size: 0.8rem;
+  gap: 10px 22px;
+  font-size: 0.82rem;
   color: var(--ink-secondary);
   animation: fadeInSoft var(--dur-fast) var(--ease-out) both;
 }
@@ -1640,7 +1711,7 @@ body {
   display: inline-block;
   padding: 2px 7px;
   border-radius: 6px;
-  background-color: var(--surface);
+  background-color: var(--canvas);
   border: 1px solid var(--border-strong);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -1650,8 +1721,7 @@ body {
 
 /* Cuerpo interactivo con fade in-out suave desde abajo entre pasos */
 .guide-card-body {
-  padding: 18px;
-  transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
 }
 
 .guide-card-body.is-swapping {
@@ -1659,79 +1729,144 @@ body {
   transform: translateY(10px);
 }
 
-.step-top-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.step-counter {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--accent);
-}
-
 .branch-tag {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  color: var(--ink-secondary);
-  background-color: var(--surface-subtle);
-  padding: 2px 9px;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 1px 9px;
   border-radius: 999px;
-  max-width: 100%;
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Escenario principal del paso: GIF protagonista + barra flotante inferior */
+.step-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-media-stage {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #1c1e24;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.13), 0 0 42px var(--accent-shadow);
+  transition: box-shadow 260ms var(--ease-out), transform 260ms var(--ease-out);
+}
+
+.step-media-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.step-media-trigger:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.step-media-img {
+  display: block;
+  width: 100%;
+  max-height: min(56vh, 520px);
+  object-fit: contain;
+  background-color: #1c1e24;
+  transition: transform 280ms var(--ease-out);
+}
+
+.step-media-trigger:hover .step-media-img {
+  transform: scale(1.008);
+}
+
+.media-quiet-note {
+  width: 100%;
+  min-height: 240px;
+  padding: 28px 20px 56px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f3f5f8 0%, #eaeef4 100%);
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+/* Barra flotante superpuesta al borde inferior del GIF */
+.step-floating-bar {
+  position: relative;
+  z-index: 3;
+  width: calc(100% - 48px);
+  max-width: 780px;
+  margin-top: -30px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 230, 238, 0.92);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.11), 0 1px 3px rgba(15, 23, 42, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+}
+
+.step-floating-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.step-floating-copy strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.step-floating-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Panel elevado para bifurcaciones, completado y ruta completa */
+.guide-panel-card {
+  width: 100%;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
 .step-heading {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 1.02rem;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.01em;
 }
 
-.step-copy {
-  margin: 0 0 16px;
-  font-size: 0.93rem;
-  line-height: 1.65;
-  color: var(--ink-secondary);
-}
-
-/* Media visual (imagen real .gif o aviso compacto sin ruido técnico) */
-.step-media-frame {
-  margin-bottom: 16px;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background-color: var(--surface-subtle);
-}
-
-.step-media-img {
-  display: block;
-  width: 100%;
-  max-height: 360px;
-  object-fit: contain;
-  background-color: var(--surface-subtle);
-}
-
-.media-quiet-note {
-  margin-bottom: 16px;
-  padding: 10px 13px;
-  border-radius: var(--radius-sm);
-  background-color: var(--canvas);
-  border: 1px dashed var(--border-strong);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-/* Acciones del paso */
 .step-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1744,14 +1879,15 @@ body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 15px;
   border-radius: 999px;
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform 90ms ease;
 }
 
@@ -1786,16 +1922,17 @@ body {
 }
 
 .btn-rescue {
-  margin-left: auto;
-  background-color: transparent;
-  border-color: var(--amber-border);
-  color: var(--amber);
+  background-color: #ffffff;
+  border-color: var(--border-strong);
+  color: var(--ink-secondary);
   font-weight: 500;
 }
 
 .btn-rescue:hover,
 .btn-rescue.is-open {
+  border-color: var(--amber-border);
   background-color: var(--amber-soft);
+  color: var(--amber);
 }
 
 .btn-amber {
@@ -1816,10 +1953,12 @@ body {
   font-size: 0.77rem;
 }
 
-/* Panel desplegable de ayuda de rescate */
+/* Panel desplegable de ayuda de rescate debajo de la barra flotante */
 .rescue-drawer {
-  margin-top: 12px;
-  padding: 13px 15px;
+  width: calc(100% - 48px);
+  max-width: 780px;
+  margin-top: 10px;
+  padding: 13px 16px;
   border-radius: var(--radius-md);
   background-color: var(--amber-soft);
   border: 1px solid var(--amber-border);
@@ -2228,6 +2367,172 @@ body {
 }
 
 /* ==========================================================================
+   Modal interactivo de zoom y paneo de GIF
+   ========================================================================== */
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(14, 16, 22, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f3f5f8;
+  outline: none;
+  animation: fadeInSoft 220ms var(--ease-out) both;
+}
+
+.zoom-modal-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: linear-gradient(to bottom, rgba(14, 16, 22, 0.75), rgba(14, 16, 22, 0));
+  z-index: 2;
+}
+
+.zoom-modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.zoom-modal-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.zoom-modal-hint {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.zoom-modal-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom-control-group {
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.zoom-ctrl-btn,
+.zoom-level-btn,
+.zoom-action-btn,
+.zoom-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.zoom-ctrl-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.zoom-ctrl-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.zoom-ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.zoom-level-btn {
+  min-width: 52px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom-level-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.zoom-action-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.zoom-action-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.zoom-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.zoom-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.zoom-modal-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px 28px;
+  touch-action: none;
+  user-select: none;
+}
+
+.zoom-modal-img {
+  max-width: min(92vw, 1280px);
+  max-height: calc(100vh - 110px);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  transform-origin: center center;
+  will-change: transform;
+  cursor: zoom-in;
+  transition: transform 170ms var(--ease-out);
+}
+
+.zoom-modal-img.is-zoomed {
+  cursor: grab;
+}
+
+.zoom-modal-img.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* ==========================================================================
    Toast minimalista
    ========================================================================== */
 .toast {
@@ -2330,23 +2635,40 @@ body {
     display: none;
   }
 
-  .guide-card-head {
-    padding: 12px 14px;
+  .step-floating-bar {
+    width: calc(100% - 16px);
+    margin-top: -18px;
+    padding: 13px 14px;
   }
 
-  .guide-card-body {
-    padding: 14px;
-  }
-
-  .step-actions {
+  .step-floating-actions {
+    width: 100%;
     flex-direction: column;
     align-items: stretch;
   }
 
+  .step-floating-actions .btn,
   .step-actions .btn {
-    min-height: 44px;
+    min-height: 42px;
     width: 100%;
     margin-left: 0;
+    white-space: normal;
+  }
+
+  .rescue-drawer {
+    width: calc(100% - 16px);
+  }
+
+  .zoom-modal-hint {
+    display: none;
+  }
+
+  .zoom-modal-topbar {
+    padding: 10px 12px;
+  }
+
+  .zoom-action-btn {
+    display: none;
   }
 
   .composer-hint {

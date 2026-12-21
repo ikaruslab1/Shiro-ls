@@ -137,6 +137,16 @@
     programMenu: document.getElementById("program-menu"),
     programOptions: Array.from(document.querySelectorAll(".program-option")),
 
+    zoomModal: document.getElementById("media-zoom-modal"),
+    zoomModalTitle: document.getElementById("zoom-modal-title"),
+    zoomModalStage: document.getElementById("zoom-modal-stage"),
+    zoomModalImg: document.getElementById("zoom-modal-img"),
+    zoomInBtn: document.getElementById("zoom-in-btn"),
+    zoomOutBtn: document.getElementById("zoom-out-btn"),
+    zoomLevelBtn: document.getElementById("zoom-level-btn"),
+    zoomResetBtn: document.getElementById("zoom-reset-btn"),
+    zoomCloseBtn: document.getElementById("zoom-close-btn"),
+
     toast: document.getElementById("toast"),
   };
 
@@ -207,12 +217,14 @@
     svg.setAttribute("aria-hidden", "true");
 
     const paths = {
-      check: [16, '<path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
+      check: [15, '<path d="M5 12.5L9.5 17L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
       arrow: [14, '<path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
+      back: [14, '<path d="M19 12H5M11 6L5 12L11 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
       chevron: [13, '<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],
-      film: [15, '<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><polygon points="10.5,9.5 14.8,12 10.5,14.5" fill="currentColor"/>'],
+      film: [22, '<rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><polygon points="10.5,9.5 14.8,12 10.5,14.5" fill="currentColor"/>'],
       help: [14, '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M9.6 9.4A2.5 2.5 0 0 1 14.4 10.2C14.4 11.7 12.6 12.2 12 13.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1" fill="currentColor"/>'],
-      kbd: [13, '<rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 10H9M11 10H13M15 10H17M8 14H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'],
+      kbd: [14, '<rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M7 10H9M11 10H13M15 10H17M8 14H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'],
+      route: [14, '<circle cx="6" cy="6" r="2.2" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18" r="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 6H14A3 3 0 0 1 17 9V10A3 3 0 0 1 14 13H10A3 3 0 0 0 7 16V16.5A1.5 1.5 0 0 0 8.5 18H15.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'],
     };
 
     const [size, markup] = paths[name] || [14, ""];
@@ -880,7 +892,7 @@
     const guideSlot = createEl("div", { className: "guide-slot" });
     const altSlot = createEl("div", { className: "alt-slot" });
 
-    content.append(thinking, prose, guideSlot, altSlot);
+    content.append(thinking, guideSlot, prose, altSlot);
     aiRow.append(avatar, content);
     turnEl.append(userRow, aiRow);
 
@@ -969,6 +981,7 @@
           }
 
           if (encontroGuia && payload.guia) {
+            refs.turnEl.classList.add("has-guide");
             const gState = crearEstadoGuia(payload.guia, payload.rama_sugerida || null);
             renderGuideWidget(refs.guideSlot, gState);
           }
@@ -991,6 +1004,7 @@
           textoAcumulado += payload.texto || "";
           refs.prose.hidden = false;
           refs.prose.classList.toggle("is-not-found", !encontroGuia);
+          refs.prose.classList.toggle("is-guide-caption", encontroGuia);
           renderFormattedProse(refs.prose, textoAcumulado, true);
         } else if (eventName === "done") {
           if (!thinkingOculto) {
@@ -1000,6 +1014,7 @@
           const finalTxt = payload.mensaje_ia || textoAcumulado;
           refs.prose.hidden = false;
           refs.prose.classList.toggle("is-not-found", !encontroGuia);
+          refs.prose.classList.toggle("is-guide-caption", encontroGuia);
           renderFormattedProse(refs.prose, finalTxt, false);
           scrollChatToBottom();
         }
@@ -1046,13 +1061,7 @@
       }
 
       fadeOutAndHide(refs.thinking);
-      refs.prose.hidden = false;
-      renderFormattedProse(
-        refs.prose,
-        `Aquí tienes la guía interactiva de **${data.guia.titulo}**.`,
-        false
-      );
-
+      refs.turnEl.classList.add("has-guide");
       const gState = crearEstadoGuia(data.guia, null);
       renderGuideWidget(refs.guideSlot, gState);
       scrollChatToBottom();
@@ -1078,36 +1087,38 @@
   }
 
   // =========================================================================
-  // 7. VISOR INTERACTIVO DE GUÍA (Independiente por turno + fade in-out)
+  // 7. VISOR INTERACTIVO DE GUÍA (Media-first con prioridad al GIF)
   // =========================================================================
-  function calcularProgresoGuia(gState) {
-    if (!gState.guia) return 0;
-    if (gState.completado) return 100;
-
-    const pasos = gState.guia.pasos || [];
-    if (pasos.length === 0) return 100;
-
-    let total = 0;
-    let actual = 0;
-    pasos.forEach((bloque, idx) => {
-      let peso = 1;
-      if (bloque.tipo === "bifurcacion") {
-        const ramas = bloque.ramas || [];
-        const nRama =
-          gState.ramaActiva && idx === gState.idxBloque
-            ? Math.max(1, (gState.ramaActiva.pasos || []).length)
-            : Math.max(1, (ramas[0] && ramas[0].pasos ? ramas[0].pasos.length : 1));
-        peso = 1 + nRama;
-      }
-      if (idx < gState.idxBloque) {
-        actual += peso;
-      } else if (idx === gState.idxBloque) {
-        actual += bloque.tipo === "bifurcacion" && gState.ramaActiva ? 2 + gState.idxSubpaso : 1;
-      }
-      total += peso;
-    });
-
-    return Math.min(95, Math.max(12, Math.round((actual / (total + 1)) * 100)));
+  function obtenerIndicadorPasos(gState) {
+    const pasos = (gState.guia && gState.guia.pasos) || [];
+    if (gState.vista === "ruta_completa") {
+      return { total: pasos.length, activoIdx: -1, texto: "Ruta completa", completado: false };
+    }
+    if (gState.completado) {
+      return {
+        total: Math.max(1, pasos.length),
+        activoIdx: Math.max(1, pasos.length),
+        texto: "Completado",
+        completado: true,
+      };
+    }
+    if (gState.ramaActiva) {
+      const subpasos = gState.ramaActiva.pasos || [];
+      const totalSub = Math.max(1, subpasos.length);
+      return {
+        total: totalSub,
+        activoIdx: gState.idxSubpaso,
+        texto: `Paso ${gState.idxSubpaso + 1} de ${totalSub}`,
+        completado: false,
+      };
+    }
+    const total = Math.max(1, pasos.length);
+    return {
+      total,
+      activoIdx: gState.idxBloque,
+      texto: `Paso ${Math.min(gState.idxBloque + 1, total)} de ${total}`,
+      completado: false,
+    };
   }
 
   function renderGuideWidget(slot, gState) {
@@ -1115,27 +1126,26 @@
     const guia = gState.guia;
     if (!guia) return;
 
-    const card = createEl("section", { className: "guide-card" });
+    const stage = createEl("section", { className: "guide-stage" });
 
-    // Barra fina de progreso
-    const track = createEl("div", {
-      className: "guide-progress-track",
-      attrs: { role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100" },
-    });
-    const fill = createEl("div", { className: "guide-progress-fill" });
-    track.appendChild(fill);
-    card.appendChild(track);
+    // Cabecera limpia con avatar Shiro-ls, título, puntos de paso y botones
+    const head = createEl("header", { className: "guide-stage-head" });
+    const identity = createEl("div", { className: "guide-stage-identity" });
+    const avatarBox = createEl("div", { className: "guide-stage-avatar" });
+    avatarBox.appendChild(createShiroLogo("shiro-logo-avatar"));
 
-    // Banner de retorno si se entró a una guía de rescate
-    const rescueBannerSlot = createEl("div");
-    card.appendChild(rescueBannerSlot);
-
-    // Cabecera compacta de la guía
-    const head = createEl("header", { className: "guide-card-head" });
     const headLeft = createEl("div", { className: "guide-head-left" });
-    const metaEl = createEl("div", { className: "guide-head-meta" });
     const titleEl = createEl("h2", { className: "guide-head-title" });
-    headLeft.append(metaEl, titleEl);
+    const stepMetaEl = createEl("div", { className: "guide-step-meta" });
+    const dotsEl = createEl("span", {
+      className: "guide-dots",
+      attrs: { "aria-hidden": "true" },
+    });
+    const stepLabelEl = createEl("span", { className: "guide-step-label" });
+    const branchTagEl = createEl("span", { className: "branch-tag", attrs: { hidden: "" } });
+    stepMetaEl.append(dotsEl, stepLabelEl, branchTagEl);
+    headLeft.append(titleEl, stepMetaEl);
+    identity.append(avatarBox, headLeft);
 
     const headTools = createEl("div", { className: "guide-head-tools" });
     const shortcutsBtn = createEl("button", {
@@ -1146,38 +1156,55 @@
 
     const routeBtn = createEl("button", {
       className: "pill-btn",
-      text: "Ruta completa",
       attrs: { type: "button", "aria-pressed": "false" },
     });
+    const routeBtnLabel = createEl("span", { text: "Ruta completa" });
+    routeBtn.append(createIcon("route"), routeBtnLabel);
 
     headTools.append(shortcutsBtn, routeBtn);
-    head.append(headLeft, headTools);
-    card.appendChild(head);
+    head.append(identity, headTools);
+    stage.appendChild(head);
+
+    // Banner de retorno si se entró a una guía de rescate
+    const rescueBannerSlot = createEl("div");
+    stage.appendChild(rescueBannerSlot);
 
     // Drawer desplegable de atajos
     const shortcutsDrawer = createEl("div", { className: "shortcuts-drawer", attrs: { hidden: "" } });
-    card.appendChild(shortcutsDrawer);
+    stage.appendChild(shortcutsDrawer);
 
-    // Cuerpo dinámico con transición fade in-out
+    // Cuerpo dinámico con prioridad al GIF + transición suave
     const bodyEl = createEl("div", { className: "guide-card-body" });
-    card.appendChild(bodyEl);
+    stage.appendChild(bodyEl);
 
-    slot.appendChild(card);
+    slot.appendChild(stage);
 
     const actualizarCabeceraYProgreso = () => {
       const g = gState.guia;
-      const pct = calcularProgresoGuia(gState);
-      fill.style.transform = `scaleX(${Math.max(0, Math.min(1, pct / 100))})`;
-      fill.classList.toggle("is-complete", gState.completado);
-      track.setAttribute("aria-valuenow", String(pct));
-
-      metaEl.textContent = [
-        PROGRAM_NAMES[String(g.programa || "").toLowerCase()] || g.programa,
-        g.categoria,
-      ]
-        .filter(Boolean)
-        .join(" / ");
       titleEl.textContent = g.titulo || "Guía interactiva";
+
+      const infoPasos = obtenerIndicadorPasos(gState);
+      dotsEl.textContent = "";
+      const maxDots = Math.min(infoPasos.total, 10);
+      for (let i = 0; i < maxDots; i += 1) {
+        const dot = createEl("span", { className: "guide-dot" });
+        if (infoPasos.completado) {
+          dot.classList.add("is-complete");
+        } else if (i === infoPasos.activoIdx) {
+          dot.classList.add("is-active");
+        } else if (i < infoPasos.activoIdx) {
+          dot.classList.add("is-done");
+        }
+        dotsEl.appendChild(dot);
+      }
+      stepLabelEl.textContent = infoPasos.texto;
+
+      if (gState.ramaActiva && gState.ramaActiva.etiqueta_boton && gState.vista !== "ruta_completa" && !gState.completado) {
+        branchTagEl.textContent = gState.ramaActiva.etiqueta_boton;
+        branchTagEl.hidden = false;
+      } else {
+        branchTagEl.hidden = true;
+      }
 
       const atajos = g.atajo_teclado;
       const tieneAtajos = Boolean(
@@ -1208,7 +1235,7 @@
       }
 
       const enRuta = gState.vista === "ruta_completa";
-      routeBtn.textContent = enRuta ? "Paso a paso" : "Ruta completa";
+      routeBtnLabel.textContent = enRuta ? "Paso a paso" : "Ruta completa";
       routeBtn.classList.toggle("is-active", enRuta);
       routeBtn.setAttribute("aria-pressed", String(enRuta));
 
@@ -1438,7 +1465,15 @@
 
   function buildMediaElement(paso) {
     if (paso.media_existe && paso.media_url) {
-      const frame = createEl("div", { className: "step-media-frame" });
+      const stage = createEl("div", { className: "step-media-stage" });
+      const trigger = createEl("button", {
+        className: "step-media-trigger",
+        attrs: {
+          type: "button",
+          title: "Clic para ampliar y hacer zoom",
+          "aria-label": `Ampliar demostración: ${paso.titulo_corto || "paso visual"}`,
+        },
+      });
       const img = createEl("img", {
         className: "step-media-img",
         attrs: {
@@ -1447,11 +1482,15 @@
           loading: "lazy",
         },
       });
-      img.addEventListener("error", () => {
-        if (frame.parentNode) frame.parentNode.replaceChild(buildQuietMediaNote(paso.media), frame);
+      trigger.addEventListener("click", () => {
+        abrirModalZoom(paso.media_url, paso.titulo_corto || "Demostración visual");
       });
-      frame.appendChild(img);
-      return frame;
+      img.addEventListener("error", () => {
+        if (stage.parentNode) stage.parentNode.replaceChild(buildQuietMediaNote(paso.media), stage);
+      });
+      trigger.appendChild(img);
+      stage.appendChild(trigger);
+      return stage;
     }
     return buildQuietMediaNote(paso.media);
   }
@@ -1468,45 +1507,45 @@
     return note;
   }
 
-  function buildPasoNormal(gState, paso, totalBloques, onNext, onBack, onToggleRescue, onOpenRescue) {
-    const frag = document.createDocumentFragment();
+  function buildPasoNormal(gState, paso, _totalBloques, onNext, onBack, onToggleRescue, onOpenRescue) {
+    const stageWrap = createEl("div", { className: "step-stage" });
 
-    const topLine = createEl("div", { className: "step-top-line" });
-    const contador = gState.ramaActiva
-      ? `Paso ${gState.idxSubpaso + 1} de ${(gState.ramaActiva.pasos || []).length}`
-      : `Paso ${gState.idxBloque + 1} de ${totalBloques}`;
-    topLine.appendChild(createEl("span", { className: "step-counter", text: contador }));
+    // 1. GIF protagonista (sin tag de GIF en la esquina)
+    stageWrap.appendChild(buildMediaElement(paso));
 
-    if (gState.ramaActiva && gState.ramaActiva.etiqueta_boton) {
-      topLine.appendChild(
-        createEl("span", { className: "branch-tag", text: gState.ramaActiva.etiqueta_boton })
-      );
+    // 2. Barra flotante superpuesta en la parte inferior del GIF
+    const floatingBar = createEl("div", { className: "step-floating-bar" });
+
+    const copy = createEl("p", { className: "step-floating-copy" });
+    if (paso.titulo_corto) {
+      copy.appendChild(createEl("strong", { text: paso.titulo_corto }));
+      if (paso.texto) {
+        copy.appendChild(document.createTextNode(` — ${paso.texto}`));
+      }
+    } else {
+      copy.appendChild(document.createTextNode(paso.texto || ""));
     }
-    frag.appendChild(topLine);
+    floatingBar.appendChild(copy);
 
-    frag.appendChild(createEl("h3", { className: "step-heading", text: paso.titulo_corto || "Instrucción" }));
-    frag.appendChild(createEl("p", { className: "step-copy", text: paso.texto || "" }));
-    frag.appendChild(buildMediaElement(paso));
-
-    const actions = createEl("div", { className: "step-actions" });
-
-    const nextBtn = createEl("button", {
-      className: "btn btn-primary",
-      text: paso.confirmacion || "Siguiente",
-      attrs: { type: "button" },
-    });
-    nextBtn.addEventListener("click", onNext);
-    actions.appendChild(nextBtn);
+    const actions = createEl("div", { className: "step-floating-actions" });
 
     if (gState.historial.length > 0) {
       const backBtn = createEl("button", {
         className: "btn btn-ghost",
-        text: "Atrás",
-        attrs: { type: "button" },
+        attrs: { type: "button", title: "Paso anterior" },
       });
+      backBtn.append(createIcon("back"), document.createTextNode("Atrás"));
       backBtn.addEventListener("click", onBack);
       actions.appendChild(backBtn);
     }
+
+    const nextBtn = createEl("button", {
+      className: "btn btn-primary",
+      attrs: { type: "button" },
+    });
+    nextBtn.append(createIcon("check"), document.createTextNode(paso.confirmacion || "Siguiente"));
+    nextBtn.addEventListener("click", onNext);
+    actions.appendChild(nextBtn);
 
     const rescate = paso.rescate;
     if (rescate && (rescate.aviso || rescate.guia_rescate_id)) {
@@ -1522,7 +1561,8 @@
       actions.appendChild(rescueBtn);
     }
 
-    frag.appendChild(actions);
+    floatingBar.appendChild(actions);
+    stageWrap.appendChild(floatingBar);
 
     if (rescate && gState.rescateAbierto) {
       const drawer = createEl("div", { className: "rescue-drawer", attrs: { role: "region" } });
@@ -1557,25 +1597,16 @@
           })
         );
       }
-      frag.appendChild(drawer);
+      stageWrap.appendChild(drawer);
     }
 
-    return frag;
+    return stageWrap;
   }
 
-  function buildBifurcacion(gState, bloque, totalBloques, onChoose, onBack) {
-    const frag = document.createDocumentFragment();
+  function buildBifurcacion(gState, bloque, _totalBloques, onChoose, onBack) {
+    const card = createEl("div", { className: "guide-panel-card" });
 
-    const topLine = createEl("div", { className: "step-top-line" });
-    topLine.appendChild(
-      createEl("span", {
-        className: "step-counter",
-        text: `Paso ${gState.idxBloque + 1} de ${totalBloques} · Elige una opción`,
-      })
-    );
-    frag.appendChild(topLine);
-
-    frag.appendChild(
+    card.appendChild(
       createEl("h3", {
         className: "step-heading",
         text: bloque.pregunta || "¿Qué necesitas hacer?",
@@ -1604,7 +1635,7 @@
       btn.addEventListener("click", () => onChoose(rama));
       list.appendChild(btn);
     });
-    frag.appendChild(list);
+    card.appendChild(list);
 
     if (gState.historial.length > 0) {
       const backBtn = createEl("button", {
@@ -1613,14 +1644,14 @@
         attrs: { type: "button" },
       });
       backBtn.addEventListener("click", onBack);
-      frag.appendChild(backBtn);
+      card.appendChild(backBtn);
     }
 
-    return frag;
+    return card;
   }
 
   function buildCompletado(gState, onRepeat, onReturnPrevious) {
-    const box = createEl("div", { className: "completion-box" });
+    const box = createEl("div", { className: "guide-panel-card completion-box" });
 
     const header = createEl("div", { className: "completion-header" });
     const icon = createEl("div", { className: "completion-check" });
@@ -1659,7 +1690,7 @@
   }
 
   function buildRutaCompleta(gState, onBackToSteps) {
-    const wrap = createEl("div");
+    const wrap = createEl("div", { className: "guide-panel-card" });
     const guia = gState.guia;
 
     if (guia.ruta_resumen) {
@@ -1768,6 +1799,247 @@
   }
 
   // =========================================================================
+  // 7B. MODAL INTERACTIVO DE ZOOM Y PANEO DE GIFS
+  // =========================================================================
+  const zoomState = {
+    abierto: false,
+    escala: 1,
+    minEscala: 1,
+    maxEscala: 4.5,
+    panX: 0,
+    panY: 0,
+    arrastrando: false,
+    movioEnArrastre: false,
+    inicioX: 0,
+    inicioY: 0,
+    panInicioX: 0,
+    panInicioY: 0,
+    punteros: new Map(),
+    distanciaPinchInicial: 0,
+    escalaPinchInicial: 1,
+  };
+
+  function acotarPaneo(x, y, escala) {
+    if (escala <= 1 || !dom.zoomModalImg || !dom.zoomModalStage) {
+      return { x: 0, y: 0 };
+    }
+    const baseW = dom.zoomModalImg.offsetWidth || 0;
+    const baseH = dom.zoomModalImg.offsetHeight || 0;
+    const stageRect = dom.zoomModalStage.getBoundingClientRect();
+    const maxX = Math.max(
+      (baseW * (escala - 1)) / 2,
+      (baseW * escala - stageRect.width) / 2 + 80
+    );
+    const maxY = Math.max(
+      (baseH * (escala - 1)) / 2,
+      (baseH * escala - stageRect.height) / 2 + 80
+    );
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }
+
+  function aplicarTransformZoom({ inmediato = false } = {}) {
+    if (!dom.zoomModalImg) return;
+    const clamped = acotarPaneo(zoomState.panX, zoomState.panY, zoomState.escala);
+    zoomState.panX = clamped.x;
+    zoomState.panY = clamped.y;
+
+    dom.zoomModalImg.classList.toggle("is-dragging", inmediato);
+    dom.zoomModalImg.classList.toggle("is-zoomed", zoomState.escala > 1.01);
+    dom.zoomModalImg.style.transform = `translate3d(${zoomState.panX}px, ${zoomState.panY}px, 0) scale(${zoomState.escala})`;
+
+    if (dom.zoomLevelBtn) {
+      dom.zoomLevelBtn.textContent = `${Math.round(zoomState.escala * 100)}%`;
+    }
+    if (dom.zoomOutBtn) {
+      dom.zoomOutBtn.disabled = zoomState.escala <= zoomState.minEscala + 0.01;
+    }
+    if (dom.zoomInBtn) {
+      dom.zoomInBtn.disabled = zoomState.escala >= zoomState.maxEscala - 0.01;
+    }
+  }
+
+  function fijarZoomEnPunto(nuevaEscala, clientX = null, clientY = null, { inmediato = false } = {}) {
+    const escalaAnterior = zoomState.escala;
+    const clampedScale = Math.max(
+      zoomState.minEscala,
+      Math.min(zoomState.maxEscala, Number(nuevaEscala.toFixed(3)))
+    );
+
+    if (clampedScale <= 1.01) {
+      zoomState.escala = 1;
+      zoomState.panX = 0;
+      zoomState.panY = 0;
+      aplicarTransformZoom({ inmediato });
+      return;
+    }
+
+    if (clientX !== null && clientY !== null && dom.zoomModalStage) {
+      const rect = dom.zoomModalStage.getBoundingClientRect();
+      const relX = clientX - (rect.left + rect.width / 2);
+      const relY = clientY - (rect.top + rect.height / 2);
+      const factor = clampedScale / escalaAnterior;
+      zoomState.panX = relX - (relX - zoomState.panX) * factor;
+      zoomState.panY = relY - (relY - zoomState.panY) * factor;
+    }
+
+    zoomState.escala = clampedScale;
+    aplicarTransformZoom({ inmediato });
+  }
+
+  function restablecerZoom() {
+    zoomState.escala = 1;
+    zoomState.panX = 0;
+    zoomState.panY = 0;
+    aplicarTransformZoom({ inmediato: false });
+  }
+
+  function abrirModalZoom(mediaUrl, titulo) {
+    if (!dom.zoomModal || !dom.zoomModalImg || !mediaUrl) return;
+    cerrarDropdowns();
+    zoomState.abierto = true;
+    zoomState.punteros.clear();
+    zoomState.arrastrando = false;
+
+    dom.zoomModalTitle.textContent = titulo || "Demostración visual";
+    dom.zoomModalImg.src = mediaUrl;
+    dom.zoomModalImg.alt = titulo || "Demostración ampliada";
+    dom.zoomModal.hidden = false;
+    restablecerZoom();
+    dom.zoomModal.focus({ preventScroll: true });
+  }
+
+  function cerrarModalZoom() {
+    if (!dom.zoomModal || !zoomState.abierto) return;
+    zoomState.abierto = false;
+    zoomState.arrastrando = false;
+    zoomState.punteros.clear();
+    dom.zoomModal.hidden = true;
+    dom.zoomModalImg.src = "";
+    restablecerZoom();
+  }
+
+  function inicializarModalZoom() {
+    if (!dom.zoomModal || !dom.zoomModalStage || !dom.zoomModalImg) return;
+
+    dom.zoomCloseBtn.addEventListener("click", cerrarModalZoom);
+    dom.zoomResetBtn.addEventListener("click", restablecerZoom);
+    dom.zoomLevelBtn.addEventListener("click", restablecerZoom);
+
+    dom.zoomInBtn.addEventListener("click", () => {
+      fijarZoomEnPunto(zoomState.escala + 0.5);
+    });
+
+    dom.zoomOutBtn.addEventListener("click", () => {
+      fijarZoomEnPunto(zoomState.escala - 0.5);
+    });
+
+    // Zoom suave con rueda del mouse hacia el cursor
+    dom.zoomModalStage.addEventListener(
+      "wheel",
+      (e) => {
+        if (!zoomState.abierto) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        fijarZoomEnPunto(zoomState.escala * delta, e.clientX, e.clientY, { inmediato: true });
+      },
+      { passive: false }
+    );
+
+    // Doble clic en el GIF para acercar/restablecer
+    dom.zoomModalImg.addEventListener("dblclick", (e) => {
+      e.stopPropagation();
+      if (zoomState.escala > 1.05) {
+        restablecerZoom();
+      } else {
+        fijarZoomEnPunto(2.4, e.clientX, e.clientY, { inmediato: false });
+      }
+    });
+
+    // Arrastrar para moverse por el GIF (mouse + táctil) y pinch-to-zoom
+    dom.zoomModalStage.addEventListener("pointerdown", (e) => {
+      if (!zoomState.abierto) return;
+      zoomState.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (zoomState.punteros.size === 2) {
+        const pts = Array.from(zoomState.punteros.values());
+        zoomState.distanciaPinchInicial = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        zoomState.escalaPinchInicial = zoomState.escala;
+        zoomState.arrastrando = false;
+        return;
+      }
+
+      if (e.target === dom.zoomModalImg && zoomState.escala > 1.01) {
+        zoomState.arrastrando = true;
+        zoomState.movioEnArrastre = false;
+        zoomState.inicioX = e.clientX;
+        zoomState.inicioY = e.clientY;
+        zoomState.panInicioX = zoomState.panX;
+        zoomState.panInicioY = zoomState.panY;
+        dom.zoomModalImg.classList.add("is-dragging");
+        try {
+          dom.zoomModalStage.setPointerCapture(e.pointerId);
+        } catch (_err) {
+          // Ignorar si pointer capture no aplica
+        }
+      }
+    });
+
+    dom.zoomModalStage.addEventListener("pointermove", (e) => {
+      if (!zoomState.abierto || !zoomState.punteros.has(e.pointerId)) return;
+      zoomState.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (zoomState.punteros.size === 2 && zoomState.distanciaPinchInicial > 0) {
+        const pts = Array.from(zoomState.punteros.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const cx = (pts[0].x + pts[1].x) / 2;
+        const cy = (pts[0].y + pts[1].y) / 2;
+        fijarZoomEnPunto(
+          zoomState.escalaPinchInicial * (dist / zoomState.distanciaPinchInicial),
+          cx,
+          cy,
+          { inmediato: true }
+        );
+        return;
+      }
+
+      if (!zoomState.arrastrando) return;
+      const dx = e.clientX - zoomState.inicioX;
+      const dy = e.clientY - zoomState.inicioY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        zoomState.movioEnArrastre = true;
+      }
+      zoomState.panX = zoomState.panInicioX + dx;
+      zoomState.panY = zoomState.panInicioY + dy;
+      aplicarTransformZoom({ inmediato: true });
+    });
+
+    const finalizarPuntero = (e) => {
+      zoomState.punteros.delete(e.pointerId);
+      if (zoomState.punteros.size < 2) {
+        zoomState.distanciaPinchInicial = 0;
+      }
+      if (zoomState.arrastrando) {
+        zoomState.arrastrando = false;
+        dom.zoomModalImg.classList.remove("is-dragging");
+      }
+    };
+
+    dom.zoomModalStage.addEventListener("pointerup", finalizarPuntero);
+    dom.zoomModalStage.addEventListener("pointercancel", finalizarPuntero);
+
+    // Clic en el fondo oscuro (fuera del GIF) cierra el modal
+    dom.zoomModalStage.addEventListener("click", (e) => {
+      if (e.target === dom.zoomModalStage && !zoomState.movioEnArrastre) {
+        cerrarModalZoom();
+      }
+      zoomState.movioEnArrastre = false;
+    });
+  }
+
+  // =========================================================================
   // 8. COMPOSER INTERACTIVO Y EVENTOS
   // =========================================================================
   function autoajustarTextarea() {
@@ -1858,6 +2130,21 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (zoomState.abierto) {
+        if (e.key === "Escape") {
+          cerrarModalZoom();
+        } else if (e.key === "+" || e.key === "=") {
+          e.preventDefault();
+          fijarZoomEnPunto(zoomState.escala + 0.5);
+        } else if (e.key === "-") {
+          e.preventDefault();
+          fijarZoomEnPunto(zoomState.escala - 0.5);
+        } else if (e.key === "0") {
+          e.preventDefault();
+          restablecerZoom();
+        }
+        return;
+      }
       if (e.key === "Escape") {
         if (appState.selectorAbierto && appState.tieneProgramaGuardado) {
           cerrarPanelSeleccion({ enfocarComposer: true });
@@ -1897,6 +2184,7 @@
 
   // Arranque inicial
   inicializarEventos();
+  inicializarModalZoom();
   const programaPersistido = leerProgramaGuardado();
   if (programaPersistido) {
     appState.tieneProgramaGuardado = true;
