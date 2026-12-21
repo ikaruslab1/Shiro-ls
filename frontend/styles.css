@@ -1054,7 +1054,7 @@ body {
   color: var(--ink-secondary);
 }
 
-/* Media visual (imagen real .webp o aviso compacto sin ruido técnico) */
+/* Media visual (imagen real .gif o aviso compacto sin ruido técnico) */
 .step-media-frame {
   margin-bottom: 16px;
   border-radius: var(--radius-md);

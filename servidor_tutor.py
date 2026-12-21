@@ -7,7 +7,7 @@ En 3 líneas, ¿qué hace este archivo?
 2. Optimiza Ollama (cliente persistente 127.0.0.1, num_ctx=1024, keep_alive=30m, warm-up
    en segundo plano, control de concurrencia y caché LRU de aula para consultas repetidas).
 3. Sirve la interfaz conversacional minimalista, un catálogo ligero (/guias) para menús
-   desplegables y los archivos .webp con caché de navegador de 7 días.
+   desplegables y los archivos .gif con caché de navegador de 7 días.
 """
 
 from __future__ import annotations
@@ -432,7 +432,7 @@ async def _precalentar_modelos() -> None:
 # ARCHIVOS ESTÁTICOS CON POLÍTICAS DE CACHÉ DIFERENCIADAS
 # ==============================================================================
 class MediaConCache(StaticFiles):
-    """Sirve .webp/.gif con caché de 7 días (reutilización de pasos compartidos)."""
+    """Sirve archivos .gif con caché de 7 días (reutilización de pasos compartidos)."""
 
     async def get_response(self, path: str, scope):
         respuesta = await super().get_response(path, scope)
@@ -513,7 +513,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
-# Compresión GZip ligera (nivel 4 = bajo uso de CPU en 15 W; excluye SSE y .webp automáticamente)
+# Compresión GZip ligera (nivel 4 = bajo uso de CPU en 15 W; excluye SSE y .gif automáticamente)
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
 
 CARPETA_MEDIA.mkdir(parents=True, exist_ok=True)

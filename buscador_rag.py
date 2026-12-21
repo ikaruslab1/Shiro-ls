@@ -1298,12 +1298,12 @@ def simular_recorrido_interactivo(
             paso = bloque
             indicador = f"Paso {idx_bloque + 1} de {len(pasos)}"
 
-        etiqueta_compartido = " ♻️ [WebP reutilizable]" if paso.get("es_compartido") else ""
+        etiqueta_compartido = " ♻️ [GIF reutilizable]" if paso.get("es_compartido") else ""
 
         print("\n" + "-" * 65)
         print(f"📍 {indicador} — {paso.get('titulo_corto', 'Instrucción')}{etiqueta_compartido}")
         print(f"📝 {paso.get('texto')}")
-        print(f"🎞️  Animación (.webp): {paso.get('media', 'Sin archivo')}")
+        print(f"🎞️  Animación (.gif): {paso.get('media', 'Sin archivo')}")
         print("-" * 65)
 
         texto_confirmar = paso.get("confirmacion", "Sí, ya lo vi / Siguiente")

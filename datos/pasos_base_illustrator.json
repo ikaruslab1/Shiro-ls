@@ -2,7 +2,7 @@
     "ai_base_barra_herramientas": {
         "titulo_corto": "Ubicar la Barra de herramientas",
         "texto": "Ubica la Barra de herramientas en el borde lateral izquierdo de tu pantalla.",
-        "media": "media/illustrator/comunes/barra_herramientas.webp",
+        "media": "media/illustrator/comunes/barra_herramientas.gif",
         "confirmacion": "Ya veo la barra izquierda",
         "rescate": {
             "etiqueta": "No veo la barra o faltan herramientas",
@@ -13,7 +13,7 @@
     "ai_base_grupo_seleccion_directa": {
         "titulo_corto": "Desplegar subherramientas de Selección directa",
         "texto": "En la barra izquierda, mantén presionado el clic sobre la herramienta Selección directa (flecha blanca) hasta que aparezca su menú desplegable.",
-        "media": "media/illustrator/comunes/grupo_seleccion_directa.webp",
+        "media": "media/illustrator/comunes/grupo_seleccion_directa.gif",
         "confirmacion": "Ya se abrió el submenú",
         "rescate": {
             "etiqueta": "No se despliega ningún menú",
@@ -24,7 +24,7 @@
     "ai_base_grupo_lapiz": {
         "titulo_corto": "Ubicar el grupo de Lápiz / Shaper",
         "texto": "Mantén presionado el clic sobre la herramienta Shaper o Lápiz en la barra lateral izquierda para ver sus herramientas agrupadas.",
-        "media": "media/illustrator/comunes/grupo_lapiz.webp",
+        "media": "media/illustrator/comunes/grupo_lapiz.gif",
         "confirmacion": "Ya encontré el grupo del Lápiz",
         "rescate": {
             "etiqueta": "No veo el Lápiz ni Shaper",
@@ -35,7 +35,7 @@
     "ai_base_grupo_pincel": {
         "titulo_corto": "Desplegar opciones de Pincel",
         "texto": "Mantén presionado el clic sobre el ícono del Pincel en la barra de herramientas izquierda para elegir entre Pincel y Pincel de manchas.",
-        "media": "media/illustrator/comunes/grupo_pincel.webp",
+        "media": "media/illustrator/comunes/grupo_pincel.gif",
         "confirmacion": "Ya veo ambos pinceles",
         "rescate": {
             "etiqueta": "Solo veo un pincel",
@@ -46,7 +46,7 @@
     "ai_base_grupo_rectangulo": {
         "titulo_corto": "Desplegar herramientas de Formas",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Rectángulo en la barra de herramientas para ver Elipse, Polígono y Estrella.",
-        "media": "media/illustrator/comunes/grupo_rectangulo.webp",
+        "media": "media/illustrator/comunes/grupo_rectangulo.gif",
         "confirmacion": "Ya veo las figuras disponibles",
         "rescate": {
             "etiqueta": "No aparece el ícono de Rectángulo",
@@ -57,7 +57,7 @@
     "ai_base_grupo_linea": {
         "titulo_corto": "Desplegar grupo de Segmento de línea",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Segmento de línea (una línea diagonal) en la barra izquierda para ver Arco, Espiral y Cuadrículas.",
-        "media": "media/illustrator/comunes/grupo_linea.webp",
+        "media": "media/illustrator/comunes/grupo_linea.gif",
         "confirmacion": "Ya veo las herramientas de línea",
         "rescate": {
             "etiqueta": "No encuentro Segmento de línea",
@@ -68,7 +68,7 @@
     "ai_base_grupo_texto": {
         "titulo_corto": "Desplegar herramientas de Texto",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de la herramienta Texto (la letra 'T') en la barra izquierda para desplegar Texto de área, Texto en trazado y Retocar texto.",
-        "media": "media/illustrator/comunes/grupo_texto.webp",
+        "media": "media/illustrator/comunes/grupo_texto.gif",
         "confirmacion": "Ya veo las opciones de Texto",
         "rescate": {
             "etiqueta": "Solo me aparece la 'T' normal",
@@ -79,7 +79,7 @@
     "ai_base_grupo_rotar": {
         "titulo_corto": "Desplegar grupo de Rotar y Reflejar",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Rotar (flecha circular) en la barra izquierda para alternar entre Rotar y Reflejar.",
-        "media": "media/illustrator/comunes/grupo_rotar.webp",
+        "media": "media/illustrator/comunes/grupo_rotar.gif",
         "confirmacion": "Ya veo Rotar y Reflejar",
         "rescate": {
             "etiqueta": "No veo el ícono de Rotar",
@@ -90,7 +90,7 @@
     "ai_base_grupo_escala": {
         "titulo_corto": "Desplegar grupo de Escala y Distorsión",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Escala en la barra izquierda para ver Escala, Distorsión y Reformar.",
-        "media": "media/illustrator/comunes/grupo_escala.webp",
+        "media": "media/illustrator/comunes/grupo_escala.gif",
         "confirmacion": "Ya veo Escala y Distorsión",
         "rescate": {
             "etiqueta": "No encuentro Escala ni Distorsión",
@@ -101,7 +101,7 @@
     "ai_base_grupo_creador_formas": {
         "titulo_corto": "Desplegar grupo de Creador de formas",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Creador de formas (dos círculos superpuestos con una flecha) para ver el Bote de pintura interactiva.",
-        "media": "media/illustrator/comunes/grupo_creador_formas.webp",
+        "media": "media/illustrator/comunes/grupo_creador_formas.gif",
         "confirmacion": "Ya veo las herramientas del grupo",
         "rescate": {
             "etiqueta": "No aparece Bote de pintura interactiva",
@@ -112,7 +112,7 @@
     "ai_base_grupo_borrador": {
         "titulo_corto": "Desplegar grupo de Borrador, Tijeras y Cuchilla",
         "texto": "Mantén presionado el clic izquierdo sobre el ícono de Borrador en la barra izquierda para desplegar Borrador, Tijeras y Cuchilla.",
-        "media": "media/illustrator/comunes/grupo_borrador.webp",
+        "media": "media/illustrator/comunes/grupo_borrador.gif",
         "confirmacion": "Ya veo Borrador, Tijeras y Cuchilla",
         "rescate": {
             "etiqueta": "No veo las Tijeras ni la Cuchilla",
@@ -123,7 +123,7 @@
     "ai_base_menu_ventana": {
         "titulo_corto": "Abrir el menú Ventana",
         "texto": "Dirígete a la barra de menús en la parte superior de la pantalla y haz clic en 'Ventana'.",
-        "media": "media/illustrator/comunes/menu_ventana.webp",
+        "media": "media/illustrator/comunes/menu_ventana.gif",
         "confirmacion": "Ya abrí el menú Ventana",
         "rescate": {
             "etiqueta": "No veo la barra de menús superior",
@@ -134,7 +134,7 @@
     "ai_base_menu_ventana_texto": {
         "titulo_corto": "Abrir el submenú Ventana > Texto",
         "texto": "Dentro del menú 'Ventana', baja casi hasta el final de la lista alfabética y coloca el cursor sobre 'Texto' para desplegar sus paneles tipográficos.",
-        "media": "media/illustrator/comunes/menu_ventana_texto.webp",
+        "media": "media/illustrator/comunes/menu_ventana_texto.gif",
         "confirmacion": "Ya se abrió el submenú Texto",
         "rescate": {
             "etiqueta": "No veo 'Texto' al final de la lista",
@@ -145,7 +145,7 @@
     "ai_base_menu_archivo": {
         "titulo_corto": "Abrir el menú Archivo",
         "texto": "Dirígete a la esquina superior izquierda de la barra de menús y haz clic en 'Archivo'.",
-        "media": "media/illustrator/comunes/menu_archivo.webp",
+        "media": "media/illustrator/comunes/menu_archivo.gif",
         "confirmacion": "Ya abrí el menú Archivo",
         "rescate": {
             "etiqueta": "No veo la barra de menús superior",
@@ -156,7 +156,7 @@
     "ai_base_menu_archivo_exportar": {
         "titulo_corto": "Entrar a Archivo > Exportar",
         "texto": "Dentro del menú 'Archivo', baja y coloca el cursor sobre 'Exportar' para desplegar las opciones de salida (para pantallas, como JPG/PNG o para Web).",
-        "media": "media/illustrator/comunes/menu_archivo_exportar.webp",
+        "media": "media/illustrator/comunes/menu_archivo_exportar.gif",
         "confirmacion": "Ya veo las opciones de Exportar",
         "rescate": {
             "etiqueta": "La opción Exportar aparece desactivada (en gris)",
@@ -167,7 +167,7 @@
     "ai_base_menu_edicion": {
         "titulo_corto": "Abrir el menú Edición",
         "texto": "Dirígete a la barra de menús superior (justo a la derecha de 'Archivo') y haz clic en 'Edición'.",
-        "media": "media/illustrator/comunes/menu_edicion.webp",
+        "media": "media/illustrator/comunes/menu_edicion.gif",
         "confirmacion": "Ya abrí el menú Edición",
         "rescate": {
             "etiqueta": "No veo la barra de menús superior",
@@ -178,7 +178,7 @@
     "ai_base_menu_edicion_colores": {
         "titulo_corto": "Entrar a Edición > Editar colores",
         "texto": "Dentro del menú 'Edición', coloca el cursor sobre 'Editar colores' para abrir el submenú de recoloración y conversión cromática.",
-        "media": "media/illustrator/comunes/menu_edicion_colores.webp",
+        "media": "media/illustrator/comunes/menu_edicion_colores.gif",
         "confirmacion": "Ya abrí Editar colores",
         "rescate": {
             "etiqueta": "Las opciones de Editar colores están en gris",
@@ -189,7 +189,7 @@
     "ai_base_menu_objeto": {
         "titulo_corto": "Abrir el menú Objeto",
         "texto": "Dirígete a la barra de menús superior y haz clic en 'Objeto'.",
-        "media": "media/illustrator/comunes/menu_objeto.webp",
+        "media": "media/illustrator/comunes/menu_objeto.gif",
         "confirmacion": "Ya abrí el menú Objeto",
         "rescate": {
             "etiqueta": "No puedo hacer clic en las opciones",
@@ -200,7 +200,7 @@
     "ai_base_menu_objeto_trazado": {
         "titulo_corto": "Entrar a Objeto > Trazado",
         "texto": "Dentro del menú 'Objeto', coloca el cursor sobre 'Trazado' para desplegar las herramientas de contornear, desplazar, unir y simplificar vectores.",
-        "media": "media/illustrator/comunes/menu_objeto_trazado.webp",
+        "media": "media/illustrator/comunes/menu_objeto_trazado.gif",
         "confirmacion": "Ya abrí el submenú Trazado",
         "rescate": {
             "etiqueta": "Las opciones de Trazado aparecen en gris",
@@ -211,7 +211,7 @@
     "ai_base_menu_texto": {
         "titulo_corto": "Abrir el menú Texto",
         "texto": "Dirígete a la barra de menús superior y haz clic en 'Texto'.",
-        "media": "media/illustrator/comunes/menu_texto.webp",
+        "media": "media/illustrator/comunes/menu_texto.gif",
         "confirmacion": "Ya abrí el menú Texto",
         "rescate": {
             "etiqueta": "Las opciones del menú Texto están en gris",
@@ -222,7 +222,7 @@
     "ai_base_menu_seleccionar": {
         "titulo_corto": "Abrir el menú Seleccionar",
         "texto": "Dirígete a la barra de menús superior y haz clic en 'Seleccionar' para desplegar sus opciones.",
-        "media": "media/illustrator/comunes/menu_seleccionar.webp",
+        "media": "media/illustrator/comunes/menu_seleccionar.gif",
         "confirmacion": "Ya abrí el menú Seleccionar",
         "rescate": {
             "etiqueta": "Las opciones aparecen en gris",
@@ -233,7 +233,7 @@
     "ai_base_menu_efecto": {
         "titulo_corto": "Abrir el menú Efecto",
         "texto": "Dirígete a la barra de menús superior y haz clic en 'Efecto' para ver los efectos vectoriales editables y de Photoshop.",
-        "media": "media/illustrator/comunes/menu_efecto.webp",
+        "media": "media/illustrator/comunes/menu_efecto.gif",
         "confirmacion": "Ya abrí el menú Efecto",
         "rescate": {
             "etiqueta": "No me deja aplicar ningún efecto",
@@ -244,7 +244,7 @@
     "ai_base_menu_ver": {
         "titulo_corto": "Abrir el menú Ver",
         "texto": "Dirígete a la barra de menús superior y haz clic en 'Ver' para controlar la visualización, reglas, guías y cuadrículas.",
-        "media": "media/illustrator/comunes/menu_ver.webp",
+        "media": "media/illustrator/comunes/menu_ver.gif",
         "confirmacion": "Ya abrí el menú Ver",
         "rescate": {
             "etiqueta": "No veo la barra de menús superior",
