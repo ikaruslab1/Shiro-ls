@@ -7,6 +7,8 @@ sin realizar jamás escrituras sobre la base de datos de Moodle.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, Literal, Optional, Set, Tuple
 
@@ -69,11 +71,129 @@ class ResultadoAuthMoodle:
 
 
 def es_hash_moodle_soportado(hash_moodle: str) -> bool:
-    """Devuelve True si el valor de mdl_user.password es un hash bcrypt o argon2 válido."""
+    """Devuelve True si el valor de mdl_user.password es un hash bcrypt, argon2 o SHA-crypt ($5$/$6$)."""
     if not hash_moodle:
         return False
     h = hash_moodle.strip()
-    return h.startswith(("$2y$", "$2b$", "$2a$", "$argon2id$", "$argon2i$"))
+    return h.startswith(("$2y$", "$2b$", "$2a$", "$argon2id$", "$argon2i$", "$6$", "$5$"))
+
+
+_CRYPT_B64_ALPHABET = "./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+_SHA512_PERM = (
+    (0, 21, 42), (22, 43, 1), (44, 2, 23), (3, 24, 45), (25, 46, 4),
+    (47, 5, 26), (6, 27, 48), (28, 49, 7), (50, 8, 29), (9, 30, 51),
+    (31, 52, 10), (53, 11, 32), (12, 33, 54), (34, 55, 13), (56, 14, 35),
+    (15, 36, 57), (37, 58, 16), (59, 17, 38), (18, 39, 60), (40, 61, 19),
+    (62, 20, 41),
+)
+
+_SHA256_PERM = (
+    (0, 10, 20), (21, 1, 11), (12, 22, 2), (3, 13, 23), (24, 4, 14),
+    (15, 25, 5), (6, 16, 26), (27, 7, 17), (18, 28, 8), (9, 19, 29),
+)
+
+
+def _crypt_b64_chunk(val: int, n_chars: int) -> str:
+    out = []
+    for _ in range(n_chars):
+        out.append(_CRYPT_B64_ALPHABET[val & 0x3F])
+        val >>= 6
+    return "".join(out)
+
+
+def _generar_sha_crypt(password: str, alg: str, salt: str, rounds: Optional[int]) -> str:
+    """
+    Implementación pura en stdlib (Ulrich Drepper SHA-256/SHA-512 crypt, $5$ y $6$).
+    Compatible con Python 3.11–3.14 en Linux y Windows sin depender de módulos C ni stdlib crypt.
+    """
+    es_512 = alg == "6"
+    hash_fn = hashlib.sha512 if es_512 else hashlib.sha256
+    block_size = 64 if es_512 else 32
+
+    pw_b = password.encode("utf-8")
+    salt_str = salt[:16]
+    salt_b = salt_str.encode("utf-8")
+
+    rounds_efectivas = 5000 if rounds is None else max(1000, min(999_999_999, rounds))
+
+    def _repetir_bytes(bloque: bytes, longitud: int) -> bytes:
+        q, r = divmod(longitud, block_size)
+        return bloque * q + bloque[:r]
+
+    # Paso 1-8: Digest B y Digest A
+    b_digest = hash_fn(pw_b + salt_b + pw_b).digest()
+    a_ctx = hash_fn(pw_b + salt_b)
+    a_ctx.update(_repetir_bytes(b_digest, len(pw_b)))
+
+    n = len(pw_b)
+    while n > 0:
+        a_ctx.update(b_digest if (n & 1) else pw_b)
+        n >>= 1
+    a_digest = a_ctx.digest()
+
+    # Paso 13-16: Secuencia P (derivada de password)
+    dp_ctx = hash_fn()
+    for _ in range(len(pw_b)):
+        dp_ctx.update(pw_b)
+    p_seq = _repetir_bytes(dp_ctx.digest(), len(pw_b))
+
+    # Paso 17-20: Secuencia S (derivada de salt)
+    ds_ctx = hash_fn()
+    for _ in range(16 + a_digest[0]):
+        ds_ctx.update(salt_b)
+    s_seq = _repetir_bytes(ds_ctx.digest(), len(salt_b))
+
+    # Paso 21: Rondas iterativas
+    c_digest = a_digest
+    for i in range(rounds_efectivas):
+        c_ctx = hash_fn()
+        c_ctx.update(p_seq if (i & 1) else c_digest)
+        if i % 3 != 0:
+            c_ctx.update(s_seq)
+        if i % 7 != 0:
+            c_ctx.update(p_seq)
+        c_ctx.update(c_digest if (i & 1) else p_seq)
+        c_digest = c_ctx.digest()
+
+    # Codificación base64 específica de crypt
+    partes_b64 = []
+    if es_512:
+        for b2, b1, b0 in _SHA512_PERM:
+            partes_b64.append(_crypt_b64_chunk((c_digest[b2] << 16) | (c_digest[b1] << 8) | c_digest[b0], 4))
+        partes_b64.append(_crypt_b64_chunk(c_digest[63], 2))
+    else:
+        for b2, b1, b0 in _SHA256_PERM:
+            partes_b64.append(_crypt_b64_chunk((c_digest[b2] << 16) | (c_digest[b1] << 8) | c_digest[b0], 4))
+        partes_b64.append(_crypt_b64_chunk((c_digest[31] << 8) | c_digest[30], 3))
+
+    prefijo_rounds = f"rounds={rounds_efectivas}$" if rounds is not None else ""
+    return f"${alg}${prefijo_rounds}{salt_str}${''.join(partes_b64)}"
+
+
+def _verificar_sha_crypt(password: str, hash_moodle: str) -> bool:
+    """Verifica hashes Moodle SHA-512 ($6$) o SHA-256 ($5$) en tiempo constante."""
+    partes = hash_moodle.split("$")
+    # Formatos válidos:
+    #   ['', '6', '<salt>', '<digest>']
+    #   ['', '6', 'rounds=<N>', '<salt>', '<digest>']
+    if len(partes) == 4 and partes[0] == "" and partes[1] in {"5", "6"}:
+        alg, rounds, salt = partes[1], None, partes[2]
+    elif len(partes) == 5 and partes[0] == "" and partes[1] in {"5", "6"} and partes[2].startswith("rounds="):
+        alg = partes[1]
+        r_raw = partes[2][7:]
+        if not r_raw.isdigit():
+            return False
+        rounds = int(r_raw)
+        salt = partes[3]
+    else:
+        return False
+
+    if not salt or (rounds is not None and (rounds < 1000 or rounds > 5_000_000)):
+        return False
+
+    calculado = _generar_sha_crypt(password, alg, salt, rounds)
+    return hmac.compare_digest(calculado, hash_moodle)
 
 
 def _verificacion_dummy_tiempo() -> None:
@@ -89,6 +209,7 @@ def verificar_hash_moodle(password: str, hash_moodle: str) -> bool:
     Verifica una contraseña en texto plano contra un hash generado por PHP en Moodle:
     - bcrypt ($2y$, $2b$, $2a$)
     - argon2id / argon2i ($argon2id$, $argon2i$)
+    - SHA-512 crypt ($6$) y SHA-256 crypt ($5$) usados por Moodle 4.5+/5.x
     Maneja de forma segura contraseñas > 72 bytes en bcrypt sin lanzar excepciones.
     """
     if not password or not hash_moodle:
@@ -119,6 +240,9 @@ def verificar_hash_moodle(password: str, hash_moodle: str) -> bool:
             return bool(_ARGON2_HASHER.verify(h, password))
         except (VerifyMismatchError, InvalidHashError, VerificationError):
             return False
+
+    if h.startswith(("$6$", "$5$")):
+        return _verificar_sha_crypt(password, h)
 
     return False
 

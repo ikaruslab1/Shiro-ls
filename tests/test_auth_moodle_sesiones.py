@@ -88,6 +88,20 @@ class TestHashesYRolesMoodle(unittest.TestCase):
         self.assertTrue(verificar_hash_moodle("ClaveArgon#2026", argon_hash))
         self.assertFalse(verificar_hash_moodle("incorrecta", argon_hash))
 
+        # Vectores oficiales Ulrich Drepper para SHA-512 ($6$) y SHA-256 ($5$) crypt
+        sha512_vec = (
+            "$6$rounds=10000$saltstringsaltst$"
+            "OW1/O6BYHV6BcXZu8QVeXbDWra3Oeqh0sbHbbMCVNSnCM/UrjmM0Dp8vOuZeHBy/YTBmSK6H9qs/y3RnOaw5v."
+        )
+        self.assertTrue(es_hash_moodle_soportado(sha512_vec))
+        self.assertTrue(verificar_hash_moodle("Hello world!", sha512_vec))
+        self.assertFalse(verificar_hash_moodle("Hello world?", sha512_vec))
+
+        sha256_vec = "$5$rounds=10000$saltstringsaltst$3xv.VbSHBb41AL9AvLeujZkZRBAwqFMz2.opqey6IcA"
+        self.assertTrue(es_hash_moodle_soportado(sha256_vec))
+        self.assertTrue(verificar_hash_moodle("Hello world!", sha256_vec))
+        self.assertFalse(verificar_hash_moodle("otra", sha256_vec))
+
         self.assertFalse(es_hash_moodle_soportado("not cached"))
         self.assertFalse(verificar_hash_moodle("cualquiera", "not cached"))
         self.assertFalse(verificar_hash_moodle("", php_2y))
