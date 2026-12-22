@@ -128,6 +128,18 @@ echo "[5/6] Validando integridad de datos JSON..."
 # ------------------------------------------------------------------------------
 echo ""
 echo "[6/6] Configurando servicio systemd tutor-adobe.service..."
+AUTH_ENV_DIR="/etc/shiro-ls"
+AUTH_ENV_FILE="${AUTH_ENV_DIR}/auth.env"
+sudo mkdir -p "${AUTH_ENV_DIR}"
+if [ ! -f "${AUTH_ENV_FILE}" ]; then
+  if [ -f "${APP_DIR}/.env.example" ]; then
+    sudo cp "${APP_DIR}/.env.example" "${AUTH_ENV_FILE}"
+    sudo chown "${APP_USER}:${APP_USER}" "${AUTH_ENV_FILE}"
+    sudo chmod 600 "${AUTH_ENV_FILE}"
+    echo "  + Plantilla creada en ${AUTH_ENV_FILE} (chmod 600). Edita TUTOR_MOODLE_DB_* antes de usar en producción."
+  fi
+fi
+
 EXTRA_ADMIN_LINE=""
 if [ -n "${ADMIN_TOKEN}" ]; then
   EXTRA_ADMIN_LINE="Environment=\"TUTOR_ADMIN_TOKEN=${ADMIN_TOKEN}\""
@@ -135,17 +147,19 @@ fi
 
 sudo tee "${TUTOR_SERVICE_FILE}" >/dev/null <<EOF
 [Unit]
-Description=Shiro-ls Tutor Visual de Adobe (FastAPI + RAG NumPy + Ollama)
-After=network-online.target ollama.service
+Description=Shiro-ls Tutor Visual de Adobe (FastAPI + RAG NumPy + Ollama + Moodle Auth)
+After=network-online.target ollama.service mariadb.service mysql.service
 Wants=network-online.target ollama.service
 
 [Service]
 Type=simple
 User=${APP_USER}
 WorkingDirectory=${APP_DIR}
+EnvironmentFile=-${AUTH_ENV_FILE}
 Environment="OLLAMA_HOST=http://127.0.0.1:11434"
 Environment="TUTOR_HOST=0.0.0.0"
 Environment="TUTOR_PUERTO=${PUERTO}"
+Environment="TUTOR_AUTH_MODO=moodle"
 Environment="TUTOR_NUM_THREAD=6"
 Environment="TUTOR_CHAT_NUM_CTX=512"
 Environment="TUTOR_MAX_CONCURRENCIA_LLM=1"

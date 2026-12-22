@@ -105,6 +105,8 @@
     faqPausado: false,
     ambientScrollTimer: null,
     scrollingActivo: false,
+    usuario: null,
+    redirigiendoLogin: false,
   };
 
   function sincronizarPausaAmbiental() {
@@ -148,6 +150,17 @@
     statusDetailSub: document.getElementById("status-detail-sub"),
     fastModeToggle: document.getElementById("fast-mode-toggle"),
     osSwitchBtns: Array.from(document.querySelectorAll(".os-switch-btn")),
+
+    accountDropdown: document.getElementById("account-dropdown"),
+    accountTrigger: document.getElementById("account-trigger"),
+    accountMenu: document.getElementById("account-menu"),
+    accountAvatar: document.getElementById("account-avatar"),
+    accountShortName: document.getElementById("account-short-name"),
+    accountFullName: document.getElementById("account-full-name"),
+    accountUsername: document.getElementById("account-username"),
+    accountRolePill: document.getElementById("account-role-pill"),
+    accountAdminLink: document.getElementById("account-admin-link"),
+    accountLogoutBtn: document.getElementById("account-logout-btn"),
 
     chatViewport: document.getElementById("chat-viewport"),
     emptyState: document.getElementById("empty-state"),
@@ -725,14 +738,86 @@
   }
 
   // =========================================================================
-  // 5. COMUNICACIÓN CON LA API (/salud, /guias, /preguntar/stream, /guia/:id)
+  // 5. COMUNICACIÓN CON LA API (/auth/me, /salud, /guias, /preguntar/stream)
   // =========================================================================
+  const ROLE_LABELS = {
+    admin: "Admin",
+    docente: "Docente",
+    alumno: "Estudiante",
+  };
+
+  function redirigirALogin() {
+    if (appState.redirigiendoLogin) return;
+    appState.redirigiendoLogin = true;
+    const rutaActual = `${window.location.pathname || "/"}${window.location.search || ""}`;
+    const destino = rutaActual && rutaActual !== "/" ? `/login?next=${encodeURIComponent(rutaActual)}` : "/login";
+    window.location.replace(destino);
+  }
+
+  async function apiFetch(url, options = {}) {
+    const resp = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+    });
+    if (resp.status === 401) {
+      mostrarToast("Tu sesión expiró. Redirigiendo al acceso...");
+      window.setTimeout(redirigirALogin, 250);
+    }
+    return resp;
+  }
+
+  function renderUsuarioActual(usuario) {
+    if (!usuario || !dom.accountDropdown) return;
+    appState.usuario = usuario;
+    const nombreCompleto = String(usuario.nombre_completo || usuario.username || "Usuario").trim();
+    const primerNombre = nombreCompleto.split(/\s+/)[0] || nombreCompleto;
+    const inicial = primerNombre.charAt(0).toUpperCase() || "U";
+    const rol = String(usuario.rol_shiro || "alumno").toLowerCase();
+
+    dom.accountAvatar.textContent = inicial;
+    dom.accountShortName.textContent = primerNombre;
+    dom.accountFullName.textContent = nombreCompleto;
+    dom.accountUsername.textContent = `@${usuario.username || "moodle"}`;
+    dom.accountRolePill.textContent = ROLE_LABELS[rol] || "Estudiante";
+    dom.accountRolePill.dataset.role = rol;
+    if (dom.accountAdminLink) {
+      dom.accountAdminLink.hidden = !Boolean(usuario.puede_admin);
+    }
+    dom.accountDropdown.hidden = false;
+  }
+
+  async function cargarUsuarioActual() {
+    try {
+      const resp = await apiFetch("/auth/me", { cache: "no-store" });
+      if (!resp.ok) return;
+      const data = await resp.json().catch(() => null);
+      if (data && data.usuario) {
+        renderUsuarioActual(data.usuario);
+      }
+    } catch (_err) {
+      // Si el servidor no responde temporalmente, /salud informará el estado
+    }
+  }
+
+  async function cerrarSesionUsuario() {
+    cerrarDropdowns();
+    try {
+      await fetch("/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } catch (_err) {
+      // Aun sin red, redirigimos a /login para limpiar la vista
+    }
+    window.location.replace("/login");
+  }
+
   async function verificarSaludServidor() {
     dom.statusTrigger.className = "status-trigger status-checking";
     dom.statusShortLabel.textContent = "Conectando";
 
     try {
-      const resp = await fetch("/salud", { cache: "no-store" });
+      const resp = await apiFetch("/salud", { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
 
@@ -809,7 +894,7 @@
 
   async function cargarCatalogoGuias() {
     try {
-      const resp = await fetch("/guias?programa=todos", { cache: "no-store" });
+      const resp = await apiFetch("/guias?programa=todos", { cache: "no-store" });
       if (!resp.ok) return;
       const data = await resp.json();
       appState.catalogo = Array.isArray(data.guias) ? data.guias : [];
@@ -1021,7 +1106,7 @@
     };
 
     try {
-      const resp = await fetch("/preguntar/stream", {
+      const resp = await apiFetch("/preguntar/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: appState.abortController.signal,
@@ -1175,7 +1260,7 @@
     const refs = crearNodoTurno(tituloVisible || guiaId, appState.programa);
 
     try {
-      const resp = await fetch(`/guia/${encodeURIComponent(guiaId)}`);
+      const resp = await apiFetch(`/guia/${encodeURIComponent(guiaId)}`);
       const data = await resp.json().catch(() => null);
       if (!resp.ok || !data || !data.guia) {
         throw new Error((data && data.detail) || "No se pudo abrir la guía.");
@@ -1427,7 +1512,7 @@
 
       gState.cargandoRescate = true;
       try {
-        const resp = await fetch(`/guia/${encodeURIComponent(guiaRescateId)}`);
+        const resp = await apiFetch(`/guia/${encodeURIComponent(guiaRescateId)}`);
         const data = await resp.json().catch(() => null);
         if (!resp.ok || !data || !data.guia) {
           throw new Error((data && data.detail) || "Guía de rescate no disponible.");
@@ -1569,7 +1654,7 @@
             gState.rescateAbierto = !gState.rescateAbierto;
             gState.rescateError = "";
             if (gState.rescateAbierto && gState.guia) {
-              fetch("/evento/rescate", {
+              apiFetch("/evento/rescate", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -1594,7 +1679,7 @@
             gState.dudaPasoRespuesta = "Consultando este paso...";
             pintarCuerpo();
             try {
-              const resp = await fetch("/preguntar/paso", {
+              const resp = await apiFetch("/preguntar/paso", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -2475,6 +2560,17 @@
       toggleDropdown(dom.statusTrigger, dom.statusMenu, verificarSaludServidor);
     });
 
+    if (dom.accountTrigger && dom.accountMenu) {
+      dom.accountTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDropdown(dom.accountTrigger, dom.accountMenu);
+      });
+    }
+
+    if (dom.accountLogoutBtn) {
+      dom.accountLogoutBtn.addEventListener("click", cerrarSesionUsuario);
+    }
+
     dom.fastModeToggle.addEventListener("change", () => {
       appState.modoRapido = dom.fastModeToggle.checked;
       showToast(appState.modoRapido ? "Modo instantáneo activado" : "Orientación con IA activada");
@@ -2613,6 +2709,7 @@
   sincronizarPausaAmbiental();
   actualizarUIOS();
   actualizarEstadoBotonEnviar();
+  cargarUsuarioActual();
   verificarSaludServidor();
   cargarCatalogoGuias();
 })();

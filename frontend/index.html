@@ -386,6 +386,62 @@
             </div>
           </div>
         </div>
+
+        <!-- Menú desplegable: Cuenta autenticada y cierre de sesión -->
+        <div class="dropdown" id="account-dropdown" hidden>
+          <button
+            type="button"
+            id="account-trigger"
+            class="topbar-menu-btn account-trigger"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="account-menu"
+            aria-label="Cuenta de usuario y cierre de sesión"
+          >
+            <span class="account-avatar" id="account-avatar" aria-hidden="true">U</span>
+            <span class="account-name" id="account-short-name">Usuario</span>
+            <svg class="chevron-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div
+            id="account-menu"
+            class="dropdown-panel dropdown-panel-account"
+            role="menu"
+            aria-label="Opciones de cuenta"
+            hidden
+          >
+            <div class="account-summary">
+              <p class="account-summary-name" id="account-full-name">Usuario</p>
+              <p class="account-summary-meta">
+                <span id="account-username">@usuario</span>
+                <span class="account-role-pill" id="account-role-pill">Alumno</span>
+              </p>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <a
+              href="/admin"
+              id="account-admin-link"
+              class="account-menu-item"
+              role="menuitem"
+              hidden
+            >
+              <span>Panel Docente</span>
+            </a>
+
+            <button
+              type="button"
+              id="account-logout-btn"
+              class="account-menu-item account-menu-item-danger"
+              role="menuitem"
+            >
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 

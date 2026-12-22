@@ -24,14 +24,15 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple
+from urllib.parse import quote, urlsplit
 
 import numpy as np
 import ollama
 import uvicorn
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -54,7 +55,12 @@ from buscador_rag import (
     obtener_guia_por_id,
     verificar_ollama,
 )
+from shiro.config_auth import ConfigAuth
+from shiro.moodle_auth import ProveedorMoodleDB
+from shiro.sesiones import GestorSesiones, LimitadorLogin, SesionActiva
 from shiro.telemetria import TelemetriaAula
+
+CONFIG_AUTH = ConfigAuth.desde_entorno()
 
 
 # ==============================================================================
@@ -397,6 +403,15 @@ class EstadoServidor:
         )
         self.cache_media: CacheMedia = CacheMedia(ttl_segundos=15.0)
         self.telemetria: TelemetriaAula = TelemetriaAula()
+        self.config_auth: ConfigAuth = CONFIG_AUTH
+        self.moodle: ProveedorMoodleDB = ProveedorMoodleDB(CONFIG_AUTH)
+        self.sesiones: GestorSesiones = GestorSesiones(
+            ruta_db=CONFIG_AUTH.ruta_sesiones_db,
+            idle_ttl_seg=CONFIG_AUTH.sesion_idle_seg,
+            max_ttl_seg=CONFIG_AUTH.sesion_max_seg,
+        )
+        self.limitador_login: LimitadorLogin = LimitadorLogin()
+        self.moodle_db_disponible: bool = False
         self.total_consultas: int = 0
         self.cache_hits: int = 0
         self.llm_cache_hits: int = 0
@@ -476,21 +491,268 @@ def _refrescar_media_en_cache_payload(payload: Dict[str, Any]) -> Dict[str, Any]
     return payload
 
 
+def _es_acceso_loopback_directo(request: Request) -> bool:
+    client_host = request.client.host if request.client else ""
+    viene_de_proxy = any(request.headers.get(h) for h in HEADERS_PROXY_EXTERNO)
+    return client_host in HOSTS_LOCALES_ADMIN and not viene_de_proxy
+
+
+def _tiene_acceso_admin_sistema(request: Request, x_admin_token: Optional[str]) -> bool:
+    """Autoriza automatización local (127.0.0.1 directo) o header X-Admin-Token válido."""
+    if ADMIN_TOKEN and x_admin_token and hmac.compare_digest(x_admin_token.strip(), ADMIN_TOKEN):
+        return True
+    return _es_acceso_loopback_directo(request)
+
+
 def _verificar_acceso_admin(request: Request, x_admin_token: Optional[str]) -> None:
     """
     Restringe endpoints administrativos a loopback local directo (127.0.0.1 / ::1
     sin cabeceras de proxy/túnel como CF-Connecting-IP o X-Forwarded-For) o a
     clientes que envíen el header X-Admin-Token coincidente con TUTOR_ADMIN_TOKEN.
     """
-    if ADMIN_TOKEN and x_admin_token and hmac.compare_digest(x_admin_token.strip(), ADMIN_TOKEN):
-        return
-    client_host = request.client.host if request.client else ""
-    viene_de_proxy = any(request.headers.get(h) for h in HEADERS_PROXY_EXTERNO)
-    if client_host in HOSTS_LOCALES_ADMIN and not viene_de_proxy:
+    if _tiene_acceso_admin_sistema(request, x_admin_token):
         return
     raise HTTPException(
         status_code=403,
         detail="Acceso administrativo denegado. Usa 127.0.0.1 local directo o envía un header X-Admin-Token válido.",
+    )
+
+
+def _extraer_ip_cliente(request: Request) -> str:
+    """
+    Extrae la IP real del cliente confiando en cabeceras de proxy/Cloudflare
+    únicamente cuando la conexión TCP entrante proviene de loopback local (127.0.0.1/::1).
+    """
+    client_host = request.client.host if request.client else "unknown"
+    if client_host in HOSTS_LOCALES_ADMIN:
+        cf_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+        if cf_ip:
+            return cf_ip
+        xff = (request.headers.get("x-forwarded-for") or "").strip()
+        if xff:
+            primera = xff.split(",")[0].strip()
+            if primera:
+                return primera
+        x_real = (request.headers.get("x-real-ip") or "").strip()
+        if x_real:
+            return x_real
+    return client_host
+
+
+def _es_peticion_https(request: Request) -> bool:
+    """Determina si la cookie debe llevar bandera Secure (soporte dual LAN HTTP + HTTPS Tunnel)."""
+    modo = estado.config_auth.cookie_secure
+    if modo == "true":
+        return True
+    if modo == "false":
+        return False
+    if request.url.scheme.lower() == "https":
+        return True
+    client_host = request.client.host if request.client else ""
+    if client_host in HOSTS_LOCALES_ADMIN:
+        xfp = (request.headers.get("x-forwarded-proto") or "").strip().lower()
+        if xfp == "https":
+            return True
+        cf_vis = (request.headers.get("cf-visitor") or "").lower()
+        if '"https"' in cf_vis or "'https'" in cf_vis:
+            return True
+    return False
+
+
+def _sanitizar_next_url(next_url: Optional[str]) -> str:
+    """Evita Open Redirect permitiendo exclusivamente rutas relativas internas."""
+    if not next_url:
+        return "/"
+    candidato = next_url.strip()
+    if not candidato.startswith("/") or candidato.startswith("//") or "\\" in candidato:
+        return "/"
+    partes = urlsplit(candidato)
+    if partes.scheme or partes.netloc:
+        return "/"
+    return candidato
+
+
+def _validar_origen_csrf(request: Request) -> None:
+    """
+    Defensa CSRF para peticiones mutantes autenticadas por cookie:
+    valida Origin (o Referer) contra Host / X-Forwarded-Host / orígenes CORS configurados.
+    """
+    if request.method.upper() not in {"POST", "PUT", "PATCH", "DELETE"}:
+        return
+
+    origin = (request.headers.get("origin") or "").strip()
+    referer = (request.headers.get("referer") or "").strip()
+    if not origin and not referer:
+        return
+
+    if origin.lower() == "null":
+        raise HTTPException(status_code=403, detail="Origen de solicitud no permitido (CSRF).")
+
+    hosts_permitidos = set()
+    host_hdr = (request.headers.get("host") or "").strip().lower()
+    if host_hdr:
+        hosts_permitidos.add(host_hdr)
+    client_host = request.client.host if request.client else ""
+    if client_host in HOSTS_LOCALES_ADMIN:
+        xfh = (request.headers.get("x-forwarded-host") or "").strip().lower()
+        if xfh:
+            hosts_permitidos.add(xfh.split(",")[0].strip())
+
+    origenes_cors = {o.lower() for o in estado.config_auth.cors_origins}
+
+    if origin:
+        if origin.rstrip("/").lower() in origenes_cors:
+            return
+        netloc = urlsplit(origin).netloc.lower()
+        if netloc and netloc in hosts_permitidos:
+            return
+        raise HTTPException(status_code=403, detail="Origen de solicitud no permitido (CSRF).")
+
+    netloc_ref = urlsplit(referer).netloc.lower()
+    if netloc_ref and netloc_ref in hosts_permitidos:
+        return
+    raise HTTPException(status_code=403, detail="Referer de solicitud no permitido (CSRF).")
+
+
+def _establecer_cookie_sesion(response: Response, request: Request, token_raw: str) -> None:
+    response.set_cookie(
+        key=estado.config_auth.cookie_nombre,
+        value=token_raw,
+        max_age=estado.config_auth.sesion_max_seg,
+        httponly=True,
+        samesite="lax",
+        secure=_es_peticion_https(request),
+        path="/",
+    )
+
+
+def _borrar_cookie_sesion(response: Response, request: Request) -> None:
+    response.delete_cookie(
+        key=estado.config_auth.cookie_nombre,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=_es_peticion_https(request),
+    )
+
+
+def _sesion_desarrollo_desactivada() -> SesionActiva:
+    ahora = time.time()
+    return SesionActiva(
+        token_hash="0" * 64,
+        moodle_user_id=0,
+        username="dev_local",
+        email="",
+        nombre_completo="Modo Desarrollo",
+        roles_moodle=("siteadmin",),
+        rol_shiro="admin",
+        creada_en=ahora,
+        ultima_actividad=ahora,
+        expira_en=ahora + 86400,
+        revalidada_en=ahora,
+    )
+
+
+async def obtener_sesion_opcional(request: Request) -> Optional[SesionActiva]:
+    """
+    Obtiene y valida la sesión activa desde cookie HttpOnly.
+    Revalida periódicamente contra MariaDB de Moodle (cada TUTOR_MOODLE_REVALIDAR_SEG)
+    para reflejar suspensiones o cambios de rol en vivo.
+    """
+    if not estado.config_auth.auth_activa:
+        return _sesion_desarrollo_desactivada()
+
+    token_raw = request.cookies.get(estado.config_auth.cookie_nombre)
+    if not token_raw:
+        return None
+
+    sesion = await asyncio.to_thread(estado.sesiones.obtener_sesion, token_raw)
+    if sesion is None:
+        return None
+
+    ahora = time.time()
+    if (ahora - sesion.revalidada_en) >= estado.config_auth.revalidar_seg:
+        usuario_actual, error_conn = await asyncio.to_thread(
+            estado.moodle.consultar_usuario_y_roles,
+            sesion.moodle_user_id,
+        )
+        if not error_conn:
+            estado.moodle_db_disponible = True
+            if usuario_actual is None:
+                await asyncio.to_thread(estado.sesiones.revocar_por_hash, sesion.token_hash)
+                await asyncio.to_thread(
+                    estado.sesiones.registrar_evento_login,
+                    sesion.username,
+                    sesion.moodle_user_id,
+                    "revalidacion_suspendido",
+                    "Cuenta suspendida, eliminada o inactiva en Moodle",
+                    _extraer_ip_cliente(request),
+                )
+                return None
+            actualizada = await asyncio.to_thread(
+                estado.sesiones.actualizar_desde_moodle,
+                sesion.token_hash,
+                usuario_actual,
+                ahora,
+            )
+            if actualizada is not None:
+                sesion = actualizada
+        else:
+            estado.moodle_db_disponible = False
+
+    return sesion
+
+
+async def requerir_sesion(request: Request) -> SesionActiva:
+    """Dependencia obligatoria para todo endpoint de tutor, catálogo y media."""
+    _validar_origen_csrf(request)
+    sesion = await obtener_sesion_opcional(request)
+    if sesion is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Sesión requerida. Inicia sesión con tu cuenta de Moodle.",
+        )
+    return sesion
+
+
+async def requerir_docente_o_admin(
+    request: Request,
+    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
+) -> Optional[SesionActiva]:
+    """
+    Protege endpoints administrativos (/admin/metricas, /admin/sesiones, /recargar):
+    1. Si viene X-Admin-Token válido, autoriza automatización.
+    2. Si viene cookie de sesión, exige rol docente o admin (nunca permite alumno ni en loopback).
+    3. Sin cookie, permite loopback local directo (127.0.0.1/::1 sin headers de proxy) para CI/CD.
+    """
+    if ADMIN_TOKEN and x_admin_token and hmac.compare_digest(x_admin_token.strip(), ADMIN_TOKEN):
+        return None
+
+    tiene_cookie = bool(request.cookies.get(estado.config_auth.cookie_nombre))
+    if not estado.config_auth.auth_activa:
+        return _sesion_desarrollo_desactivada()
+
+    if tiene_cookie:
+        _validar_origen_csrf(request)
+        sesion = await obtener_sesion_opcional(request)
+        if sesion is None:
+            raise HTTPException(status_code=401, detail="Sesión expirada. Inicia sesión nuevamente.")
+        if not sesion.puede_admin:
+            raise HTTPException(
+                status_code=403,
+                detail="Acceso restringido a docentes y administradores de Moodle.",
+            )
+        return sesion
+
+    if _es_acceso_loopback_directo(request):
+        return None
+
+    if x_admin_token:
+        raise HTTPException(status_code=403, detail="Header X-Admin-Token inválido.")
+
+    raise HTTPException(
+        status_code=401,
+        detail="Se requiere sesión docente/administrador o credencial administrativa.",
     )
 
 
@@ -751,6 +1013,23 @@ async def ciclo_de_vida(app: FastAPI):
     (CARPETA_MEDIA / "photoshop" / "comunes").mkdir(parents=True, exist_ok=True)
     (CARPETA_MEDIA / "indesign" / "comunes").mkdir(parents=True, exist_ok=True)
     estado.telemetria.inicializar()
+    estado.sesiones.inicializar()
+    estado.sesiones.purgar_expiradas()
+
+    if estado.config_auth.auth_activa:
+        estado.moodle_db_disponible = await asyncio.to_thread(estado.moodle.verificar_conexion)
+        if estado.moodle_db_disponible:
+            print(
+                f"🔐 Sistema cerrado activo: conexión RO a Moodle MariaDB OK "
+                f"(bd='{estado.config_auth.moodle_db_name}', prefijo='{estado.config_auth.moodle_db_prefix}')."
+            )
+        else:
+            print(
+                "⚠️ Sistema cerrado activo pero MariaDB de Moodle no respondió al arranque "
+                "(fail-closed: las rutas permanecen bloqueadas hasta restablecer conexión)."
+            )
+    else:
+        print("⚠️ AVISO: TUTOR_AUTH_MODO=desactivado (modo desarrollo sin autenticación).")
 
     estado.cliente_ollama = crear_cliente_ollama_async()
     estado.embeddings_disponible = verificar_ollama(salir_si_falla=False)
@@ -791,42 +1070,251 @@ async def ciclo_de_vida(app: FastAPI):
 app = FastAPI(
     title="Tutor Visual de Adobe",
     description="API asíncrona del Tutor Visual Conversacional para Illustrator, Photoshop e InDesign.",
-    version="2.0.0",
+    version="2.1.0",
     lifespan=ciclo_de_vida,
+    docs_url="/docs" if CONFIG_AUTH.docs_publicos else None,
+    redoc_url="/redoc" if CONFIG_AUTH.docs_publicos else None,
+    openapi_url="/openapi.json" if CONFIG_AUTH.docs_publicos else None,
 )
 
-# Nota CORS: allow_origins=['*'] no debe combinarse con allow_credentials=True
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+# CORS cerrado por defecto (mismo origen); solo habilita credenciales si se declaran orígenes explícitos
+if CONFIG_AUTH.cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(CONFIG_AUTH.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Admin-Token", "X-Requested-With"],
+    )
 # Compresión GZip ligera (nivel 4 = bajo uso de CPU en 15 W; excluye SSE y .gif automáticamente)
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=4)
 
 CARPETA_MEDIA.mkdir(parents=True, exist_ok=True)
 CARPETA_FRONTEND.mkdir(parents=True, exist_ok=True)
-app.mount("/media", MediaConCache(directory=str(CARPETA_MEDIA)), name="media")
 app.mount("/static", FrontendSinCacheObsoleto(directory=str(CARPETA_FRONTEND)), name="static")
 
 
 # ==============================================================================
-# RUTA PRINCIPAL (INTERFAZ WEB CONVERSACIONAL)
+# RUTAS DE AUTENTICACIÓN, INTERFAZ Y MEDIA PROTEGIDA
 # ==============================================================================
+class SolicitudLogin(BaseModel):
+    usuario: str = Field(min_length=1, max_length=150)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class SolicitudRevocarSesiones(BaseModel):
+    alcance: Literal["sesion", "usuario", "alumnos"]
+    sesion_id: Optional[str] = Field(default=None, max_length=64)
+    moodle_user_id: Optional[int] = Field(default=None, ge=1)
+
+
+@app.get("/login", include_in_schema=False)
+async def servir_login(
+    request: Request,
+    next: Annotated[Optional[str], Query()] = None,
+):
+    """Sirve la pantalla de inicio de sesión o redirige si el usuario ya tiene sesión válida."""
+    sesion = await obtener_sesion_opcional(request)
+    if sesion is not None:
+        return RedirectResponse(url=_sanitizar_next_url(next), status_code=302)
+
+    archivo_login = CARPETA_FRONTEND / "login.html"
+    if archivo_login.is_file():
+        return FileResponse(archivo_login, headers={"Cache-Control": "no-store"})
+    return HTMLResponse(
+        content="<h2>Shiro-ls · Iniciar sesión</h2><p>No se encontró <code>frontend/login.html</code>.</p>",
+        status_code=200,
+    )
+
+
+@app.post("/auth/login", tags=["Autenticación"])
+async def iniciar_sesion(
+    solicitud: SolicitudLogin,
+    request: Request,
+    response: Response,
+) -> Dict[str, Any]:
+    """Autentica al usuario contra MariaDB de Moodle (solo lectura) y emite cookie HttpOnly."""
+    _validar_origen_csrf(request)
+    ip = _extraer_ip_cliente(request)
+    identificador = solicitud.usuario.strip()
+
+    if not estado.config_auth.auth_activa:
+        dev = _sesion_desarrollo_desactivada()
+        return {"autenticado": True, "auth_activa": False, "usuario": dev.to_user_dict()}
+
+    permitido, retry_after = estado.limitador_login.verificar_permitido(ip, identificador)
+    if not permitido:
+        await asyncio.to_thread(
+            estado.sesiones.registrar_evento_login,
+            identificador,
+            None,
+            "rate_limited",
+            f"retry_after={retry_after}s",
+            ip,
+        )
+        return JSONResponse(
+            status_code=429,
+            content={
+                "detail": f"Demasiados intentos fallidos. Espera {retry_after} segundos antes de reintentar."
+            },
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    resultado = await asyncio.to_thread(
+        estado.moodle.autenticar,
+        identificador,
+        solicitud.password,
+    )
+
+    if resultado.error_conexion:
+        estado.moodle_db_disponible = False
+        await asyncio.to_thread(
+            estado.sesiones.registrar_evento_login,
+            identificador,
+            None,
+            "login_db_error",
+            resultado.motivo,
+            ip,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="Servicio de autenticación de Moodle temporalmente no disponible.",
+        )
+
+    estado.moodle_db_disponible = True
+
+    if not resultado.ok or resultado.usuario is None:
+        estado.limitador_login.registrar_fallo(ip, identificador)
+        await asyncio.to_thread(
+            estado.sesiones.registrar_evento_login,
+            identificador,
+            None,
+            "login_fail",
+            resultado.motivo,
+            ip,
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Usuario o contraseña incorrectos.",
+        )
+
+    estado.limitador_login.registrar_exito(ip, identificador)
+    user_agent = (request.headers.get("user-agent") or "")[:240]
+    token_raw, sesion = await asyncio.to_thread(
+        estado.sesiones.crear_sesion,
+        resultado.usuario,
+        ip,
+        user_agent,
+    )
+    await asyncio.to_thread(
+        estado.sesiones.registrar_evento_login,
+        sesion.username,
+        sesion.moodle_user_id,
+        "login_ok",
+        f"rol={sesion.rol_shiro}",
+        ip,
+    )
+    _establecer_cookie_sesion(response, request, token_raw)
+    return {
+        "autenticado": True,
+        "auth_activa": True,
+        "usuario": sesion.to_user_dict(),
+    }
+
+
+@app.get("/auth/me", tags=["Autenticación"])
+async def obtener_usuario_actual(
+    sesion: Annotated[SesionActiva, Depends(requerir_sesion)],
+) -> Dict[str, Any]:
+    """Devuelve el perfil y rol activo de la sesión autenticada."""
+    return {
+        "autenticado": True,
+        "auth_activa": estado.config_auth.auth_activa,
+        "usuario": sesion.to_user_dict(),
+    }
+
+
+@app.post("/auth/logout", tags=["Autenticación"])
+async def cerrar_sesion(request: Request, response: Response) -> Dict[str, str]:
+    """Revoca la sesión actual en SQLite y elimina la cookie del navegador."""
+    _validar_origen_csrf(request)
+    token_raw = request.cookies.get(estado.config_auth.cookie_nombre)
+    if token_raw and estado.config_auth.auth_activa:
+        sesion = await asyncio.to_thread(estado.sesiones.obtener_sesion, token_raw)
+        await asyncio.to_thread(estado.sesiones.revocar_sesion, token_raw)
+        if sesion is not None:
+            await asyncio.to_thread(
+                estado.sesiones.registrar_evento_login,
+                sesion.username,
+                sesion.moodle_user_id,
+                "logout",
+                "cierre_manual",
+                _extraer_ip_cliente(request),
+            )
+    _borrar_cookie_sesion(response, request)
+    return {"estado": "sesion_cerrada"}
+
+
+@app.post("/auth/logout-all", tags=["Autenticación"])
+async def cerrar_todas_las_sesiones(
+    request: Request,
+    response: Response,
+    sesion: Annotated[SesionActiva, Depends(requerir_sesion)],
+) -> Dict[str, Any]:
+    """Revoca todas las sesiones activas del usuario autenticado en cualquier equipo."""
+    revocadas = 0
+    if estado.config_auth.auth_activa:
+        revocadas = await asyncio.to_thread(
+            estado.sesiones.revocar_todas_usuario,
+            sesion.moodle_user_id,
+        )
+        await asyncio.to_thread(
+            estado.sesiones.registrar_evento_login,
+            sesion.username,
+            sesion.moodle_user_id,
+            "logout_all",
+            f"revocadas={revocadas}",
+            _extraer_ip_cliente(request),
+        )
+    _borrar_cookie_sesion(response, request)
+    return {"estado": "sesiones_cerradas", "revocadas": revocadas}
+
+
+@app.get("/media/{ruta:path}", include_in_schema=False, dependencies=[Depends(requerir_sesion)])
+def servir_media_protegida(ruta: str):
+    """
+    Sirve animaciones (.mp4/.webm/.webp/.gif) exclusivamente a sesiones válidas,
+    con protección contra path traversal y Cache-Control: private para no filtrar en proxies/CDN.
+    """
+    base = CARPETA_MEDIA.resolve()
+    try:
+        objetivo = (base / ruta).resolve()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Ruta de recurso inválida.")
+
+    if not objetivo.is_relative_to(base):
+        raise HTTPException(status_code=403, detail="Acceso denegado.")
+    if not objetivo.is_file():
+        raise HTTPException(status_code=404, detail="Recurso multimedia no encontrado.")
+
+    return FileResponse(objetivo, headers={"Cache-Control": "private, max-age=604800"})
+
+
 @app.get("/", include_in_schema=False)
-def servir_interfaz_web():
-    """Sirve frontend/index.html con revalidación limpia."""
+async def servir_interfaz_web(request: Request):
+    """Sirve frontend/index.html solo con sesión válida; redirige a /login si es anónimo."""
+    sesion = await obtener_sesion_opcional(request)
+    if sesion is None:
+        return RedirectResponse(url="/login", status_code=302)
+
     archivo_index = CARPETA_FRONTEND / "index.html"
     if archivo_index.is_file():
-        return FileResponse(archivo_index, headers={"Cache-Control": "no-cache"})
+        return FileResponse(archivo_index, headers={"Cache-Control": "no-store"})
 
     return HTMLResponse(
         content=(
             "<h2>Tutor Adobe API activo</h2>"
-            "<p>No se encontró <code>frontend/index.html</code>. "
-            "Prueba la API en <a href='/docs'>/docs</a>.</p>"
+            "<p>No se encontró <code>frontend/index.html</code>.</p>"
         ),
         status_code=200,
     )
@@ -1066,17 +1554,27 @@ async def _ejecutar_busqueda_rag(
 # ==============================================================================
 # ENDPOINTS DE LA API
 # ==============================================================================
-@app.get("/salud", tags=["Sistema"])
-def verificar_salud() -> Dict[str, Any]:
-    """Comprueba estado del servidor, modelos Ollama y métricas en vivo."""
+def _construir_salud_detallada() -> Dict[str, Any]:
+    """Construye el diagnóstico detallado para docentes, admins y sondas locales."""
     programas = sorted({doc.programa for doc in indice_hibrido.docs})
     promedio_ms = (
         round(estado.suma_busqueda_ms / estado.total_consultas, 1)
         if estado.total_consultas > 0
         else 0.0
     )
+    sesiones_activas = (
+        estado.sesiones.contar_sesiones_activas()
+        if estado.config_auth.auth_activa
+        else 0
+    )
     return {
         "estado": "activo" if estado.embeddings_disponible else "limitado",
+        "auth_requerida": estado.config_auth.auth_activa,
+        "auth": {
+            "modo": estado.config_auth.modo,
+            "moodle_db_disponible": estado.moodle_db_disponible,
+            "sesiones_activas": sesiones_activas,
+        },
         "perfil_hardware": "kamrui_e3b_cpu",
         "almacen_vectores": "numpy_npz",
         "guias_indexadas": len(indice_hibrido.docs),
@@ -1106,7 +1604,41 @@ def verificar_salud() -> Dict[str, Any]:
     }
 
 
-@app.get("/guias", tags=["Tutor"])
+@app.get("/salud", tags=["Sistema"])
+async def verificar_salud(
+    request: Request,
+    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
+) -> Dict[str, Any]:
+    """
+    Liveness check:
+    - Anónimo: devuelve únicamente estado básico sin filtrar métricas internas.
+    - Sesión válida (alumno): estado básico + guías/modelos para el indicador de la UI.
+    - Docente/Admin, loopback local directo o X-Admin-Token: diagnóstico completo.
+    """
+    es_admin_sys = _tiene_acceso_admin_sistema(request, x_admin_token)
+    sesion = await obtener_sesion_opcional(request)
+
+    if es_admin_sys or not estado.config_auth.auth_activa or (sesion is not None and sesion.puede_admin):
+        return await asyncio.to_thread(_construir_salud_detallada)
+
+    if sesion is not None:
+        return {
+            "estado": "activo" if estado.embeddings_disponible else "limitado",
+            "auth_requerida": True,
+            "guias_indexadas": len(indice_hibrido.docs),
+            "programas_disponibles": sorted({doc.programa for doc in indice_hibrido.docs}),
+            "embeddings_disponible": estado.embeddings_disponible,
+            "modelo_chat": MODELO_CHAT,
+            "modelo_chat_disponible": estado.modelo_chat_disponible,
+        }
+
+    return {
+        "estado": "activo" if estado.embeddings_disponible else "limitado",
+        "auth_requerida": True,
+    }
+
+
+@app.get("/guias", tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 def listar_guias(
     programa: Annotated[str, Query(description="Filtro por programa o 'todos'.")] = "todos",
 ) -> RespuestaCatalogo:
@@ -1119,7 +1651,7 @@ def listar_guias(
     )
 
 
-@app.post("/preguntar", tags=["Tutor"])
+@app.post("/preguntar", tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
     """
     Flujo RAG híbrido completo (retrocompatible):
@@ -1239,7 +1771,7 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
     return respuesta
 
 
-@app.post("/preguntar/stream", response_class=EventSourceResponse, tags=["Tutor"])
+@app.post("/preguntar/stream", response_class=EventSourceResponse, tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 async def preguntar_al_tutor_stream(
     solicitud: SolicitudPregunta,
 ) -> AsyncIterable[ServerSentEvent]:
@@ -1499,7 +2031,7 @@ async def preguntar_al_tutor_stream(
     )
 
 
-@app.get("/guia/{guia_id}", tags=["Tutor"])
+@app.get("/guia/{guia_id}", tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 def obtener_guia_directa(guia_id: str) -> Dict[str, Any]:
     """
     Devuelve una guía exacta por su ID desde memoria en < 1 ms (sin pasar por el LLM).
@@ -1521,7 +2053,7 @@ def obtener_guia_directa(guia_id: str) -> Dict[str, Any]:
     }
 
 
-@app.post("/preguntar/paso", tags=["Tutor"])
+@app.post("/preguntar/paso", tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 async def preguntar_sobre_paso(solicitud: SolicitudPreguntaPaso) -> RespuestaPreguntaPaso:
     """
     Micro-ayuda contextual para resolver una duda puntual sobre el paso activo (<300 tokens).
@@ -1614,7 +2146,7 @@ async def preguntar_sobre_paso(solicitud: SolicitudPreguntaPaso) -> RespuestaPre
         estado.semaforo_llm.release()
 
 
-@app.post("/evento/rescate", tags=["Tutor"])
+@app.post("/evento/rescate", tags=["Tutor"], dependencies=[Depends(requerir_sesion)])
 async def registrar_evento_rescate(evento: EventoRescate) -> Dict[str, str]:
     """Registra de forma anónima qué paso generó apertura de ayuda de rescate."""
     await asyncio.to_thread(
@@ -1629,41 +2161,115 @@ async def registrar_evento_rescate(evento: EventoRescate) -> Dict[str, str]:
 
 
 @app.get("/admin", include_in_schema=False)
-def servir_panel_docente():
-    """Sirve el panel ligero docente (los datos reales se protegen en /admin/metricas y /recargar)."""
+async def servir_panel_docente(request: Request):
+    """Sirve el panel docente únicamente a usuarios con rol docente/admin de Moodle."""
+    sesion = await obtener_sesion_opcional(request)
+    if sesion is None:
+        return RedirectResponse(url=f"/login?next={quote('/admin', safe='/')}", status_code=302)
+    if not sesion.puede_admin:
+        return HTMLResponse(
+            status_code=403,
+            content=(
+                "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'>"
+                "<meta name='viewport' content='width=device-width, initial-scale=1.0'>"
+                "<title>Shiro-ls · Acceso restringido</title>"
+                "<link rel='stylesheet' href='/static/styles.css'></head>"
+                "<body style='display:grid;place-items:center;min-height:100vh;padding:24px;'>"
+                "<main style='max-width:440px;background:var(--surface);border:1px solid var(--border);"
+                "border-radius:16px;padding:24px;text-align:center;'>"
+                "<h1 style='margin:0 0 8px;font-size:1.2rem;'>Acceso restringido</h1>"
+                "<p style='margin:0 0 16px;color:var(--ink-secondary);font-size:0.92rem;'>"
+                "El Panel Docente está reservado para profesores y administradores de Moodle.</p>"
+                "<a href='/' class='btn btn-primary' style='text-decoration:none;'>Volver al tutor</a>"
+                "</main></body></html>"
+            ),
+            headers={"Cache-Control": "no-store"},
+        )
+
     archivo_admin = CARPETA_FRONTEND / "admin.html"
     if archivo_admin.is_file():
-        return FileResponse(archivo_admin, headers={"Cache-Control": "no-cache"})
+        return FileResponse(archivo_admin, headers={"Cache-Control": "no-store"})
     raise HTTPException(status_code=404, detail="Panel docente no encontrado.")
 
 
 @app.get("/admin/metricas", tags=["Administración"])
 async def obtener_metricas_docente(
-    request: Request,
+    _actor: Annotated[Optional[SesionActiva], Depends(requerir_docente_o_admin)],
     dias: Annotated[int, Query(ge=1, le=365)] = 30,
-    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
 ) -> Dict[str, Any]:
-    """Devuelve estado en vivo de KAMRUI + telemetría anónima del aula (protegido)."""
-    _verificar_acceso_admin(request, x_admin_token)
-    resumen = await asyncio.to_thread(estado.telemetria.obtener_resumen, dias, 20)
+    """Devuelve estado en vivo de KAMRUI + telemetría anónima del aula + resumen de seguridad."""
+    resumen, salud, seguridad = await asyncio.gather(
+        asyncio.to_thread(estado.telemetria.obtener_resumen, dias, 20),
+        asyncio.to_thread(_construir_salud_detallada),
+        asyncio.to_thread(estado.sesiones.resumen_seguridad, dias),
+    )
     return {
-        "salud": verificar_salud(),
+        "salud": salud,
         "telemetria": resumen,
+        "seguridad": seguridad,
     }
+
+
+@app.get("/admin/sesiones", tags=["Administración"])
+async def listar_sesiones_admin(
+    _actor: Annotated[Optional[SesionActiva], Depends(requerir_docente_o_admin)],
+    limite: Annotated[int, Query(ge=1, le=250)] = 100,
+) -> Dict[str, Any]:
+    """Lista sesiones activas y auditoría reciente de accesos para docentes y admins."""
+    activas, auditoria, resumen = await asyncio.gather(
+        asyncio.to_thread(estado.sesiones.listar_sesiones_activas, limite),
+        asyncio.to_thread(estado.sesiones.listar_auditoria_reciente, 30),
+        asyncio.to_thread(estado.sesiones.resumen_seguridad, 7),
+    )
+    return {
+        "resumen": resumen,
+        "sesiones_activas": activas,
+        "auditoria_reciente": auditoria,
+    }
+
+
+@app.post("/admin/sesiones/revocar", tags=["Administración"])
+async def revocar_sesiones_admin(
+    solicitud: SolicitudRevocarSesiones,
+    request: Request,
+    actor: Annotated[Optional[SesionActiva], Depends(requerir_docente_o_admin)],
+) -> Dict[str, Any]:
+    """Permite a docentes/admins cerrar una sesión específica, todas las de un usuario o todas las de alumnos."""
+    if solicitud.alcance == "sesion":
+        if not solicitud.sesion_id:
+            raise HTTPException(status_code=400, detail="Debes indicar 'sesion_id'.")
+        revocadas = await asyncio.to_thread(estado.sesiones.revocar_por_prefijo, solicitud.sesion_id)
+    elif solicitud.alcance == "usuario":
+        if not solicitud.moodle_user_id:
+            raise HTTPException(status_code=400, detail="Debes indicar 'moodle_user_id'.")
+        revocadas = await asyncio.to_thread(
+            estado.sesiones.revocar_todas_usuario,
+            solicitud.moodle_user_id,
+        )
+    else:
+        revocadas = await asyncio.to_thread(estado.sesiones.revocar_todas_alumnos)
+
+    actor_nombre = actor.username if actor else "admin_sistema"
+    await asyncio.to_thread(
+        estado.sesiones.registrar_evento_login,
+        actor_nombre,
+        actor.moodle_user_id if actor else None,
+        "sesion_revocada",
+        f"alcance={solicitud.alcance} revocadas={revocadas}",
+        _extraer_ip_cliente(request),
+    )
+    return {"estado": "ok", "alcance": solicitud.alcance, "revocadas": revocadas}
 
 
 @app.post("/recargar", tags=["Administración"])
 async def recargar_guias(
-    request: Request,
-    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
+    _actor: Annotated[Optional[SesionActiva], Depends(requerir_docente_o_admin)],
 ) -> Dict[str, Any]:
     """
     Re-lee los JSON y pasos base en 'datos/' con indexación incremental,
     limpia cachés y refresca el estado de los modelos de Ollama sin reiniciar.
-    Protegido: requiere origen local (127.0.0.1/::1) o header X-Admin-Token válido.
+    Protegido: requiere sesión docente/admin, origen local directo (127.0.0.1/::1) o X-Admin-Token válido.
     """
-    _verificar_acceso_admin(request, x_admin_token)
-
     if estado.coleccion is None:
         raise HTTPException(status_code=503, detail="Base de datos no disponible.")
 
