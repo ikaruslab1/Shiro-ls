@@ -53,8 +53,9 @@ jobs:
             ./venv/bin/pip install --quiet -r requirements.txt
           fi
 
-          echo "Validando integridad de datos JSON..."
+          echo "Validando integridad de datos JSON y suite de pruebas..."
           ./venv/bin/python -c "from buscador_rag import validar_integridad_datos; r = validar_integridad_datos(lanzar_si_falla=True); print('Integridad OK:', r)"
+          ./venv/bin/python -m unittest discover -s tests -p "test_*.py" -v
 
           if echo "$CHANGED" | grep -qE '^(FULL_DEPLOY|.*\.py|requirements\.txt)$'; then
             echo "Reiniciando tutor-adobe.service..."

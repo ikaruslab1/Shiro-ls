@@ -65,23 +65,37 @@
   };
 
   const STORAGE_PROGRAM_KEY = "shiro_programa_activo";
+  const STORAGE_OS_KEY = "shiro_so_activo";
   const VALID_PROGRAMS = new Set(["illustrator", "photoshop", "indesign", "todos"]);
   const MAX_PROFUNDIDAD_RESCATE = 4;
   const VIEW_FADEOUT_MS = 220;
   const VIEW_ENTER_MS = 380;
   const FAQ_INTERVAL_MS = 4000;
 
+  function detectarSistemaOperativo() {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_OS_KEY);
+      if (saved === "windows" || saved === "mac") return saved;
+    } catch (_e) {}
+    const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    return /mac|iphone|ipad/i.test(plat) ? "mac" : "windows";
+  }
+
   // =========================================================================
   // 1. ESTADO GLOBAL
   // =========================================================================
   const appState = {
     programa: "illustrator",
+    soActivo: detectarSistemaOperativo(),
     tieneProgramaGuardado: false,
     selectorAbierto: false,
     transicionandoVista: false,
     modoRapido: false,
     consultando: false,
+    abortController: null,
     catalogo: [],
+    catalogoAlcance: "actual", // "actual" | "todos"
+    catalogoSoloRescates: false,
     turnos: [],
     dropdownActivo: null,
     toastTimer: null,
@@ -120,7 +134,11 @@
     catalogMenu: document.getElementById("catalog-menu"),
     catalogCount: document.getElementById("catalog-count"),
     catalogFilterInput: document.getElementById("catalog-filter-input"),
+    catalogScopeActive: document.getElementById("catalog-scope-active"),
+    catalogScopeAll: document.getElementById("catalog-scope-all"),
+    catalogOnlyRescues: document.getElementById("catalog-only-rescues"),
     catalogList: document.getElementById("catalog-list"),
+    selectorCountPills: Array.from(document.querySelectorAll("[data-count-program]")),
 
     statusDropdown: document.getElementById("status-dropdown"),
     statusTrigger: document.getElementById("status-trigger"),
@@ -129,6 +147,7 @@
     statusDetailTitle: document.getElementById("status-detail-title"),
     statusDetailSub: document.getElementById("status-detail-sub"),
     fastModeToggle: document.getElementById("fast-mode-toggle"),
+    osSwitchBtns: Array.from(document.querySelectorAll(".os-switch-btn")),
 
     chatViewport: document.getElementById("chat-viewport"),
     emptyState: document.getElementById("empty-state"),
@@ -139,6 +158,7 @@
     chatForm: document.getElementById("chat-form"),
     queryInput: document.getElementById("query-input"),
     composerFeedback: document.getElementById("composer-feedback"),
+    stopBtn: document.getElementById("stop-btn"),
     submitBtn: document.getElementById("submit-btn"),
 
     programDropdown: document.getElementById("program-dropdown"),
@@ -152,6 +172,7 @@
     zoomModalTitle: document.getElementById("zoom-modal-title"),
     zoomModalStage: document.getElementById("zoom-modal-stage"),
     zoomModalImg: document.getElementById("zoom-modal-img"),
+    zoomModalVideo: document.getElementById("zoom-modal-video"),
     zoomInBtn: document.getElementById("zoom-in-btn"),
     zoomOutBtn: document.getElementById("zoom-out-btn"),
     zoomLevelBtn: document.getElementById("zoom-level-btn"),
@@ -692,6 +713,8 @@
     }
 
     actualizarIndicadoresSelector();
+    actualizarPillsCatalogo();
+    renderCatalogoDropdown(dom.catalogFilterInput ? dom.catalogFilterInput.value : "");
     cerrarDropdowns();
     if (!appState.selectorAbierto && !dom.emptyState.hidden) {
       iniciarRotadorFaq({ reiniciarLista: true });
@@ -741,13 +764,57 @@
     }
   }
 
+  function actualizarConteosSelectorProgramas() {
+    const conteo = { illustrator: 0, photoshop: 0, indesign: 0 };
+    appState.catalogo.forEach((item) => {
+      if (Object.prototype.hasOwnProperty.call(conteo, item.programa)) {
+        conteo[item.programa] += 1;
+      }
+    });
+    dom.selectorCountPills.forEach((pill) => {
+      const prog = pill.dataset.countProgram;
+      const n = conteo[prog] || 0;
+      pill.hidden = false;
+      pill.classList.toggle("is-soon", n === 0);
+      pill.textContent = n > 0 ? `${n} guías` : "Próximamente";
+    });
+  }
+
+  function actualizarPillsCatalogo() {
+    const usarTodos = appState.catalogoAlcance === "todos" || appState.programa === "todos";
+    if (dom.catalogScopeActive) {
+      dom.catalogScopeActive.textContent =
+        appState.programa === "todos" ? "Programa actual" : PROGRAM_NAMES[appState.programa] || "Actual";
+      dom.catalogScopeActive.classList.toggle("is-active", !usarTodos);
+      dom.catalogScopeActive.setAttribute("aria-pressed", String(!usarTodos));
+    }
+    if (dom.catalogScopeAll) {
+      dom.catalogScopeAll.classList.toggle("is-active", usarTodos);
+      dom.catalogScopeAll.setAttribute("aria-pressed", String(usarTodos));
+    }
+    if (dom.catalogOnlyRescues) {
+      dom.catalogOnlyRescues.classList.toggle("is-active", appState.catalogoSoloRescates);
+      dom.catalogOnlyRescues.setAttribute("aria-pressed", String(appState.catalogoSoloRescates));
+    }
+  }
+
+  function actualizarUIOS() {
+    dom.osSwitchBtns.forEach((btn) => {
+      const activo = btn.dataset.os === appState.soActivo;
+      btn.classList.toggle("is-active", activo);
+      btn.setAttribute("aria-pressed", String(activo));
+    });
+    renderCatalogoDropdown(dom.catalogFilterInput ? dom.catalogFilterInput.value : "");
+  }
+
   async function cargarCatalogoGuias() {
     try {
       const resp = await fetch("/guias?programa=todos", { cache: "no-store" });
       if (!resp.ok) return;
       const data = await resp.json();
       appState.catalogo = Array.isArray(data.guias) ? data.guias : [];
-      dom.catalogCount.textContent = String(appState.catalogo.length);
+      actualizarConteosSelectorProgramas();
+      actualizarPillsCatalogo();
       renderCatalogoDropdown(dom.catalogFilterInput.value);
       if (!appState.selectorAbierto && !dom.emptyState.hidden) {
         iniciarRotadorFaq({ reiniciarLista: true });
@@ -763,8 +830,12 @@
   function renderCatalogoDropdown(filtroTexto = "") {
     dom.catalogList.textContent = "";
     const q = filtroTexto.trim().toLowerCase();
+    const filtrarPorProgramaActivo =
+      appState.catalogoAlcance === "actual" && appState.programa !== "todos";
 
     const filtradas = appState.catalogo.filter((item) => {
+      if (filtrarPorProgramaActivo && item.programa !== appState.programa) return false;
+      if (appState.catalogoSoloRescates && !item.es_rescate) return false;
       if (!q) return true;
       return (
         item.titulo.toLowerCase().includes(q) ||
@@ -772,6 +843,10 @@
         item.programa.toLowerCase().includes(q)
       );
     });
+
+    if (dom.catalogCount) {
+      dom.catalogCount.textContent = String(filtradas.length);
+    }
 
     if (filtradas.length === 0) {
       dom.catalogList.appendChild(
@@ -788,6 +863,8 @@
       grupos.get(cat).push(item);
     });
 
+    const mostrarBadgePrograma = !filtrarPorProgramaActivo;
+
     grupos.forEach((items, categoria) => {
       dom.catalogList.appendChild(
         createEl("div", { className: "catalog-group-label", text: categoria })
@@ -797,15 +874,24 @@
           className: "catalog-item-btn",
           attrs: { type: "button", role: "menuitem" },
         });
+        if (mostrarBadgePrograma && PROGRAM_BADGES[item.programa]) {
+          btn.appendChild(
+            createEl("span", {
+              className: "catalog-item-prog",
+              text: PROGRAM_BADGES[item.programa],
+            })
+          );
+        }
         btn.appendChild(createEl("span", { className: "catalog-item-title", text: item.titulo }));
 
         if (item.es_rescate) {
           btn.appendChild(createEl("span", { className: "catalog-item-rescue", text: "Rescate" }));
         }
 
-        if (item.atajo_win && !item.atajo_win.toLowerCase().includes("sin atajo")) {
-          const corto = item.atajo_win.split("/")[0].split("(")[0].trim();
-          if (corto && corto.length <= 12) {
+        const atajoSO = appState.soActivo === "mac" ? (item.atajo_mac || item.atajo_win) : item.atajo_win;
+        if (atajoSO && !atajoSO.toLowerCase().includes("sin atajo")) {
+          const corto = atajoSO.split("/")[0].split("(")[0].trim();
+          if (corto && corto.length <= 14) {
             btn.appendChild(createEl("span", { className: "catalog-item-kbd", text: corto }));
           }
         }
@@ -852,6 +938,9 @@
       rescateAbierto: false,
       rescateError: "",
       cargandoRescate: false,
+      dudaPasoAbierta: false,
+      dudaPasoRespuesta: "",
+      dudaPasoCargando: false,
       pilaRetorno: [],
     };
   }
@@ -913,6 +1002,7 @@
     if (appState.consultando) return;
 
     appState.consultando = true;
+    appState.abortController = new AbortController();
     actualizarEstadoBotonEnviar();
     dom.queryInput.value = "";
     autoajustarTextarea();
@@ -934,6 +1024,7 @@
       const resp = await fetch("/preguntar/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: appState.abortController.signal,
         body: JSON.stringify({
           pregunta,
           programa: appState.programa,
@@ -991,8 +1082,31 @@
               refs.altSlot,
               alts,
               payload.guia ? payload.guia.id : null,
-              !encontroGuia // Si no encontró guía principal, desplegar alternativas automáticamente
+              !encontroGuia
             );
+          }
+
+          if (!encontroGuia && payload.sugerencia_programa && payload.sugerencia_programa.id) {
+            const sug = payload.sugerencia_programa;
+            const nombreProg = PROGRAM_NAMES[sug.programa] || sug.programa;
+            const banner = createEl("div", { className: "program-suggestion-banner" });
+            const msg = createEl("span");
+            msg.append(
+              document.createTextNode("Esta herramienta suele estar en "),
+              createEl("strong", { text: nombreProg }),
+              document.createTextNode(`: ${sug.titulo}`)
+            );
+            const goBtn = createEl("button", {
+              className: "btn btn-primary btn-sm",
+              text: `Ver en ${nombreProg}`,
+              attrs: { type: "button" },
+            });
+            goBtn.addEventListener("click", () => {
+              seleccionarPrograma(sug.programa, PROGRAM_BADGES[sug.programa] || "Ai");
+              abrirGuiaDirectaComoTurno(sug.id, sug.titulo);
+            });
+            banner.append(msg, goBtn);
+            refs.altSlot.prepend(banner);
           }
           scrollChatToBottom();
         } else if (eventName === "token") {
@@ -1036,12 +1150,20 @@
       }
     } catch (err) {
       ocultarThinking();
-      refs.prose.hidden = false;
-      refs.prose.classList.add("is-error");
-      refs.prose.textContent =
-        err.message || "No se pudo conectar con el servidor. Verifica que esté encendido.";
+      if (err && err.name === "AbortError") {
+        if (textoAcumulado) {
+          renderFormattedProse(refs.prose, textoAcumulado, false);
+        }
+        showToast("Respuesta detenida");
+      } else {
+        refs.prose.hidden = false;
+        refs.prose.classList.add("is-error");
+        refs.prose.textContent =
+          err.message || "No se pudo conectar con el servidor. Verifica que esté encendido.";
+      }
     } finally {
       appState.consultando = false;
+      appState.abortController = null;
       actualizarEstadoBotonEnviar();
       dom.queryInput.focus();
     }
@@ -1227,7 +1349,11 @@
           document.createTextNode("Mac"),
           createEl("kbd", { className: "kbd", text: atajos.mac || "—" })
         );
-        shortcutsDrawer.append(winPair, macPair);
+        if (appState.soActivo === "mac") {
+          shortcutsDrawer.append(macPair, winPair);
+        } else {
+          shortcutsDrawer.append(winPair, macPair);
+        }
         shortcutsDrawer.hidden = false;
       } else {
         shortcutsDrawer.hidden = true;
@@ -1417,6 +1543,8 @@
             });
             gState.rescateAbierto = false;
             gState.rescateError = "";
+            gState.dudaPasoAbierta = false;
+            gState.dudaPasoRespuesta = "";
             if (gState.ramaActiva) {
               if (gState.idxSubpaso + 1 < (gState.ramaActiva.pasos || []).length) {
                 gState.idxSubpaso += 1;
@@ -1440,9 +1568,53 @@
           () => {
             gState.rescateAbierto = !gState.rescateAbierto;
             gState.rescateError = "";
+            if (gState.rescateAbierto && gState.guia) {
+              fetch("/evento/rescate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  programa: gState.guia.programa || appState.programa,
+                  guia_id: gState.guia.id || "",
+                  guia_titulo: gState.guia.titulo || "",
+                  paso_titulo: paso.titulo_corto || "",
+                  guia_rescate_id: (paso.rescate && paso.rescate.guia_rescate_id) || null,
+                }),
+              }).catch(() => {});
+            }
             pintarCuerpo();
           },
-          abrirRescateEnTarjeta
+          abrirRescateEnTarjeta,
+          () => {
+            gState.dudaPasoAbierta = !gState.dudaPasoAbierta;
+            pintarCuerpo();
+          },
+          async (preguntaPaso) => {
+            if (!gState.guia || !preguntaPaso || gState.dudaPasoCargando) return;
+            gState.dudaPasoCargando = true;
+            gState.dudaPasoRespuesta = "Consultando este paso...";
+            pintarCuerpo();
+            try {
+              const resp = await fetch("/preguntar/paso", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  guia_id: gState.guia.id,
+                  paso_indice: gState.idxBloque,
+                  rama_id: gState.ramaActiva ? gState.ramaActiva.id_rama : null,
+                  subpaso_indice: gState.idxSubpaso,
+                  pregunta: preguntaPaso,
+                }),
+              });
+              const data = await resp.json().catch(() => null);
+              if (!resp.ok || !data) throw new Error((data && data.detail) || "No se pudo consultar el paso.");
+              gState.dudaPasoRespuesta = data.respuesta || "";
+            } catch (err) {
+              gState.dudaPasoRespuesta = err.message || "No se pudo resolver la duda del paso.";
+            } finally {
+              gState.dudaPasoCargando = false;
+              pintarCuerpo();
+            }
+          }
         )
       );
     };
@@ -1462,9 +1634,87 @@
     pintarCuerpo();
   }
 
-  function buildMediaElement(paso) {
+  function buildMediaElement(paso, guia) {
     if (paso.media_existe && paso.media_url) {
+      const esVideo =
+        paso.media_tipo === "video" || /\.(mp4|webm)(\?.*)?$/i.test(paso.media_url);
       const stage = createEl("div", { className: "step-media-stage" });
+
+      if (esVideo) {
+        const video = createEl("video", {
+          className: "step-media-img",
+          attrs: {
+            src: paso.media_url,
+            autoplay: "",
+            loop: "",
+            muted: "",
+            playsinline: "",
+            preload: "metadata",
+            "aria-label": paso.titulo_corto || "Demostración en video del paso",
+          },
+        });
+        video.muted = true;
+
+        const controls = createEl("div", { className: "video-controls-bar" });
+        const pauseBtn = createEl("button", {
+          className: "video-ctrl-btn",
+          text: "Pausar",
+          attrs: { type: "button" },
+        });
+        pauseBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (video.paused) {
+            video.play().catch(() => {});
+            pauseBtn.textContent = "Pausar";
+          } else {
+            video.pause();
+            pauseBtn.textContent = "Reanudar";
+          }
+        });
+
+        const replayBtn = createEl("button", {
+          className: "video-ctrl-btn",
+          text: "↺",
+          attrs: { type: "button", title: "Reiniciar desde 0", "aria-label": "Reiniciar desde 0" },
+        });
+        replayBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          video.currentTime = 0;
+          video.play().catch(() => {});
+          pauseBtn.textContent = "Pausar";
+        });
+
+        const slowBtn = createEl("button", {
+          className: "video-ctrl-btn",
+          text: "1×",
+          attrs: { type: "button", title: "Alternar cámara lenta 0.5×" },
+        });
+        slowBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const lento = video.playbackRate > 0.75;
+          video.playbackRate = lento ? 0.5 : 1.0;
+          slowBtn.textContent = lento ? "0.5×" : "1×";
+          slowBtn.classList.toggle("is-active", lento);
+        });
+
+        const zoomBtn = createEl("button", {
+          className: "video-ctrl-btn",
+          text: "Ampliar",
+          attrs: { type: "button" },
+        });
+        zoomBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          abrirModalZoom(paso.media_url, paso.titulo_corto || "Demostración visual", true);
+        });
+
+        controls.append(pauseBtn, replayBtn, slowBtn, zoomBtn);
+        video.addEventListener("error", () => {
+          if (stage.parentNode) stage.parentNode.replaceChild(buildQuietMediaNote(paso.media, guia), stage);
+        });
+        stage.append(video, controls);
+        return stage;
+      }
+
       const trigger = createEl("button", {
         className: "step-media-trigger",
         attrs: {
@@ -1482,35 +1732,69 @@
         },
       });
       trigger.addEventListener("click", () => {
-        abrirModalZoom(paso.media_url, paso.titulo_corto || "Demostración visual");
+        abrirModalZoom(paso.media_url, paso.titulo_corto || "Demostración visual", false);
       });
       img.addEventListener("error", () => {
-        if (stage.parentNode) stage.parentNode.replaceChild(buildQuietMediaNote(paso.media), stage);
+        if (stage.parentNode) stage.parentNode.replaceChild(buildQuietMediaNote(paso.media, guia), stage);
       });
       trigger.appendChild(img);
       stage.appendChild(trigger);
       return stage;
     }
-    return buildQuietMediaNote(paso.media);
+    return buildQuietMediaNote(paso.media, guia);
   }
 
-  function buildQuietMediaNote(mediaPath) {
-    const note = createEl("div", {
-      className: "media-quiet-note",
+  function buildQuietMediaNote(mediaPath, guia) {
+    const card = createEl("div", {
+      className: "fallback-visual-card",
       attrs: mediaPath ? { title: `Archivo visual esperado: ${mediaPath}` } : {},
     });
-    note.append(
-      createIcon("film"),
-      createEl("span", { text: "Animación visual en preparación" })
-    );
-    return note;
+
+    const ruta = guia && guia.ruta_resumen ? String(guia.ruta_resumen) : "";
+    if (ruta) {
+      const bc = createEl("div", { className: "fallback-breadcrumb", attrs: { "aria-label": "Ruta visual" } });
+      const partes = ruta.split(">").map((s) => s.trim()).filter(Boolean);
+      partes.forEach((parte, idx) => {
+        if (idx > 0) bc.appendChild(createEl("span", { className: "fallback-crumb-sep", text: "▸" }));
+        bc.appendChild(createEl("span", { className: "fallback-crumb", text: parte }));
+      });
+      card.appendChild(bc);
+    }
+
+    const atajos = guia && guia.atajo_teclado;
+    const atajoTexto = atajos
+      ? (appState.soActivo === "mac" ? (atajos.mac || atajos.windows) : (atajos.windows || atajos.mac))
+      : "";
+    if (atajoTexto && !atajoTexto.toLowerCase().includes("sin atajo")) {
+      const row = createEl("div", { className: "fallback-kbd-row" });
+      row.append(
+        document.createTextNode(appState.soActivo === "mac" ? "Atajo Mac:" : "Atajo Win:"),
+        createEl("kbd", { className: "kbd", text: atajoTexto })
+      );
+      card.appendChild(row);
+    }
+
+    const note = createEl("div", { className: "fallback-note-subtle" });
+    note.append(createIcon("film"), createEl("span", { text: "Animación visual en preparación" }));
+    card.appendChild(note);
+    return card;
   }
 
-  function buildPasoNormal(gState, paso, _totalBloques, onNext, onBack, onToggleRescue, onOpenRescue) {
+  function buildPasoNormal(
+    gState,
+    paso,
+    _totalBloques,
+    onNext,
+    onBack,
+    onToggleRescue,
+    onOpenRescue,
+    onToggleStepAsk,
+    onSubmitStepAsk
+  ) {
     const stageWrap = createEl("div", { className: "step-stage" });
 
-    // 1. GIF protagonista (sin tag de GIF en la esquina)
-    stageWrap.appendChild(buildMediaElement(paso));
+    // 1. Video o GIF protagonista (o ruta visual enriquecida)
+    stageWrap.appendChild(buildMediaElement(paso, gState.guia));
 
     // 2. Barra flotante superpuesta en la parte inferior del GIF
     const floatingBar = createEl("div", { className: "step-floating-bar" });
@@ -1560,8 +1844,51 @@
       actions.appendChild(rescueBtn);
     }
 
+    if (onToggleStepAsk) {
+      const askBtn = createEl("button", {
+        className: "btn btn-ghost",
+        text: "¿Duda en este paso?",
+        attrs: { type: "button", "aria-expanded": String(Boolean(gState.dudaPasoAbierta)) },
+      });
+      askBtn.addEventListener("click", onToggleStepAsk);
+      actions.appendChild(askBtn);
+    }
+
     floatingBar.appendChild(actions);
     stageWrap.appendChild(floatingBar);
+
+    if (gState.dudaPasoAbierta && onSubmitStepAsk) {
+      const askDrawer = createEl("div", { className: "step-ask-drawer", attrs: { role: "region" } });
+      const askForm = createEl("form", { className: "step-ask-form" });
+      const askInput = createEl("input", {
+        className: "step-ask-input",
+        attrs: {
+          type: "text",
+          maxlength: "250",
+          placeholder: "Pregunta puntual sobre este paso (ej. ¿qué significa tolerancia?)",
+          autocomplete: "off",
+        },
+      });
+      const askSend = createEl("button", {
+        className: "btn btn-primary btn-sm",
+        text: gState.dudaPasoCargando ? "..." : "Preguntar",
+        attrs: { type: "submit" },
+      });
+      askSend.disabled = Boolean(gState.dudaPasoCargando);
+      askForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = askInput.value.trim();
+        if (q.length >= 2) onSubmitStepAsk(q);
+      });
+      askForm.append(askInput, askSend);
+      askDrawer.appendChild(askForm);
+      if (gState.dudaPasoRespuesta) {
+        const reply = createEl("p", { className: "step-ask-reply" });
+        renderFormattedProse(reply, gState.dudaPasoRespuesta, false);
+        askDrawer.appendChild(reply);
+      }
+      stageWrap.appendChild(askDrawer);
+    }
 
     if (rescate && gState.rescateAbierto) {
       const drawer = createEl("div", { className: "rescue-drawer", attrs: { role: "region" } });
@@ -1776,9 +2103,12 @@
     visibles.forEach((alt) => {
       const chip = createEl("button", {
         className: "alt-chip",
-        text: alt.titulo || alt.id,
         attrs: { type: "button" },
       });
+      if (alt.programa && PROGRAM_BADGES[alt.programa] && (appState.programa === "todos" || alt.programa !== appState.programa)) {
+        chip.appendChild(createEl("span", { className: "alt-chip-prog", text: PROGRAM_BADGES[alt.programa] }));
+      }
+      chip.appendChild(document.createTextNode(alt.titulo || alt.id));
       chip.addEventListener("click", () => abrirGuiaDirectaComoTurno(alt.id, alt.titulo));
       itemsBox.appendChild(chip);
     });
@@ -1895,7 +2225,7 @@
     aplicarTransformZoom({ inmediato: false });
   }
 
-  function abrirModalZoom(mediaUrl, titulo) {
+  function abrirModalZoom(mediaUrl, titulo, esVideo = false) {
     if (!dom.zoomModal || !dom.zoomModalImg || !mediaUrl) return;
     cerrarDropdowns();
     zoomState.abierto = true;
@@ -1903,8 +2233,22 @@
     zoomState.arrastrando = false;
 
     dom.zoomModalTitle.textContent = titulo || "Demostración visual";
-    dom.zoomModalImg.src = mediaUrl;
-    dom.zoomModalImg.alt = titulo || "Demostración ampliada";
+    if (esVideo && dom.zoomModalVideo) {
+      dom.zoomModalImg.hidden = true;
+      dom.zoomModalImg.src = "";
+      dom.zoomModalVideo.hidden = false;
+      dom.zoomModalVideo.src = mediaUrl;
+      dom.zoomModalVideo.play().catch(() => {});
+    } else {
+      if (dom.zoomModalVideo) {
+        dom.zoomModalVideo.pause();
+        dom.zoomModalVideo.hidden = true;
+        dom.zoomModalVideo.src = "";
+      }
+      dom.zoomModalImg.hidden = false;
+      dom.zoomModalImg.src = mediaUrl;
+      dom.zoomModalImg.alt = titulo || "Demostración ampliada";
+    }
     dom.zoomModal.hidden = false;
     restablecerZoom();
     sincronizarPausaAmbiental();
@@ -1918,6 +2262,11 @@
     zoomState.punteros.clear();
     dom.zoomModal.hidden = true;
     dom.zoomModalImg.src = "";
+    if (dom.zoomModalVideo) {
+      dom.zoomModalVideo.pause();
+      dom.zoomModalVideo.src = "";
+      dom.zoomModalVideo.hidden = true;
+    }
     restablecerZoom();
     sincronizarPausaAmbiental();
   }
@@ -2051,6 +2400,9 @@
 
   function actualizarEstadoBotonEnviar() {
     dom.submitBtn.disabled = appState.consultando || dom.queryInput.value.trim().length < 2;
+    if (dom.stopBtn) {
+      dom.stopBtn.hidden = !appState.consultando;
+    }
   }
 
   function mostrarFeedbackComposer(texto) {
@@ -2077,6 +2429,46 @@
     dom.catalogFilterInput.addEventListener("input", () => {
       renderCatalogoDropdown(dom.catalogFilterInput.value);
     });
+
+    if (dom.catalogScopeActive) {
+      dom.catalogScopeActive.addEventListener("click", () => {
+        appState.catalogoAlcance = "actual";
+        actualizarPillsCatalogo();
+        renderCatalogoDropdown(dom.catalogFilterInput.value);
+      });
+    }
+    if (dom.catalogScopeAll) {
+      dom.catalogScopeAll.addEventListener("click", () => {
+        appState.catalogoAlcance = "todos";
+        actualizarPillsCatalogo();
+        renderCatalogoDropdown(dom.catalogFilterInput.value);
+      });
+    }
+    if (dom.catalogOnlyRescues) {
+      dom.catalogOnlyRescues.addEventListener("click", () => {
+        appState.catalogoSoloRescates = !appState.catalogoSoloRescates;
+        actualizarPillsCatalogo();
+        renderCatalogoDropdown(dom.catalogFilterInput.value);
+      });
+    }
+
+    dom.osSwitchBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const os = btn.dataset.os === "mac" ? "mac" : "windows";
+        appState.soActivo = os;
+        try { window.localStorage.setItem(STORAGE_OS_KEY, os); } catch (_e) {}
+        actualizarUIOS();
+        showToast(os === "mac" ? "Atajos configurados para Mac" : "Atajos configurados para Windows");
+      });
+    });
+
+    if (dom.stopBtn) {
+      dom.stopBtn.addEventListener("click", () => {
+        if (appState.abortController) {
+          appState.abortController.abort();
+        }
+      });
+    }
 
     dom.statusTrigger.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -2219,6 +2611,7 @@
     abrirPanelSeleccion({ animar: false });
   }
   sincronizarPausaAmbiental();
+  actualizarUIOS();
   actualizarEstadoBotonEnviar();
   verificarSaludServidor();
   cargarCatalogoGuias();

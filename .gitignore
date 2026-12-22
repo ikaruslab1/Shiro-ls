@@ -8,6 +8,7 @@ __pycache__/
 # Base vectorial local y respaldos (se regeneran desde datos/*.json)
 chroma_db/
 indice_vectores/
+datos_runtime/
 backups/
 *.sqlite
 *.sqlite3

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shiro-ls · Panel Docente</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    body { overflow-y: auto; background: var(--canvas); color: var(--ink); padding: 24px 16px 64px; }
+    .admin-wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .admin-title { margin: 0; font-size: 1.35rem; font-weight: 700; }
+    .admin-sub { margin: 2px 0 0; font-size: 0.85rem; color: var(--ink-secondary); }
+    .admin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .admin-input { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); font: inherit; font-size: 0.86rem; min-width: 220px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-card); }
+    .stat-label { font-size: 0.78rem; color: var(--ink-secondary); margin: 0 0 4px; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin: 0; color: var(--ink); }
+    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow-card); }
+    .admin-card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 650; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-secondary); }
+    .pill-prog { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--surface-subtle); }
+    .admin-msg { padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; background: var(--accent-soft); border: 1px solid var(--accent-border); }
+    .admin-msg.is-err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+  </style>
+</head>
+<body>
+  <main class="admin-wrap">
+    <header class="admin-head">
+      <div>
+        <h1 class="admin-title">Shiro-ls · Panel Docente (KAMRUI E3B)</h1>
+        <p class="admin-sub">Telemetría anónima del aula, dudas sin guía y recarga en caliente.</p>
+      </div>
+      <div class="admin-bar">
+        <input id="admin-token" class="admin-input" type="password" placeholder="X-Admin-Token (si accedes remoto)">
+        <select id="admin-days" class="admin-input" style="min-width: 120px;">
+          <option value="7">Últimos 7 días</option>
+          <option value="30" selected>Últimos 30 días</option>
+          <option value="90">Últimos 90 días</option>
+        </select>
+        <button id="btn-refresh" class="btn btn-ghost" type="button">Actualizar</button>
+        <button id="btn-reload" class="btn btn-primary" type="button">Recargar guías</button>
+        <a href="/" class="btn btn-ghost" style="text-decoration:none;">Ir al chat</a>
+      </div>
+    </header>
+
+    <div id="admin-feedback" class="admin-msg" hidden></div>
+
+    <section class="admin-grid" id="stats-grid"></section>
+
+    <section class="admin-card">
+      <h2>Top preguntas sin guía verificada (oportunidades de nuevo contenido)</h2>
+      <div id="table-unanswered"></div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Guías más consultadas</h2>
+      <div id="table-top-guides"></div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Pasos donde más alumnos abrieron ayuda de rescate</h2>
+      <div id="table-rescues"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const tokenInput = document.getElementById("admin-token");
+      const daysSelect = document.getElementById("admin-days");
+      const feedback = document.getElementById("admin-feedback");
+      const statsGrid = document.getElementById("stats-grid");
+      const tblUnanswered = document.getElementById("table-unanswered");
+      const tblGuides = document.getElementById("table-top-guides");
+      const tblRescues = document.getElementById("table-rescues");
+
+      try {
+        tokenInput.value = sessionStorage.getItem("shiro_admin_token") || "";
+      } catch (_e) {}
+
+      function headers() {
+        const t = tokenInput.value.trim();
+        try { sessionStorage.setItem("shiro_admin_token", t); } catch (_e) {}
+        return t ? { "X-Admin-Token": t } : {};
+      }
+
+      function showMsg(txt, isErr = false) {
+        feedback.textContent = txt;
+        feedback.className = isErr ? "admin-msg is-err" : "admin-msg";
+        feedback.hidden = false;
+      }
+
+      function renderTable(container, cols, rows, emptyText) {
+        container.textContent = "";
+        if (!rows || rows.length === 0) {
+          const p = document.createElement("p");
+          p.className = "admin-sub";
+          p.textContent = emptyText;
+          container.appendChild(p);
+          return;
+        }
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const trH = document.createElement("tr");
+        cols.forEach((c) => {
+          const th = document.createElement("th");
+          th.textContent = c.label;
+          trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        rows.forEach((r) => {
+          const tr = document.createElement("tr");
+          cols.forEach((c) => {
+            const td = document.createElement("td");
+            const val = c.render ? c.render(r) : (r[c.key] ?? "—");
+            td.textContent = String(val);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        container.appendChild(table);
+      }
+
+      async function cargarMetricas() {
+        feedback.hidden = true;
+        try {
+          const resp = await fetch(`/admin/metricas?dias=${encodeURIComponent(daysSelect.value)}`, {
+            headers: headers(),
+            cache: "no-store",
+          });
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok) {
+            throw new Error((data && data.detail) || `HTTP ${resp.status}`);
+          }
+          const tot = (data.telemetria && data.telemetria.totales) || {};
+          const salud = data.salud || {};
+          const met = salud.metricas || {};
+          const cards = [
+            ["Guías indexadas", salud.guias_indexadas ?? 0],
+            ["Consultas (periodo)", tot.consultas ?? 0],
+            ["Tasa de acierto", `${tot.tasa_acierto_pct ?? 0}%`],
+            ["Sin respuesta", tot.sin_guia ?? 0],
+            ["Hits caché LLM (sesión)", met.llm_cache_hits ?? 0],
+            ["Fallbacks por cola", tot.fallbacks_cola ?? 0],
+            ["Rescates abiertos", tot.rescates_abiertos ?? 0],
+            ["Almacén vectores", salud.almacen_vectores || "numpy_npz"],
+          ];
+          statsGrid.textContent = "";
+          cards.forEach(([label, val]) => {
+            const div = document.createElement("div");
+            div.className = "stat-card";
+            const p1 = document.createElement("p");
+            p1.className = "stat-label";
+            p1.textContent = label;
+            const p2 = document.createElement("p");
+            p2.className = "stat-value";
+            p2.textContent = String(val);
+            div.append(p1, p2);
+            statsGrid.appendChild(div);
+          });
+
+          renderTable(
+            tblUnanswered,
+            [
+              { key: "ejemplo", label: "Pregunta" },
+              { key: "programa", label: "Programa" },
+              { key: "veces", label: "Veces" },
+              { key: "sim_media", label: "Similitud %" },
+            ],
+            data.telemetria.sin_respuesta,
+            "Sin consultas fallidas registradas en este periodo."
+          );
+          renderTable(
+            tblGuides,
+            [
+              { key: "guia_id", label: "ID" },
+              { key: "titulo", label: "Guía" },
+              { key: "programa", label: "Programa" },
+              { key: "veces", label: "Consultas" },
+            ],
+            data.telemetria.guias_mas_consultadas,
+            "Aún no hay consultas registradas."
+          );
+          renderTable(
+            tblRescues,
+            [
+              { key: "guia_id", label: "Guía ID" },
+              { key: "guia_titulo", label: "Guía" },
+              { key: "paso_titulo", label: "Paso con dificultad" },
+              { key: "veces", label: "Veces" },
+            ],
+            data.telemetria.rescates_frecuentes,
+            "Aún no se han registrado aperturas de rescate."
+          );
+        } catch (err) {
+          showMsg(`No se pudieron cargar las métricas: ${err.message}`, true);
+        }
+      }
+
+      async function recargar() {
+        showMsg("Recargando guías e índice vectorial...");
+        try {
+          const resp = await fetch("/recargar", { method: "POST", headers: headers() });
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok) throw new Error((data && data.detail) || `HTTP ${resp.status}`);
+          showMsg(`Recarga exitosa: ${data.guias_indexadas} guías indexadas.`);
+          cargarMetricas();
+        } catch (err) {
+          showMsg(`Error al recargar: ${err.message}`, true);
+        }
+      }
+
+      document.getElementById("btn-refresh").addEventListener("click", cargarMetricas);
+      document.getElementById("btn-reload").addEventListener("click", recargar);
+      daysSelect.addEventListener("change", cargarMetricas);
+      cargarMetricas();
+    })();
+  </script>
+</body>
+</html>

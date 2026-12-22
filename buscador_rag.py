@@ -34,6 +34,14 @@ except ImportError as error:
     print("👉 Ejecuta en tu terminal: pip install ollama numpy\n")
     sys.exit(1)
 
+from shiro.esquemas import GuiaSchema, PasoBaseSchema
+from shiro.sinonimos import (
+    buscar_match_typo,
+    cargar_glosario_sinonimos,
+    detectar_programa_en_consulta,
+    expandir_consulta_sinonimos,
+)
+
 
 # ==============================================================================
 # CONFIGURACIÓN GENERAL DEL MOTOR RAG
@@ -83,7 +91,7 @@ _TERMINOS_GENERICOS_CRUDOS: Set[str] = {
     "dibujo", "dibujos", "dibujar", "elemento", "elementos", "cosa", "cosas",
     "parte", "partes", "opcion", "opciones", "menu", "menus", "icono", "iconos",
     "boton", "botones", "tecla", "teclas", "atajo", "atajos", "paso", "pasos",
-    "pantalla", "lienzo", "programa", "archivo", "crear", "poner", "quitar",
+    "pantalla", "programa", "archivo", "crear", "poner", "quitar",
     "cambiar", "trabajo", "aparecer", "salir", "ver", "clic", "click",
 }
 
@@ -464,7 +472,7 @@ def cargar_fichas_resueltas() -> List[Dict[str, Any]]:
     archivos_guias = [
         archivo
         for archivo in sorted(CARPETA_DATOS.glob("*.json"))
-        if not archivo.name.startswith("pasos_base_")
+        if not archivo.name.startswith(("pasos_base_", "sinonimos_"))
     ]
 
     if not archivos_guias:
@@ -523,6 +531,11 @@ def validar_integridad_datos(lanzar_si_falla: bool = False) -> Dict[str, Any]:
                 if not isinstance(contenido, dict):
                     errores.append(f"'{archivo.name}' debe ser un objeto JSON.")
                     continue
+                for ref_k, bloque_v in contenido.items():
+                    try:
+                        PasoBaseSchema.model_validate(bloque_v)
+                    except Exception as verr:
+                        errores.append(f"Esquema inválido en '{archivo.name}:{ref_k}': {verr}")
                 catalogo_base.update(contenido)
             except (UnicodeDecodeError, json.JSONDecodeError) as err:
                 errores.append(f"JSON inválido en '{archivo.name}': {err}")
@@ -533,7 +546,7 @@ def validar_integridad_datos(lanzar_si_falla: bool = False) -> Dict[str, Any]:
 
     if CARPETA_DATOS.exists():
         for archivo in sorted(CARPETA_DATOS.glob("*.json")):
-            if archivo.name.startswith("pasos_base_"):
+            if archivo.name.startswith(("pasos_base_", "sinonimos_")):
                 continue
             try:
                 with archivo.open("r", encoding="utf-8") as f:
@@ -546,6 +559,10 @@ def validar_integridad_datos(lanzar_si_falla: bool = False) -> Dict[str, Any]:
                     if not fid:
                         errores.append(f"Guía sin 'id' en '{archivo.name}'.")
                         continue
+                    try:
+                        GuiaSchema.model_validate(ficha)
+                    except Exception as verr:
+                        errores.append(f"Esquema inválido en '{archivo.name}:{fid}': {verr}")
                     if fid in ids_vistos:
                         ids_duplicados.append(fid)
                     else:
@@ -607,7 +624,8 @@ def _extraer_campos_ficha(ficha: Dict[str, Any]) -> Dict[str, str]:
     como 'Ubicar la Barra de herramientas' para no contaminar vectores ni BM25).
     """
     titulo = str(ficha.get("titulo", "")).strip()
-    preguntas = " | ".join(ficha.get("preguntas_frecuentes", []))
+    preguntas_lista = list(ficha.get("preguntas_frecuentes", [])) + list(ficha.get("sintomas", []))
+    preguntas = " | ".join(str(p).strip() for p in preguntas_lista if str(p).strip())
     ruta = str(ficha.get("ruta_resumen", ficha.get("ruta_acceso", ""))).strip()
     consejo = str(ficha.get("consejo_profe", "")).strip()
 
@@ -631,6 +649,9 @@ def _extraer_campos_ficha(ficha: Dict[str, Any]) -> Dict[str, str]:
                 for rama in bloque.get("ramas", []):
                     if rama.get("etiqueta_boton"):
                         ramas_partes.append(str(rama["etiqueta_boton"]))
+                    for kw in rama.get("palabras_clave", []) or []:
+                        if str(kw).strip():
+                            ramas_partes.append(str(kw).strip())
                     recolectar_pasos(rama.get("pasos", []))
             else:
                 # Excluimos pasos compartidos genéricos (ya aparecen en casi todas las fichas)
@@ -877,8 +898,9 @@ class IndiceHibrido:
                 continue
             vistos.add(tok)
 
-            # Matching exacto o por prefijo determinista (>=5 chars) para tolerar variantes
+            # Matching exacto, por prefijo determinista o por typo (edición <= 1 en >= 5 chars)
             tok_match = tok
+            factor_aprox = 1.0
             if tok not in self.idf:
                 if len(tok) >= 5:
                     candidatos = [
@@ -890,8 +912,14 @@ class IndiceHibrido:
                             candidatos,
                             key=lambda v: (_longitud_prefijo_comun(tok, v), self.idf.get(v, 0.0), v),
                         )
+                        factor_aprox = 0.94
                     else:
-                        continue
+                        typo_match = buscar_match_typo(tok, doc.vocab_especifico, self.idf)
+                        if typo_match:
+                            tok_match = typo_match
+                            factor_aprox = 0.88
+                        else:
+                            continue
                 else:
                     continue
 
@@ -907,7 +935,7 @@ class IndiceHibrido:
 
             if pseudo_tf > 0:
                 idf_val = self.idf.get(tok_match, 1.0)
-                score += idf_val * ((pseudo_tf * (k1 + 1.0)) / (pseudo_tf + k1))
+                score += factor_aprox * idf_val * ((pseudo_tf * (k1 + 1.0)) / (pseudo_tf + k1))
                 if not es_generico:
                     hits_especificos += 1
                     if match_en_primario:
@@ -927,7 +955,18 @@ class IndiceHibrido:
         con escudo anti-alucinaciones para términos fuera de dominio.
         """
         prog = programa.strip().lower() if programa else None
-        clave_prog = prog if (prog and prog != "todos") else "todos"
+        norm_pregunta = normalizar_texto(pregunta_alumno)
+
+        # En modo 'todos', detectar si el alumno mencionó explícitamente un programa con guías cargadas
+        if not prog or prog == "todos":
+            prog_detectado = detectar_programa_en_consulta(norm_pregunta)
+            if prog_detectado and prog_detectado in self.docs_por_programa:
+                clave_prog = prog_detectado
+            else:
+                clave_prog = "todos"
+        else:
+            clave_prog = prog
+
         candidatos = self.docs_por_programa.get(clave_prog)
         if not candidatos:
             return []
@@ -940,16 +979,30 @@ class IndiceHibrido:
         matriz = self.matrices_por_programa[clave_prog]
         similitudes_densas = np.clip(matriz @ q_vec, 0.0, 1.0)
 
-        tokens_q = tokenizar_es(pregunta_alumno, incluir_atajos_letra=True)
+        # Expandir términos Adobe en inglés y modismos (clipping mask, pathfinder, artboard...)
+        texto_expandido, sinonimos_activados = expandir_consulta_sinonimos(norm_pregunta)
+        tokens_q = tokenizar_es(texto_expandido, incluir_atajos_letra=True)
 
-        # Detectar si la pregunta contiene términos específicos ausentes en todo el catálogo
+        # Si hubo expansión bilingüe (ej. "clipping mask" -> "clipping mask mascara recorte"),
+        # descartar los tokens originales en inglés ausentes del corpus para no diluir la cobertura
         tokens_especificos_q = {t for t in tokens_q if t not in TERMINOS_GENERICOS_DISENO}
         vocab_candidatos = self.vocab_por_programa[clave_prog]
         prefijos5_candidatos = self.prefijos5_por_programa[clave_prog]
-        terminos_conocidos_en_corpus = sum(
-            1 for t in tokens_especificos_q
-            if t in vocab_candidatos or (len(t) >= 5 and t[:5] in prefijos5_candidatos)
-        )
+
+        def _es_conocido(t: str) -> bool:
+            if t in vocab_candidatos:
+                return True
+            if len(t) >= 5 and t[:5] in prefijos5_candidatos:
+                return True
+            return buscar_match_typo(t, vocab_candidatos) is not None
+
+        if sinonimos_activados:
+            tokens_conocidos = [t for t in tokens_q if t in TERMINOS_GENERICOS_DISENO or _es_conocido(t)]
+            if any(t not in TERMINOS_GENERICOS_DISENO for t in tokens_conocidos):
+                tokens_q = tokens_conocidos
+                tokens_especificos_q = {t for t in tokens_q if t not in TERMINOS_GENERICOS_DISENO}
+
+        terminos_conocidos_en_corpus = sum(1 for t in tokens_especificos_q if _es_conocido(t))
         consulta_totalmente_desconocida = (
             len(tokens_especificos_q) > 0 and terminos_conocidos_en_corpus == 0
         )
@@ -985,6 +1038,7 @@ class IndiceHibrido:
             hibrido = float(min(0.99, max(0.0, hibrido)))
             evaluados.append({
                 "id": doc.ficha_id,
+                "programa": doc.programa,
                 "similitud": hibrido,
                 "similitud_densa": dense,
                 "score_bm25": round(bm25_raw, 3),
@@ -1021,6 +1075,7 @@ class IndiceHibrido:
                 "titulo": str(f.get("titulo", "")),
                 "es_rescate": bool(f.get("es_rescate", False)),
                 "atajo_win": str(atajos.get("windows", "")),
+                "atajo_mac": str(atajos.get("mac", "")),
                 "preguntas_frecuentes": preguntas,
             })
         return items
@@ -1033,11 +1088,27 @@ indice_hibrido = IndiceHibrido()
 def detectar_rama_recomendada(pregunta_alumno: str, ficha: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """
     Si la ficha tiene bifurcación, identifica de forma determinística qué rama
-    coincide mejor con la pregunta del alumno para orientar al LLM sin alucinaciones.
+    coincide mejor con la pregunta del alumno (incluyendo sinónimos ES↔EN,
+    palabras_clave opcionales por rama y tolerancia ligera a prefijos/typos).
     """
-    tokens_q = set(tokenizar_es(pregunta_alumno, incluir_atajos_letra=True)) - TERMINOS_GENERICOS_DISENO
+    texto_expandido, _ = expandir_consulta_sinonimos(normalizar_texto(pregunta_alumno))
+    tokens_q = set(tokenizar_es(texto_expandido, incluir_atajos_letra=True)) - TERMINOS_GENERICOS_DISENO
     if not tokens_q:
         return None
+
+    def _contar_matches(toks_origen: Set[str], toks_objetivo: Set[str]) -> float:
+        total = 0.0
+        for tq in toks_origen:
+            if tq in toks_objetivo:
+                total += 1.0
+            elif len(tq) >= 5 and any(
+                tv.startswith(tq[:5]) or (len(tv) >= 5 and tq.startswith(tv[:5]))
+                for tv in toks_objetivo
+            ):
+                total += 0.8
+            elif len(tq) >= 5 and buscar_match_typo(tq, toks_objetivo) is not None:
+                total += 0.75
+        return total
 
     mejor_rama: Optional[Dict[str, Any]] = None
     mejor_puntaje = 0.0
@@ -1047,15 +1118,16 @@ def detectar_rama_recomendada(pregunta_alumno: str, ficha: Dict[str, Any]) -> Op
             continue
         for rama in bloque.get("ramas", []):
             etiqueta = str(rama.get("etiqueta_boton", ""))
-            toks_etiqueta = set(tokenizar_es(etiqueta)) - TERMINOS_GENERICOS_DISENO
+            palabras_extra = " ".join(str(k) for k in (rama.get("palabras_clave") or []))
+            toks_etiqueta = set(tokenizar_es(f"{etiqueta} {palabras_extra}")) - TERMINOS_GENERICOS_DISENO
             texto_subpasos = " ".join(
                 f"{p.get('titulo_corto', '')} {p.get('texto', '')} {(p.get('rescate') or {}).get('aviso', '')}"
                 for p in rama.get("pasos", [])
             )
             toks_pasos = set(tokenizar_es(texto_subpasos)) - TERMINOS_GENERICOS_DISENO
 
-            hits_etiqueta = len(tokens_q & toks_etiqueta)
-            hits_pasos = len(tokens_q & toks_pasos)
+            hits_etiqueta = _contar_matches(tokens_q, toks_etiqueta)
+            hits_pasos = _contar_matches(tokens_q, toks_pasos)
             puntaje = hits_etiqueta * 2.5 + hits_pasos * 1.0
 
             if puntaje > mejor_puntaje:
@@ -1066,7 +1138,7 @@ def detectar_rama_recomendada(pregunta_alumno: str, ficha: Dict[str, Any]) -> Op
                     "puntaje": puntaje,
                 }
 
-    return mejor_rama if mejor_puntaje >= 2.0 else None
+    return mejor_rama if mejor_puntaje >= 1.8 else None
 
 
 # ==============================================================================
@@ -1171,6 +1243,7 @@ def indexar_base_datos(almacen: AlmacenVectores, forzar_reindex: bool = False) -
     4. Embedea en sub-lotes únicamente las fichas cuyo texto semántico cambió.
     5. Reconstruye el índice híbrido en memoria (BM25F + NumPy) y limpia cachés obsoletas.
     """
+    cargar_glosario_sinonimos(forzar=True)
     fichas = cargar_fichas_resueltas()
     if not fichas:
         indice_hibrido.reconstruir([], {})

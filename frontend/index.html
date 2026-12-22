@@ -135,6 +135,7 @@
           <div class="selector-column-copy">
             <span class="selector-program-name">Illustrator</span>
             <span class="selector-program-desc">Vectores, logotipos e ilustración</span>
+            <span class="selector-count-pill" data-count-program="illustrator" hidden></span>
           </div>
           <span class="selector-current-pill" hidden>Programa actual</span>
         </div>
@@ -153,6 +154,7 @@
           <div class="selector-column-copy">
             <span class="selector-program-name">Photoshop</span>
             <span class="selector-program-desc">Fotografía, retoque y composición</span>
+            <span class="selector-count-pill" data-count-program="photoshop" hidden></span>
           </div>
           <span class="selector-current-pill" hidden>Programa actual</span>
         </div>
@@ -171,6 +173,7 @@
           <div class="selector-column-copy">
             <span class="selector-program-name">InDesign</span>
             <span class="selector-program-desc">Revistas, libros y maquetación</span>
+            <span class="selector-count-pill" data-count-program="indesign" hidden></span>
           </div>
           <span class="selector-current-pill" hidden>Programa actual</span>
         </div>
@@ -318,6 +321,11 @@
                 placeholder="Filtrar herramienta o menú..."
                 autocomplete="off"
               >
+              <div class="catalog-filter-pills" role="group" aria-label="Filtros rápidos de catálogo">
+                <button type="button" id="catalog-scope-active" class="catalog-pill-btn is-active" aria-pressed="true">Programa actual</button>
+                <button type="button" id="catalog-scope-all" class="catalog-pill-btn" aria-pressed="false">Todos</button>
+                <button type="button" id="catalog-only-rescues" class="catalog-pill-btn" aria-pressed="false">Problemas</button>
+              </div>
             </div>
             <div class="dropdown-scroll" id="catalog-list"></div>
           </div>
@@ -363,6 +371,19 @@
               <input type="checkbox" id="fast-mode-toggle" class="toggle-input">
               <span class="toggle-track" aria-hidden="true"></span>
             </label>
+
+            <div class="dropdown-divider"></div>
+
+            <div class="os-switch-row">
+              <span class="toggle-copy">
+                <span class="toggle-title">Atajos de teclado</span>
+                <span class="toggle-sub">Sistema de tu computadora</span>
+              </span>
+              <div class="os-switch" role="group" aria-label="Elegir sistema operativo para atajos">
+                <button type="button" class="os-switch-btn is-active" data-os="windows" aria-pressed="true">Win</button>
+                <button type="button" class="os-switch-btn" data-os="mac" aria-pressed="false">Mac</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -531,6 +552,18 @@
             <div class="composer-actions">
               <span class="composer-hint" aria-hidden="true">Enter para enviar</span>
               <button
+                type="button"
+                id="stop-btn"
+                class="stop-btn"
+                aria-label="Detener respuesta"
+                title="Detener generación"
+                hidden
+              >
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="3" y="3" width="10" height="10" rx="2"/>
+                </svg>
+              </button>
+              <button
                 type="submit"
                 id="submit-btn"
                 class="send-btn"
@@ -601,6 +634,16 @@
         alt="Demostración ampliada"
         draggable="false"
       >
+      <video
+        id="zoom-modal-video"
+        class="zoom-modal-img"
+        autoplay
+        loop
+        muted
+        playsinline
+        controls
+        hidden
+      ></video>
     </div>
   </div>
 

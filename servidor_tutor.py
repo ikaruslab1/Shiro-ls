@@ -54,6 +54,7 @@ from buscador_rag import (
     obtener_guia_por_id,
     verificar_ollama,
 )
+from shiro.telemetria import TelemetriaAula
 
 
 # ==============================================================================
@@ -106,6 +107,18 @@ Reglas obligatorias:
 1. Copia el nombre de la Guía, la Ruta exacta y el Atajo tal cual aparecen en la FICHA. Jamás inventes letras de atajo ni menús que no estén en la FICHA.
 2. No describas gestos ni pasos adicionales: el estudiante seguirá la guía visual interactiva.
 3. Si la ficha incluye un botón recomendado, dile exactamente qué botón elegir en la guía."""
+
+SYSTEM_PROMPT_DESAMBIGUACION = """Eres el tutor de diseño digital de Adobe (Illustrator, Photoshop e InDesign).
+El estudiante hizo una consulta que podría corresponder a 2 guías parecidas.
+Responde en español natural y breve (máximo 50 palabras, 2 oraciones):
+1. Indica por qué usar la Guía principal (citando su nombre y atajo exacto si existe).
+2. En una frase corta, aclara cuándo preferir la Alternativa cercana sin inventar menús ni atajos."""
+
+SYSTEM_PROMPT_PASO = """Eres el tutor de Adobe (Illustrator, Photoshop e InDesign) ayudando a un estudiante en un paso específico.
+Responde en español claro, cercano y breve (máximo 55 palabras, 2 o 3 oraciones).
+Reglas obligatorias:
+1. Basa tu respuesta ÚNICAMENTE en la información del PASO ACTUAL, el AVISO DE RESCATE y el CONSEJO DEL PROFE proporcionados.
+2. Si la duda no está cubierta en ese contexto, dilo con honestidad y sugiere consultar con el profesor sin inventar menús ni atajos."""
 
 FEW_SHOT_EJEMPLOS: List[Dict[str, str]] = [
     {
@@ -189,20 +202,47 @@ class CacheRespuestas:
 
 
 class CacheMedia:
-    """Evita llamadas repetitivas a Path.is_file() en disco con refresco cada 15 s."""
+    """
+    Evita llamadas repetitivas a Path.is_file() en disco con refresco cada 15 s
+    y resuelve automáticamente formatos modernos en prioridad: .mp4 -> .webm -> .webp -> .gif.
+    """
+
+    PRIORIDAD_EXT = (".mp4", ".webm", ".webp", ".gif")
+    EXT_VIDEO = {".mp4", ".webm"}
 
     def __init__(self, ttl_segundos: float = 15.0) -> None:
         self.ttl_segundos = ttl_segundos
-        self._datos: Dict[str, Tuple[float, bool]] = {}
+        self._datos: Dict[str, Tuple[float, str, bool, str]] = {}
 
-    def existe(self, ruta_limpia: str) -> bool:
+    def resolver(self, ruta_limpia: str) -> Tuple[str, bool, str]:
+        """Devuelve (ruta_resuelta, existe, media_tipo: 'video'|'image')."""
         ahora = time.monotonic()
         registro = self._datos.get(ruta_limpia)
         if registro is not None and (ahora - registro[0]) < self.ttl_segundos:
-            return registro[1]
-        resultado = Path(ruta_limpia).is_file()
-        self._datos[ruta_limpia] = (ahora, resultado)
-        return resultado
+            return registro[1], registro[2], registro[3]
+
+        p = Path(ruta_limpia)
+        ruta_final = ruta_limpia
+        existe = False
+        media_tipo = "video" if p.suffix.lower() in self.EXT_VIDEO else "image"
+
+        for ext in self.PRIORIDAD_EXT:
+            candidato = p.with_suffix(ext)
+            if candidato.is_file():
+                ruta_final = str(candidato).replace("\\", "/").lstrip("/")
+                existe = True
+                media_tipo = "video" if ext in self.EXT_VIDEO else "image"
+                break
+
+        if not existe and p.is_file():
+            existe = True
+
+        self._datos[ruta_limpia] = (ahora, ruta_final, existe, media_tipo)
+        return ruta_final, existe, media_tipo
+
+    def existe(self, ruta_limpia: str) -> bool:
+        _ruta, ok, _tipo = self.resolver(ruta_limpia)
+        return ok
 
     def clear(self) -> None:
         self._datos.clear()
@@ -356,6 +396,7 @@ class EstadoServidor:
             umbral_semantico=CACHE_SEMANTICA_UMBRAL,
         )
         self.cache_media: CacheMedia = CacheMedia(ttl_segundos=15.0)
+        self.telemetria: TelemetriaAula = TelemetriaAula()
         self.total_consultas: int = 0
         self.cache_hits: int = 0
         self.llm_cache_hits: int = 0
@@ -391,7 +432,7 @@ def verificar_modelo_chat() -> bool:
 
 
 def _actualizar_media_en_pasos_inplace(pasos: List[Dict[str, Any]]) -> None:
-    """Actualiza 'media_url' y 'media_existe' in-place consultando CacheMedia (TTL 15 s)."""
+    """Actualiza 'media_url', 'media_existe' y 'media_tipo' in-place desde CacheMedia."""
     for bloque in pasos:
         if bloque.get("tipo") == "bifurcacion":
             for rama in bloque.get("ramas", []):
@@ -400,11 +441,14 @@ def _actualizar_media_en_pasos_inplace(pasos: List[Dict[str, Any]]) -> None:
             ruta_relativa = bloque.get("media", "")
             if ruta_relativa:
                 ruta_limpia = ruta_relativa.replace("\\", "/").lstrip("/")
-                bloque["media_url"] = f"/{ruta_limpia}"
-                bloque["media_existe"] = estado.cache_media.existe(ruta_limpia)
+                ruta_resuelta, existe, media_tipo = estado.cache_media.resolver(ruta_limpia)
+                bloque["media_url"] = f"/{ruta_resuelta}"
+                bloque["media_existe"] = existe
+                bloque["media_tipo"] = media_tipo
             else:
                 bloque["media_url"] = None
                 bloque["media_existe"] = False
+                bloque["media_tipo"] = "image"
 
 
 def preparar_media_en_pasos(pasos: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -511,8 +555,21 @@ def _construir_mensajes_chat(
     pregunta_alumno: str,
     ficha: Dict[str, Any],
     rama_sugerida: Optional[Dict[str, Any]] = None,
+    alternativa_cercana: Optional[Dict[str, Any]] = None,
 ) -> List[Dict[str, str]]:
     contexto = resumir_ficha_para_ia(ficha, rama_sugerida=rama_sugerida)
+    if alternativa_cercana is not None:
+        ctx_alt = resumir_ficha_para_ia(alternativa_cercana, rama_sugerida=None)
+        mensaje_usuario = (
+            f'Pregunta: "{pregunta_alumno}"\n'
+            f"GUÍA PRINCIPAL:\n{contexto}\n\n"
+            f"ALTERNATIVA CERCANA:\n{ctx_alt}"
+        )
+        return [
+            {"role": "system", "content": SYSTEM_PROMPT_DESAMBIGUACION},
+            {"role": "user", "content": mensaje_usuario},
+        ]
+
     mensaje_usuario = f'Pregunta: "{pregunta_alumno}"\nFICHA:\n{contexto}'
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -546,12 +603,43 @@ async def _adquirir_slot_llm_con_limite() -> bool:
         return False
 
 
+def _registrar_telemetria_consulta_bg(
+    programa: str,
+    pregunta: str,
+    encontrado: bool,
+    guia: Optional[Dict[str, Any]],
+    similitud: float,
+    respaldo_por_cola: bool = False,
+    desde_cache: bool = False,
+) -> None:
+    """Programa el registro anónimo en SQLite fuera del camino crítico del alumno."""
+    try:
+        loop = asyncio.get_running_loop()
+        loop.create_task(
+            asyncio.to_thread(
+                estado.telemetria.registrar_consulta,
+                programa,
+                pregunta,
+                normalizar_texto(pregunta),
+                encontrado,
+                str(guia.get("id")) if isinstance(guia, dict) and guia.get("id") else None,
+                str(guia.get("titulo")) if isinstance(guia, dict) and guia.get("titulo") else None,
+                similitud,
+                respaldo_por_cola,
+                desde_cache,
+            )
+        )
+    except RuntimeError:
+        pass
+
+
 async def generar_intro_con_ia_async(
     pregunta_alumno: str,
     ficha: Dict[str, Any],
     rama_sugerida: Optional[Dict[str, Any]] = None,
+    alternativa_cercana: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Genera la orientación completa de forma asíncrona protegiendo la CPU ante picos."""
+    """Genera la orientación completa (o desambiguación) de forma asíncrona protegiendo la CPU."""
     respaldo = _texto_respaldo_guia(ficha, rama_sugerida)
     if not estado.modelo_chat_disponible or estado.cliente_ollama is None:
         return respaldo
@@ -559,13 +647,21 @@ async def generar_intro_con_ia_async(
     if not await _adquirir_slot_llm_con_limite():
         return respaldo
 
-    mensajes = _construir_mensajes_chat(pregunta_alumno, ficha, rama_sugerida)
+    mensajes = _construir_mensajes_chat(
+        pregunta_alumno,
+        ficha,
+        rama_sugerida,
+        alternativa_cercana=alternativa_cercana,
+    )
     try:
+        opts = _opciones_ollama_chat()
+        if alternativa_cercana is not None:
+            opts["num_predict"] = max(CHAT_NUM_PREDICT, 105)
         respuesta = await estado.cliente_ollama.chat(
             model=MODELO_CHAT,
             messages=mensajes,
             keep_alive=CHAT_KEEP_ALIVE,
-            options=_opciones_ollama_chat(),
+            options=opts,
         )
         contenido = (
             respuesta["message"]["content"]
@@ -652,6 +748,9 @@ async def ciclo_de_vida(app: FastAPI):
     CARPETA_MEDIA.mkdir(parents=True, exist_ok=True)
     CARPETA_FRONTEND.mkdir(parents=True, exist_ok=True)
     (CARPETA_MEDIA / "illustrator" / "comunes").mkdir(parents=True, exist_ok=True)
+    (CARPETA_MEDIA / "photoshop" / "comunes").mkdir(parents=True, exist_ok=True)
+    (CARPETA_MEDIA / "indesign" / "comunes").mkdir(parents=True, exist_ok=True)
+    estado.telemetria.inicializar()
 
     estado.cliente_ollama = crear_cliente_ollama_async()
     estado.embeddings_disponible = verificar_ollama(salir_si_falla=False)
@@ -757,6 +856,14 @@ class SolicitudPregunta(BaseModel):
 class AlternativaGuia(BaseModel):
     id: str
     titulo: str
+    programa: str = ""
+    similitud_porcentaje: float
+
+
+class SugerenciaPrograma(BaseModel):
+    programa: str
+    id: str
+    titulo: str
     similitud_porcentaje: float
 
 
@@ -768,7 +875,30 @@ class RespuestaPregunta(BaseModel):
     guia: Optional[Dict[str, Any]] = None
     alternativas: List[AlternativaGuia] = Field(default_factory=list)
     rama_sugerida: Optional[str] = None
+    sugerencia_programa: Optional[SugerenciaPrograma] = None
     desde_cache: bool = False
+
+
+class SolicitudPreguntaPaso(BaseModel):
+    guia_id: str = Field(min_length=2, max_length=64)
+    paso_indice: int = Field(ge=0, le=50)
+    rama_id: Optional[str] = Field(default=None, max_length=80)
+    subpaso_indice: int = Field(default=0, ge=0, le=50)
+    pregunta: str = Field(min_length=2, max_length=250)
+
+
+class RespuestaPreguntaPaso(BaseModel):
+    respuesta: str
+    desde_ia: bool = True
+    tiempo_segundos: float = 0.0
+
+
+class EventoRescate(BaseModel):
+    programa: str = Field(default="illustrator", max_length=32)
+    guia_id: str = Field(min_length=2, max_length=64)
+    guia_titulo: str = Field(default="", max_length=200)
+    paso_titulo: str = Field(default="", max_length=200)
+    guia_rescate_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class ItemCatalogo(BaseModel):
@@ -778,6 +908,7 @@ class ItemCatalogo(BaseModel):
     titulo: str
     es_rescate: bool = False
     atajo_win: str = ""
+    atajo_mac: str = ""
     preguntas_frecuentes: List[str] = Field(default_factory=list)
 
 
@@ -831,6 +962,22 @@ async def _ejecutar_busqueda_rag(
     estado.suma_busqueda_ms += busqueda_ms
 
     if not resultados:
+        sug_prog = None
+        if programa_limpio != "todos" and vector_pregunta:
+            en_otros = indice_hibrido.buscar_con_vector(
+                vector_pregunta=vector_pregunta,
+                pregunta_alumno=pregunta_limpia,
+                programa="todos",
+                n_resultados=1,
+            )
+            if en_otros and en_otros[0]["similitud"] >= 0.62 and en_otros[0].get("programa") != programa_limpio:
+                top_otro = en_otros[0]
+                sug_prog = SugerenciaPrograma(
+                    programa=str(top_otro.get("programa", "")),
+                    id=top_otro["id"],
+                    titulo=str(top_otro["ficha"].get("titulo", "")),
+                    similitud_porcentaje=round(top_otro["similitud"] * 100, 1),
+                )
         return {
             "encontrado": False,
             "mensaje_base": "Todavía no hay guías cargadas para ese programa. Consulta con tu profesor en clase.",
@@ -838,6 +985,8 @@ async def _ejecutar_busqueda_rag(
             "guia": None,
             "alternativas": [],
             "rama_sugerida_obj": None,
+            "alternativa_cercana_ficha": None,
+            "sugerencia_programa": sug_prog,
             "vector_pregunta": vector_pregunta,
             "es_ambigua": False,
         }, busqueda_ms
@@ -849,6 +998,7 @@ async def _ejecutar_busqueda_rag(
         AlternativaGuia(
             id=item["id"],
             titulo=item["ficha"].get("titulo", ""),
+            programa=str(item.get("programa") or item["ficha"].get("programa", "")),
             similitud_porcentaje=round(item["similitud"] * 100, 1),
         )
         for item in resultados[1:]
@@ -856,6 +1006,23 @@ async def _ejecutar_busqueda_rag(
     ]
 
     if mejor["similitud"] < UMBRAL_SIMILITUD:
+        sug_prog = None
+        if programa_limpio != "todos" and vector_pregunta:
+            en_otros = indice_hibrido.buscar_con_vector(
+                vector_pregunta=vector_pregunta,
+                pregunta_alumno=pregunta_limpia,
+                programa="todos",
+                n_resultados=2,
+            )
+            for cand in en_otros:
+                if cand.get("programa") != programa_limpio and cand["similitud"] >= 0.62:
+                    sug_prog = SugerenciaPrograma(
+                        programa=str(cand.get("programa", "")),
+                        id=cand["id"],
+                        titulo=str(cand["ficha"].get("titulo", "")),
+                        similitud_porcentaje=round(cand["similitud"] * 100, 1),
+                    )
+                    break
         return {
             "encontrado": False,
             "mensaje_base": (
@@ -867,6 +1034,8 @@ async def _ejecutar_busqueda_rag(
             "guia": None,
             "alternativas": alternativas,
             "rama_sugerida_obj": None,
+            "alternativa_cercana_ficha": None,
+            "sugerencia_programa": sug_prog,
             "vector_pregunta": vector_pregunta,
             "es_ambigua": False,
         }, busqueda_ms
@@ -878,6 +1047,7 @@ async def _ejecutar_busqueda_rag(
         and resultados[1]["similitud"] >= UMBRAL_ALTERNATIVA
         and (mejor["similitud"] - resultados[1]["similitud"]) < MARGEN_AMBIGUEDAD
     )
+    alternativa_cercana_ficha = resultados[1]["ficha"] if es_ambigua else None
 
     return {
         "encontrado": True,
@@ -886,6 +1056,8 @@ async def _ejecutar_busqueda_rag(
         "guia": ficha_lista,
         "alternativas": alternativas,
         "rama_sugerida_obj": rama_sugerida_obj,
+        "alternativa_cercana_ficha": alternativa_cercana_ficha,
+        "sugerencia_programa": None,
         "vector_pregunta": vector_pregunta,
         "es_ambigua": es_ambigua,
     }, busqueda_ms
@@ -966,6 +1138,15 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
         _refrescar_media_en_cache_payload(en_cache)
         en_cache["tiempo_segundos"] = round(time.perf_counter() - inicio, 3)
         en_cache["desde_cache"] = True
+        _registrar_telemetria_consulta_bg(
+            programa_limpio,
+            pregunta_limpia,
+            bool(en_cache["encontrado"]),
+            en_cache.get("guia"),
+            float(en_cache.get("similitud_porcentaje", 0.0)),
+            respaldo_por_cola=False,
+            desde_cache=True,
+        )
         return RespuestaPregunta(**en_cache)
 
     paquete, _ms = await _ejecutar_busqueda_rag(pregunta_limpia, programa_limpio)
@@ -979,15 +1160,25 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
             tiempo_segundos=duracion,
             guia=None,
             alternativas=paquete["alternativas"],
+            sugerencia_programa=paquete.get("sugerencia_programa"),
         )
         estado.cache_respuestas.set(clave_cache, respuesta.model_dump())
+        _registrar_telemetria_consulta_bg(
+            programa_limpio,
+            pregunta_limpia,
+            False,
+            None,
+            paquete["similitud_porcentaje"],
+        )
         return respuesta
 
     ficha_lista = paquete["guia"]
     rama_obj = paquete["rama_sugerida_obj"]
+    alt_cercana = paquete.get("alternativa_cercana_ficha")
     guia_id = str(ficha_lista.get("id", ""))
     rama_id = str(rama_obj.get("id_rama", "")) if rama_obj else ""
     desde_cache_llm = False
+    uso_fallback_cola = False
 
     if solicitud.usar_ia and estado.modelo_chat_disponible:
         hit_orientacion = estado.cache_orientacion.buscar(
@@ -1004,8 +1195,14 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
         else:
             fallbacks_antes = estado.fallbacks_por_cola
             estado.llm_llamadas += 1
-            mensaje_ia = await generar_intro_con_ia_async(pregunta_limpia, ficha_lista, rama_obj)
-            if estado.fallbacks_por_cola == fallbacks_antes:
+            mensaje_ia = await generar_intro_con_ia_async(
+                pregunta_limpia,
+                ficha_lista,
+                rama_obj,
+                alternativa_cercana=alt_cercana,
+            )
+            uso_fallback_cola = estado.fallbacks_por_cola > fallbacks_antes
+            if not uso_fallback_cola:
                 estado.cache_orientacion.guardar(
                     programa=programa_limpio,
                     guia_id=guia_id,
@@ -1028,7 +1225,17 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
         rama_sugerida=rama_obj["etiqueta_boton"] if rama_obj else None,
         desde_cache=desde_cache_llm,
     )
-    estado.cache_respuestas.set(clave_cache, respuesta.model_dump())
+    if not uso_fallback_cola:
+        estado.cache_respuestas.set(clave_cache, respuesta.model_dump())
+    _registrar_telemetria_consulta_bg(
+        programa_limpio,
+        pregunta_limpia,
+        True,
+        ficha_lista,
+        paquete["similitud_porcentaje"],
+        respaldo_por_cola=uso_fallback_cola,
+        desde_cache=desde_cache_llm,
+    )
     return respuesta
 
 
@@ -1051,6 +1258,15 @@ async def preguntar_al_tutor_stream(
     if en_cache is not None:
         estado.cache_hits += 1
         _refrescar_media_en_cache_payload(en_cache)
+        _registrar_telemetria_consulta_bg(
+            programa_limpio,
+            pregunta_limpia,
+            bool(en_cache["encontrado"]),
+            en_cache.get("guia"),
+            float(en_cache.get("similitud_porcentaje", 0.0)),
+            respaldo_por_cola=False,
+            desde_cache=True,
+        )
         yield ServerSentEvent(
             event="meta",
             data={
@@ -1059,6 +1275,7 @@ async def preguntar_al_tutor_stream(
                 "guia": en_cache["guia"],
                 "alternativas": en_cache["alternativas"],
                 "rama_sugerida": en_cache.get("rama_sugerida"),
+                "sugerencia_programa": en_cache.get("sugerencia_programa"),
                 "busqueda_ms": round((time.perf_counter() - inicio) * 1000, 1),
                 "desde_cache": True,
             },
@@ -1076,6 +1293,8 @@ async def preguntar_al_tutor_stream(
 
     paquete, busqueda_ms = await _ejecutar_busqueda_rag(pregunta_limpia, programa_limpio)
     alternativas_dump = [a.model_dump() for a in paquete["alternativas"]]
+    sug_prog = paquete.get("sugerencia_programa")
+    sug_prog_dump = sug_prog.model_dump() if sug_prog is not None else None
     rama_obj = paquete["rama_sugerida_obj"]
     rama_etiqueta = rama_obj["etiqueta_boton"] if rama_obj else None
 
@@ -1088,6 +1307,7 @@ async def preguntar_al_tutor_stream(
             "guia": paquete["guia"],
             "alternativas": alternativas_dump,
             "rama_sugerida": rama_etiqueta,
+            "sugerencia_programa": sug_prog_dump,
             "busqueda_ms": busqueda_ms,
             "desde_cache": False,
         },
@@ -1107,8 +1327,16 @@ async def preguntar_al_tutor_stream(
                 "guia": paquete["guia"],
                 "alternativas": alternativas_dump,
                 "rama_sugerida": rama_etiqueta,
+                "sugerencia_programa": sug_prog_dump,
                 "desde_cache": False,
             },
+        )
+        _registrar_telemetria_consulta_bg(
+            programa_limpio,
+            pregunta_limpia,
+            bool(paquete["encontrado"]),
+            paquete.get("guia"),
+            paquete["similitud_porcentaje"],
         )
         yield ServerSentEvent(event="token", data={"texto": texto_final})
         yield ServerSentEvent(
@@ -1123,6 +1351,7 @@ async def preguntar_al_tutor_stream(
 
     # 3. Revisar caché de orientación LLM de 2 niveles (semántica >= 0.93 + por guía/rama)
     ficha_lista = paquete["guia"]
+    alt_cercana = paquete.get("alternativa_cercana_ficha")
     guia_id = str(ficha_lista.get("id", ""))
     rama_id = str(rama_obj.get("id_rama", "")) if rama_obj else ""
     es_ambigua = bool(paquete.get("es_ambigua", False))
@@ -1149,8 +1378,17 @@ async def preguntar_al_tutor_stream(
                 "guia": ficha_lista,
                 "alternativas": alternativas_dump,
                 "rama_sugerida": rama_etiqueta,
+                "sugerencia_programa": None,
                 "desde_cache": True,
             },
+        )
+        _registrar_telemetria_consulta_bg(
+            programa_limpio,
+            pregunta_limpia,
+            True,
+            ficha_lista,
+            paquete["similitud_porcentaje"],
+            desde_cache=True,
         )
         yield ServerSentEvent(event="token", data={"texto": texto_cache})
         yield ServerSentEvent(
@@ -1164,8 +1402,13 @@ async def preguntar_al_tutor_stream(
         )
         return
 
-    # 4. Streaming token a token con qwen2.5:3b (protegido con límite de espera en cola para aula)
-    mensajes = _construir_mensajes_chat(pregunta_limpia, ficha_lista, rama_obj)
+    # 4. Streaming token a token con qwen2.5:3b (con desambiguación si hay empate cercano)
+    mensajes = _construir_mensajes_chat(
+        pregunta_limpia,
+        ficha_lista,
+        rama_obj,
+        alternativa_cercana=alt_cercana,
+    )
     fragmentos: List[str] = []
     uso_respaldo_por_cola = False
     hubo_error_stream = False
@@ -1173,12 +1416,15 @@ async def preguntar_al_tutor_stream(
     if await _adquirir_slot_llm_con_limite():
         estado.llm_llamadas += 1
         try:
+            opts_stream = _opciones_ollama_chat()
+            if alt_cercana is not None:
+                opts_stream["num_predict"] = max(CHAT_NUM_PREDICT, 105)
             flujo = await estado.cliente_ollama.chat(
                 model=MODELO_CHAT,
                 messages=mensajes,
                 stream=True,
                 keep_alive=CHAT_KEEP_ALIVE,
-                options=_opciones_ollama_chat(),
+                options=opts_stream,
             )
             async for parte in flujo:
                 msg = parte.get("message") if isinstance(parte, dict) else getattr(parte, "message", None)
@@ -1200,7 +1446,6 @@ async def preguntar_al_tutor_stream(
         finally:
             estado.semaforo_llm.release()
     else:
-        # La mini-PC está ocupada atendiendo a otro alumno: entregamos respaldo factual inmediato
         uso_respaldo_por_cola = True
         respaldo = paquete["mensaje_base"]
         fragmentos.append(respaldo)
@@ -1228,9 +1473,20 @@ async def preguntar_al_tutor_stream(
                 "guia": ficha_lista,
                 "alternativas": alternativas_dump,
                 "rama_sugerida": rama_etiqueta,
+                "sugerencia_programa": None,
                 "desde_cache": False,
             },
         )
+
+    _registrar_telemetria_consulta_bg(
+        programa_limpio,
+        pregunta_limpia,
+        True,
+        ficha_lista,
+        paquete["similitud_porcentaje"],
+        respaldo_por_cola=uso_respaldo_por_cola,
+        desde_cache=False,
+    )
 
     yield ServerSentEvent(
         event="done",
@@ -1262,6 +1518,137 @@ def obtener_guia_directa(guia_id: str) -> Dict[str, Any]:
     return {
         "encontrado": True,
         "guia": preparar_ficha_para_web(ficha),
+    }
+
+
+@app.post("/preguntar/paso", tags=["Tutor"])
+async def preguntar_sobre_paso(solicitud: SolicitudPreguntaPaso) -> RespuestaPreguntaPaso:
+    """
+    Micro-ayuda contextual para resolver una duda puntual sobre el paso activo (<300 tokens).
+    Protegida por el mismo semáforo de CPU que /preguntar, con respaldo factual instantáneo.
+    """
+    inicio = time.perf_counter()
+    ficha = obtener_guia_por_id(estado.coleccion, solicitud.guia_id)
+    if not ficha:
+        raise HTTPException(status_code=404, detail=f"Guía '{solicitud.guia_id}' no encontrada.")
+
+    pasos = ficha.get("pasos") or []
+    paso_activo: Optional[Dict[str, Any]] = None
+    if 0 <= solicitud.paso_indice < len(pasos):
+        bloque = pasos[solicitud.paso_indice]
+        if bloque.get("tipo") == "bifurcacion" and solicitud.rama_id:
+            for rama in bloque.get("ramas", []):
+                if str(rama.get("id_rama")) == solicitud.rama_id:
+                    subpasos = rama.get("pasos") or []
+                    if 0 <= solicitud.subpaso_indice < len(subpasos):
+                        paso_activo = subpasos[solicitud.subpaso_indice]
+                    break
+        elif bloque.get("tipo") != "bifurcacion":
+            paso_activo = bloque
+
+    if paso_activo is None:
+        raise HTTPException(status_code=400, detail="Paso no válido para esta guía.")
+
+    rescate = paso_activo.get("rescate") or {}
+    aviso_rescate = str(rescate.get("aviso", "")).strip()
+    consejo = str(ficha.get("consejo_profe", "")).strip()
+    respaldo_partes = [p for p in (aviso_rescate, consejo) if p]
+    respaldo = (
+        " ".join(respaldo_partes)
+        if respaldo_partes
+        else f"Sigue la indicación del paso: {paso_activo.get('texto', '')}"
+    )
+
+    if not estado.modelo_chat_disponible or estado.cliente_ollama is None:
+        return RespuestaPreguntaPaso(
+            respuesta=respaldo,
+            desde_ia=False,
+            tiempo_segundos=round(time.perf_counter() - inicio, 2),
+        )
+
+    if not await _adquirir_slot_llm_con_limite():
+        return RespuestaPreguntaPaso(
+            respuesta=respaldo,
+            desde_ia=False,
+            tiempo_segundos=round(time.perf_counter() - inicio, 2),
+        )
+
+    contexto_paso = (
+        f"Guía: {ficha.get('titulo', '')} ({ficha.get('programa', '')})\n"
+        f"PASO ACTUAL: {paso_activo.get('titulo_corto', '')} — {paso_activo.get('texto', '')}\n"
+        f"AVISO DE RESCATE: {aviso_rescate or 'No especificado'}\n"
+        f"CONSEJO DEL PROFE: {consejo or 'No especificado'}\n"
+        f'DUDA DEL ESTUDIANTE: "{solicitud.pregunta.strip()}"'
+    )
+    try:
+        estado.llm_llamadas += 1
+        opts = _opciones_ollama_chat()
+        opts["num_predict"] = 100
+        resp = await estado.cliente_ollama.chat(
+            model=MODELO_CHAT,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT_PASO},
+                {"role": "user", "content": contexto_paso},
+            ],
+            keep_alive=CHAT_KEEP_ALIVE,
+            options=opts,
+        )
+        contenido = (
+            resp["message"]["content"]
+            if isinstance(resp, dict)
+            else resp.message.content
+        )
+        texto = str(contenido or "").strip() or respaldo
+        return RespuestaPreguntaPaso(
+            respuesta=texto,
+            desde_ia=True,
+            tiempo_segundos=round(time.perf_counter() - inicio, 2),
+        )
+    except Exception:
+        return RespuestaPreguntaPaso(
+            respuesta=respaldo,
+            desde_ia=False,
+            tiempo_segundos=round(time.perf_counter() - inicio, 2),
+        )
+    finally:
+        estado.semaforo_llm.release()
+
+
+@app.post("/evento/rescate", tags=["Tutor"])
+async def registrar_evento_rescate(evento: EventoRescate) -> Dict[str, str]:
+    """Registra de forma anónima qué paso generó apertura de ayuda de rescate."""
+    await asyncio.to_thread(
+        estado.telemetria.registrar_rescate,
+        evento.programa.strip().lower(),
+        evento.guia_id,
+        evento.guia_titulo,
+        evento.paso_titulo,
+        evento.guia_rescate_id,
+    )
+    return {"estado": "ok"}
+
+
+@app.get("/admin", include_in_schema=False)
+def servir_panel_docente():
+    """Sirve el panel ligero docente (los datos reales se protegen en /admin/metricas y /recargar)."""
+    archivo_admin = CARPETA_FRONTEND / "admin.html"
+    if archivo_admin.is_file():
+        return FileResponse(archivo_admin, headers={"Cache-Control": "no-cache"})
+    raise HTTPException(status_code=404, detail="Panel docente no encontrado.")
+
+
+@app.get("/admin/metricas", tags=["Administración"])
+async def obtener_metricas_docente(
+    request: Request,
+    dias: Annotated[int, Query(ge=1, le=365)] = 30,
+    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
+) -> Dict[str, Any]:
+    """Devuelve estado en vivo de KAMRUI + telemetría anónima del aula (protegido)."""
+    _verificar_acceso_admin(request, x_admin_token)
+    resumen = await asyncio.to_thread(estado.telemetria.obtener_resumen, dias, 20)
+    return {
+        "salud": verificar_salud(),
+        "telemetria": resumen,
     }
 
 
