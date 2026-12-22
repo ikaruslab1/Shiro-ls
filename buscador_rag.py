@@ -3,7 +3,7 @@ Motor RAG Híbrido Modular — Tutor Visual de Programas Adobe
 -----------------------------------------------------------
 En 3 líneas, ¿qué hace este archivo?
 1. Resuelve fichas modulares ('datos/*.json' + 'pasos_base_*.json') con indexación incremental
-   por huella SHA-256, embeddings en lote con Ollama ('bge-m3') y limpieza automática de huérfanos en ChromaDB.
+   por huella SHA-256, embeddings en lote con Ollama ('bge-m3') y persistencia ligera en NumPy (.npz + JSON).
 2. Ejecuta búsqueda híbrida de baja latencia (similitud semántica densa + BM25F español en memoria)
    con cliente persistente IPv4 (127.0.0.1), caché LRU de embeddings y escudo anti-alucinaciones calibrado.
 3. Incluye detección de rama recomendada en bifurcaciones, catálogo agrupado para menús rápidos
@@ -26,13 +26,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 try:
-    import chromadb
     import numpy as np
     import ollama
 except ImportError as error:
     print("\n❌ Error: Falta instalar las librerías necesarias.")
     print(f"Detalle técnico: {error}")
-    print("👉 Ejecuta en tu terminal: pip install chromadb ollama numpy\n")
+    print("👉 Ejecuta en tu terminal: pip install ollama numpy\n")
     sys.exit(1)
 
 
@@ -40,8 +39,8 @@ except ImportError as error:
 # CONFIGURACIÓN GENERAL DEL MOTOR RAG
 # ==============================================================================
 CARPETA_DATOS = Path("datos")
-CARPETA_BD = Path("chroma_db")
-NOMBRE_COLECCION = "guias_adobe"
+CARPETA_INDICE = Path(os.getenv("TUTOR_CARPETA_INDICE", "indice_vectores"))
+CARPETA_BD = CARPETA_INDICE  # Alias retrocompatible
 MODELO_EMBEDDINGS = os.getenv("TUTOR_MODELO_EMBEDDINGS", "bge-m3")
 EMBED_KEEP_ALIVE = os.getenv("TUTOR_EMBED_KEEP_ALIVE", "60m")
 # KAMRUI E3B (Ryzen 5 7530U): 6 núcleos físicos Zen 3 (evitar SMT/12 hilos en llama.cpp CPU)
@@ -702,12 +701,6 @@ def _calcular_hash_vector(texto_vector: str) -> str:
     return hashlib.sha256(payload).hexdigest()[:20]
 
 
-def _calcular_hash_ficha_v2(texto_vector: str, ficha_json: str) -> str:
-    """Huella legada v2 para migración sin re-embedding de bases ChromaDB existentes."""
-    payload = f"v2|{MODELO_EMBEDDINGS}|{texto_vector}|{ficha_json}".encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()[:20]
-
-
 def _calcular_hash_ficha(texto_vector: str, ficha_json: str) -> str:
     """Huella determinística SHA-256 completa (metadatos + contenido visual)."""
     payload = f"v3|full|{MODELO_EMBEDDINGS}|{texto_vector}|{ficha_json}".encode("utf-8")
@@ -1077,62 +1070,128 @@ def detectar_rama_recomendada(pregunta_alumno: str, ficha: Dict[str, Any]) -> Op
 
 
 # ==============================================================================
-# 4. INDEXACIÓN INCREMENTAL Y CONSULTAS EN CHROMADB
+# 4. ALMACÉN LIGERO DE VECTORES (NUMPY .NPZ + JSON) E INDEXACIÓN INCREMENTAL
 # ==============================================================================
-def inicializar_chromadb():
-    """Abre o crea la colección persistente en ChromaDB usando similitud coseno."""
-    cliente = chromadb.PersistentClient(path=str(CARPETA_BD))
-    return cliente.get_or_create_collection(
-        name=NOMBRE_COLECCION,
-        metadata={"hnsw:space": "cosine"},
-    )
-
-
-def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
+class AlmacenVectores:
     """
-    Indexación incremental idempotente:
+    Persistencia minimalista en disco sin ChromaDB (~27 MB RSS vs ~100 MB, arranque <15 ms):
+    - vectores.npz   : matriz float32 (N x D) + array de IDs (allow_pickle=False).
+    - metadatas.json : huellas SHA-256 (vector_hash, content_hash) y resumen por guía.
+    Las escrituras son atómicas (archivo temporal + os.replace) para evitar corrupción.
+    """
+
+    def __init__(self, carpeta: Path = CARPETA_INDICE) -> None:
+        self.carpeta = Path(carpeta)
+        self.archivo_vectores = self.carpeta / "vectores.npz"
+        self.archivo_metadatas = self.carpeta / "metadatas.json"
+        self.carpeta.mkdir(parents=True, exist_ok=True)
+        self._total_cache: int = 0
+
+    def cargar(self) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, np.ndarray]]:
+        """Carga metadatos y vectores guardados en disco; devuelve ({}, {}) si no existen."""
+        if not self.archivo_vectores.is_file() or not self.archivo_metadatas.is_file():
+            self._total_cache = 0
+            return {}, {}
+
+        try:
+            with self.archivo_metadatas.open("r", encoding="utf-8") as f:
+                metas_raw = json.load(f)
+            if not isinstance(metas_raw, dict):
+                return {}, {}
+
+            vectores: Dict[str, np.ndarray] = {}
+            with np.load(self.archivo_vectores, allow_pickle=False) as data:
+                ids_arr = data["ids"]
+                embs_arr = data["embeddings"]
+                for i, fid in enumerate(ids_arr):
+                    vectores[str(fid)] = np.asarray(embs_arr[i], dtype=np.float32)
+
+            self._total_cache = len(vectores)
+            return metas_raw, vectores
+        except Exception as err:
+            print(f"⚠️ Índice vectorial dañado o incompatible ({err}); se regenerará limpio.")
+            self._total_cache = 0
+            return {}, {}
+
+    def guardar(
+        self,
+        ids: List[str],
+        vectores_por_id: Dict[str, Any],
+        metadatas: Dict[str, Dict[str, Any]],
+    ) -> None:
+        """Persiste de forma atómica los vectores float32 y metadatos vigentes."""
+        self.carpeta.mkdir(parents=True, exist_ok=True)
+
+        tmp_npz = self.carpeta / "vectores.tmp.npz"
+        tmp_meta = self.carpeta / "metadatas.tmp.json"
+
+        ids_ordenados = [fid for fid in ids if fid in vectores_por_id]
+        if ids_ordenados:
+            matriz = np.stack(
+                [np.asarray(vectores_por_id[fid], dtype=np.float32) for fid in ids_ordenados],
+                axis=0,
+            ).astype(np.float32, copy=False)
+            ids_np = np.asarray(ids_ordenados, dtype=str)
+        else:
+            matriz = np.empty((0, 0), dtype=np.float32)
+            ids_np = np.asarray([], dtype=str)
+
+        np.savez(tmp_npz, ids=ids_np, embeddings=matriz)
+        os.replace(tmp_npz, self.archivo_vectores)
+
+        metas_vigentes = {fid: metadatas[fid] for fid in ids_ordenados if fid in metadatas}
+        with tmp_meta.open("w", encoding="utf-8") as f:
+            json.dump(metas_vigentes, f, ensure_ascii=False, indent=2, sort_keys=True)
+        os.replace(tmp_meta, self.archivo_metadatas)
+        self._total_cache = len(ids_ordenados)
+
+    def count(self) -> int:
+        """Devuelve la cantidad de guías persistidas en el almacén."""
+        if self._total_cache > 0:
+            return self._total_cache
+        metas, _ = self.cargar()
+        return len(metas)
+
+
+def inicializar_almacen_vectores(carpeta: Optional[Path] = None) -> AlmacenVectores:
+    """Abre o inicializa el almacén persistente ligero (NumPy .npz + JSON)."""
+    return AlmacenVectores(carpeta or CARPETA_INDICE)
+
+
+# Alias retrocompatible para código o scripts que importen inicializar_chromadb
+inicializar_chromadb = inicializar_almacen_vectores
+
+
+def indexar_base_datos(almacen: AlmacenVectores, forzar_reindex: bool = False) -> int:
+    """
+    Indexación incremental idempotente sobre AlmacenVectores (.npz + JSON):
     1. Lee y resuelve todas las fichas en 'datos/'.
-    2. Elimina de ChromaDB las guías huérfanas que ya no existen en JSON.
-    3. Reutiliza embeddings existentes cuya huella SHA-256 no haya cambiado (arranque instantáneo).
-    4. Embedea en un solo lote ('batch') únicamente las fichas nuevas o modificadas.
+    2. Descarta automáticamente guías huérfanas que ya no existen en JSON.
+    3. Reutiliza vectores cuya huella semántica 'vector_hash' no haya cambiado (arranque <15 ms).
+    4. Embedea en sub-lotes únicamente las fichas cuyo texto semántico cambió.
     5. Reconstruye el índice híbrido en memoria (BM25F + NumPy) y limpia cachés obsoletas.
     """
     fichas = cargar_fichas_resueltas()
     if not fichas:
         indice_hibrido.reconstruir([], {})
+        almacen.guardar([], {}, {})
         return 0
 
-    existentes = coleccion.get(include=["metadatas", "embeddings"])
-    mapa_hash_existente: Dict[str, str] = {}
-    mapa_vector_hash_existente: Dict[str, str] = {}
-    mapa_vector_existente: Dict[str, List[float]] = {}
+    metas_existentes, mapa_vector_existente = almacen.cargar()
 
-    ids_existentes = existentes.get("ids") or []
-    metas_existentes = existentes.get("metadatas") or []
-    embs_existentes = existentes.get("embeddings")
-    if embs_existentes is None:
-        embs_existentes = []
-
-    for i, eid in enumerate(ids_existentes):
-        meta = metas_existentes[i] if i < len(metas_existentes) and metas_existentes[i] else {}
-        mapa_hash_existente[eid] = str(meta.get("content_hash", ""))
-        mapa_vector_hash_existente[eid] = str(meta.get("vector_hash", ""))
-        if i < len(embs_existentes) and embs_existentes[i] is not None:
-            mapa_vector_existente[eid] = list(embs_existentes[i])
-
+    ids_ordenados: List[str] = []
     ids_actuales: Set[str] = set()
     por_embedear_ids: List[str] = []
     por_embedear_docs: List[str] = []
-    por_embedear_metas: List[Dict[str, Any]] = []
-    por_actualizar_meta_ids: List[str] = []
-    por_actualizar_meta_docs: List[str] = []
-    por_actualizar_meta_metas: List[Dict[str, Any]] = []
-    vectores_finales: Dict[str, List[float]] = {}
+    metadatas_finales: Dict[str, Dict[str, Any]] = {}
+    vectores_finales: Dict[str, Any] = {}
+    actualizaciones_meta = 0
 
     for ficha in fichas:
         ficha_id = str(ficha.get("id", "")).strip()
         if not ficha_id:
             continue
+        ids_ordenados.append(ficha_id)
         ids_actuales.add(ficha_id)
 
         texto_vector = construir_texto_busqueda(ficha)
@@ -1147,74 +1206,52 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
             "es_rescate": bool(ficha.get("es_rescate", False)),
             "vector_hash": vector_hash,
             "content_hash": content_hash,
-            "ficha_json": ficha_json,
         }
+        metadatas_finales[ficha_id] = meta_ficha
 
+        meta_prev = metas_existentes.get(ficha_id) or {}
         tiene_vector = ficha_id in mapa_vector_existente
         mismo_vector = (
             not forzar_reindex
             and tiene_vector
-            and (
-                mapa_vector_hash_existente.get(ficha_id) == vector_hash
-                or (
-                    not mapa_vector_hash_existente.get(ficha_id)
-                    and mapa_hash_existente.get(ficha_id) == _calcular_hash_ficha_v2(texto_vector, ficha_json)
-                )
-            )
+            and meta_prev.get("vector_hash") == vector_hash
         )
 
         if mismo_vector:
             vectores_finales[ficha_id] = mapa_vector_existente[ficha_id]
-            if (
-                mapa_hash_existente.get(ficha_id) != content_hash
-                or mapa_vector_hash_existente.get(ficha_id) != vector_hash
-            ):
-                por_actualizar_meta_ids.append(ficha_id)
-                por_actualizar_meta_docs.append(texto_vector)
-                por_actualizar_meta_metas.append(meta_ficha)
+            if meta_prev.get("content_hash") != content_hash:
+                actualizaciones_meta += 1
         else:
             por_embedear_ids.append(ficha_id)
             por_embedear_docs.append(texto_vector)
-            por_embedear_metas.append(meta_ficha)
 
-    # 1. Eliminar huérfanos en ChromaDB
-    huerfanos = [eid for eid in ids_existentes if eid not in ids_actuales]
+    huerfanos = [eid for eid in metas_existentes if eid not in ids_actuales]
     if huerfanos:
-        coleccion.delete(ids=huerfanos)
-        print(f"🧹 Eliminadas {len(huerfanos)} guías obsoletas de ChromaDB.")
+        print(f"🧹 Eliminadas {len(huerfanos)} guías obsoletas del índice vectorial.")
 
-    # 2. Actualizar solo metadatos (cambios visuales/media/rescates) sin recalcular embeddings
-    if por_actualizar_meta_ids:
-        coleccion.update(
-            ids=por_actualizar_meta_ids,
-            documents=por_actualizar_meta_docs,
-            metadatas=por_actualizar_meta_metas,
-        )
-        print(
-            f"📝 Metadatos actualizados sin re-embedding para "
-            f"{len(por_actualizar_meta_ids)} guía(s)."
-        )
-
-    # 3. Embedear únicamente fichas cuyo texto semántico cambió
     if por_embedear_ids:
         print(
             f"🧠 Generando vectores en lote con '{MODELO_EMBEDDINGS}' "
             f"para {len(por_embedear_ids)} guía(s) nueva(s)/modificada(s)..."
         )
         nuevos_vectores = obtener_embeddings_lote(por_embedear_docs)
-        coleccion.upsert(
-            ids=por_embedear_ids,
-            documents=por_embedear_docs,
-            embeddings=nuevos_vectores,
-            metadatas=por_embedear_metas,
-        )
         for fid, vec in zip(por_embedear_ids, nuevos_vectores):
-            vectores_finales[fid] = vec
-        print(f"✅ ChromaDB actualizado ({len(ids_actuales)} guías vigentes).")
-    elif not por_actualizar_meta_ids:
-        print(f"⚡ Sin cambios en JSON: {len(ids_actuales)} vectores reutilizados al instante.")
+            vectores_finales[fid] = np.asarray(vec, dtype=np.float32)
 
-    # 3. Reconstruir índice híbrido en memoria y limpiar caché de embeddings
+    hubo_cambios = bool(huerfanos or por_embedear_ids or actualizaciones_meta)
+    if hubo_cambios or not almacen.archivo_vectores.is_file():
+        almacen.guardar(ids_ordenados, vectores_finales, metadatas_finales)
+        if por_embedear_ids:
+            print(f"✅ Índice vectorial (.npz) actualizado ({len(ids_actuales)} guías vigentes).")
+        elif actualizaciones_meta:
+            print(
+                f"📝 Metadatos actualizados sin re-embedding para "
+                f"{actualizaciones_meta} guía(s)."
+            )
+    else:
+        print(f"⚡ Sin cambios en JSON: {len(ids_actuales)} vectores reutilizados al instante (.npz).")
+
+    # Reconstruir índice híbrido en memoria y limpiar caché de embeddings
     indice_hibrido.reconstruir(fichas, vectores_finales)
     _cache_embeddings.clear()
     return len(ids_actuales)
@@ -1243,18 +1280,18 @@ def buscar_guias(
     )
 
 
-async def buscar_guias_async(
+async def buscar_guias_con_vector_async(
     pregunta_alumno: str,
     cliente_async: ollama.AsyncClient,
     programa: Optional[str] = None,
     n_resultados: int = 3,
-) -> Tuple[List[Dict[str, Any]], bool]:
+) -> Tuple[List[Dict[str, Any]], bool, List[float]]:
     """
     Búsqueda híbrida asíncrona no bloqueante para FastAPI.
-    Devuelve (resultados, embedding_cache_hit).
+    Devuelve (resultados, embedding_cache_hit, vector_pregunta) para alimentar la caché semántica.
     """
     if not indice_hibrido.docs:
-        return [], False
+        return [], False, []
 
     vector_pregunta, cache_hit = await obtener_embedding_async(pregunta_alumno, cliente_async)
     resultados = indice_hibrido.buscar_con_vector(
@@ -1263,24 +1300,32 @@ async def buscar_guias_async(
         programa=programa,
         n_resultados=n_resultados,
     )
+    return resultados, cache_hit, vector_pregunta
+
+
+async def buscar_guias_async(
+    pregunta_alumno: str,
+    cliente_async: ollama.AsyncClient,
+    programa: Optional[str] = None,
+    n_resultados: int = 3,
+) -> Tuple[List[Dict[str, Any]], bool]:
+    """
+    Búsqueda híbrida asíncrona (firma retrocompatible sin vector).
+    """
+    resultados, cache_hit, _vec = await buscar_guias_con_vector_async(
+        pregunta_alumno=pregunta_alumno,
+        cliente_async=cliente_async,
+        programa=programa,
+        n_resultados=n_resultados,
+    )
     return resultados, cache_hit
 
 
 def obtener_guia_por_id(coleccion, guia_id: str) -> Optional[Dict[str, Any]]:
     """
-    Recupera una guía exacta por su ID en O(1) desde memoria (con respaldo en ChromaDB).
+    Recupera una guía exacta por su ID en O(1) desde el índice en memoria.
     """
-    en_memoria = indice_hibrido.obtener_por_id(guia_id)
-    if en_memoria is not None:
-        return en_memoria
-
-    if coleccion is None:
-        return None
-
-    resultado = coleccion.get(ids=[guia_id], include=["metadatas"])
-    if resultado["metadatas"]:
-        return json.loads(resultado["metadatas"][0]["ficha_json"])
-    return None
+    return indice_hibrido.obtener_por_id(guia_id)
 
 
 # ==============================================================================

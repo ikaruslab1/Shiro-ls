@@ -67,7 +67,8 @@
   const STORAGE_PROGRAM_KEY = "shiro_programa_activo";
   const VALID_PROGRAMS = new Set(["illustrator", "photoshop", "indesign", "todos"]);
   const MAX_PROFUNDIDAD_RESCATE = 4;
-  const VIEW_FADEOUT_MS = 1000;
+  const VIEW_FADEOUT_MS = 220;
+  const VIEW_ENTER_MS = 380;
   const FAQ_INTERVAL_MS = 4000;
 
   // =========================================================================
@@ -88,7 +89,18 @@
     faqIndice: 0,
     faqTimer: null,
     faqPausado: false,
+    ambientScrollTimer: null,
+    scrollingActivo: false,
   };
+
+  function sincronizarPausaAmbiental() {
+    const debePausar =
+      document.hidden ||
+      appState.selectorAbierto ||
+      appState.scrollingActivo ||
+      (typeof zoomState !== "undefined" && zoomState.abierto);
+    document.documentElement.classList.toggle("is-ambient-paused", Boolean(debePausar));
+  }
 
   // =========================================================================
   // 2. REFERENCIAS DOM
@@ -539,8 +551,9 @@
         dom.appShell.classList.remove("is-view-leaving", "is-view-entering");
       }
 
-      animarEntradaElemento(dom.programSelectorScreen, "is-view-entering", 720);
+      animarEntradaElemento(dom.programSelectorScreen, "is-view-entering", VIEW_ENTER_MS);
       appState.transicionandoVista = false;
+      sincronizarPausaAmbiental();
 
       window.setTimeout(() => {
         if (appState.selectorAbierto && dom.programSelectorScreen) {
@@ -587,16 +600,17 @@
 
       if (dom.appShell) {
         dom.appShell.classList.remove("is-view-leaving");
-        animarEntradaElemento(dom.appShell, "is-view-entering", 720);
+        animarEntradaElemento(dom.appShell, "is-view-entering", VIEW_ENTER_MS);
       }
 
       if (!dom.emptyState.hidden) {
         const emptyInner = dom.emptyState.querySelector(".empty-inner");
-        animarEntradaElemento(emptyInner, "fade-in", 620);
+        animarEntradaElemento(emptyInner, "fade-in", 420);
         iniciarRotadorFaq({ reiniciarLista: Boolean(nuevoPrograma) });
       }
 
       appState.transicionandoVista = false;
+      sincronizarPausaAmbiental();
       if (enfocarComposer) {
         window.setTimeout(() => dom.queryInput.focus(), 80);
       }
@@ -1893,6 +1907,7 @@
     dom.zoomModalImg.alt = titulo || "Demostración ampliada";
     dom.zoomModal.hidden = false;
     restablecerZoom();
+    sincronizarPausaAmbiental();
     dom.zoomModal.focus({ preventScroll: true });
   }
 
@@ -1904,6 +1919,7 @@
     dom.zoomModal.hidden = true;
     dom.zoomModalImg.src = "";
     restablecerZoom();
+    sincronizarPausaAmbiental();
   }
 
   function inicializarModalZoom() {
@@ -2163,6 +2179,26 @@
       e.preventDefault();
       enviarConsulta(dom.queryInput.value);
     });
+
+    // Pausar animaciones ambientales cuando la pestaña está oculta o durante scroll activo
+    document.addEventListener("visibilitychange", sincronizarPausaAmbiental);
+    if (dom.chatViewport) {
+      dom.chatViewport.addEventListener(
+        "scroll",
+        () => {
+          if (!appState.scrollingActivo) {
+            appState.scrollingActivo = true;
+            sincronizarPausaAmbiental();
+          }
+          window.clearTimeout(appState.ambientScrollTimer);
+          appState.ambientScrollTimer = window.setTimeout(() => {
+            appState.scrollingActivo = false;
+            sincronizarPausaAmbiental();
+          }, 250);
+        },
+        { passive: true }
+      );
+    }
   }
 
   // Arranque inicial
@@ -2177,11 +2213,12 @@
       persistir: false,
       enfocarInput: true,
     });
-    animarEntradaElemento(dom.appShell, "is-view-entering", 720);
+    animarEntradaElemento(dom.appShell, "is-view-entering", VIEW_ENTER_MS);
   } else {
     appState.tieneProgramaGuardado = false;
     abrirPanelSeleccion({ animar: false });
   }
+  sincronizarPausaAmbiental();
   actualizarEstadoBotonEnviar();
   verificarSaludServidor();
   cargarCatalogoGuias();

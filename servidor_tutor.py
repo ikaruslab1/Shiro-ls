@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple
 
+import numpy as np
 import ollama
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Query, Request
@@ -42,12 +43,12 @@ from buscador_rag import (
     OLLAMA_NUM_THREAD,
     UMBRAL_ALTERNATIVA,
     UMBRAL_SIMILITUD,
-    buscar_guias_async,
+    buscar_guias_con_vector_async,
     crear_cliente_ollama_async,
     detectar_rama_recomendada,
     indexar_base_datos,
     indice_hibrido,
-    inicializar_chromadb,
+    inicializar_almacen_vectores,
     listar_modelos_ollama,
     normalizar_texto,
     obtener_guia_por_id,
@@ -61,7 +62,8 @@ from buscador_rag import (
 MODELO_CHAT = os.getenv("TUTOR_MODELO_CHAT", "qwen2.5:3b")
 CHAT_KEEP_ALIVE = os.getenv("TUTOR_CHAT_KEEP_ALIVE", "60m")
 CHAT_NUM_THREAD = int(os.getenv("TUTOR_NUM_THREAD", str(OLLAMA_NUM_THREAD)))  # 6 núcleos físicos Zen 3
-CHAT_NUM_CTX = int(os.getenv("TUTOR_CHAT_NUM_CTX", "1024"))
+# Prompt + few-shot + ficha + 85 tokens salida < 380 tokens: num_ctx=512 reduce tráfico KV en LPDDR4X
+CHAT_NUM_CTX = int(os.getenv("TUTOR_CHAT_NUM_CTX", "512"))
 CHAT_NUM_BATCH = int(os.getenv("TUTOR_CHAT_NUM_BATCH", "256"))
 CHAT_NUM_PREDICT = int(os.getenv("TUTOR_CHAT_NUM_PREDICT", "85"))
 
@@ -74,6 +76,10 @@ LLM_MAX_ESPERA_COLA_SEG = float(os.getenv("TUTOR_LLM_MAX_ESPERA_COLA_SEG", "3.5"
 # Caché de aula para toda una clase (1 hora, 512 respuestas en RAM < 5 MB)
 CACHE_CAPACIDAD = int(os.getenv("TUTOR_CACHE_CAPACIDAD", "512"))
 CACHE_TTL_SEG = float(os.getenv("TUTOR_CACHE_TTL_SEG", "3600"))
+# Caché LLM de 2 niveles: semántica (coseno >= 0.93) + por (programa, guia_id, rama_id)
+CACHE_SEMANTICA_UMBRAL = float(os.getenv("TUTOR_CACHE_SEMANTICA_UMBRAL", "0.93"))
+CACHE_POR_GUIA_ACTIVO = os.getenv("TUTOR_CACHE_POR_GUIA", "1").strip().lower() not in {"0", "false", "no"}
+MARGEN_AMBIGUEDAD = float(os.getenv("TUTOR_MARGEN_AMBIGUEDAD", "0.06"))
 
 CARPETA_MEDIA = Path("media")
 CARPETA_FRONTEND = Path("frontend")
@@ -202,6 +208,134 @@ class CacheMedia:
         self._datos.clear()
 
 
+@dataclass
+class _EntradaSemanticaLLM:
+    timestamp: float
+    vector_norm: np.ndarray
+    mensaje_ia: str
+
+
+class CacheOrientacionLLM:
+    """
+    Caché de 2 niveles para la orientación generada por qwen2.5:3b en aula:
+    - Nivel 1A (Semántica): reutiliza la orientación si el vector de pregunta tiene
+      similitud coseno >= umbral_semantico dentro del mismo (programa, guia_id, rama_id).
+    - Nivel 1B (Por guía + rama): para consultas inequívocas (sin empate cercano entre guías),
+      reutiliza la orientación ya generada para (programa, guia_id, rama_id) ante cualquier paráfrasis.
+    """
+
+    def __init__(
+        self,
+        capacidad_guias: int = 512,
+        max_vectores_por_clave: int = 6,
+        ttl_segundos: float = 3600.0,
+        umbral_semantico: float = 0.93,
+    ) -> None:
+        self.capacidad_guias = capacidad_guias
+        self.max_vectores_por_clave = max_vectores_por_clave
+        self.ttl_segundos = ttl_segundos
+        self.umbral_semantico = umbral_semantico
+        self._por_guia: OrderedDict[Tuple[str, str, str], Tuple[float, str]] = OrderedDict()
+        self._semantico: OrderedDict[Tuple[str, str, str], List[_EntradaSemanticaLLM]] = OrderedDict()
+
+    @staticmethod
+    def _normalizar_vector(vector: Optional[List[float]]) -> Optional[np.ndarray]:
+        if not vector:
+            return None
+        arr = np.asarray(vector, dtype=np.float32)
+        norma = float(np.linalg.norm(arr))
+        if norma <= 0.0:
+            return None
+        return arr / norma
+
+    def buscar(
+        self,
+        programa: str,
+        guia_id: str,
+        rama_id: Optional[str],
+        vector_pregunta: Optional[List[float]],
+        permitir_por_guia: bool = True,
+    ) -> Optional[Tuple[str, str]]:
+        """
+        Devuelve (mensaje_ia, origen) donde origen es 'semantica' o 'guia', o None si hay miss.
+        """
+        ahora = time.monotonic()
+        clave = (programa, guia_id, rama_id or "")
+
+        # 1A. Coincidencia semántica sobre el vector de consulta (siempre segura: misma guía y rama)
+        q_norm = self._normalizar_vector(vector_pregunta)
+        if q_norm is not None and clave in self._semantico:
+            vigentes = [
+                e for e in self._semantico[clave]
+                if (ahora - e.timestamp) <= self.ttl_segundos
+            ]
+            if vigentes:
+                self._semantico[clave] = vigentes
+                self._semantico.move_to_end(clave)
+                mejor_sim = -1.0
+                mejor_msg = ""
+                for entrada in vigentes:
+                    if entrada.vector_norm.shape == q_norm.shape:
+                        sim = float(np.dot(entrada.vector_norm, q_norm))
+                        if sim > mejor_sim:
+                            mejor_sim = sim
+                            mejor_msg = entrada.mensaje_ia
+                if mejor_sim >= self.umbral_semantico and mejor_msg:
+                    return mejor_msg, "semantica"
+            else:
+                self._semantico.pop(clave, None)
+
+        # 1B. Caché directa por (programa, guia_id, rama_id) para consultas inequívocas en clase
+        if permitir_por_guia and CACHE_POR_GUIA_ACTIVO and clave in self._por_guia:
+            ts, msg = self._por_guia[clave]
+            if (ahora - ts) <= self.ttl_segundos:
+                self._por_guia.move_to_end(clave)
+                return msg, "guia"
+            self._por_guia.pop(clave, None)
+
+        return None
+
+    def guardar(
+        self,
+        programa: str,
+        guia_id: str,
+        rama_id: Optional[str],
+        vector_pregunta: Optional[List[float]],
+        mensaje_ia: str,
+        guardar_por_guia: bool = True,
+    ) -> None:
+        texto = (mensaje_ia or "").strip()
+        if not texto:
+            return
+        ahora = time.monotonic()
+        clave = (programa, guia_id, rama_id or "")
+
+        if guardar_por_guia and CACHE_POR_GUIA_ACTIVO:
+            self._por_guia[clave] = (ahora, texto)
+            self._por_guia.move_to_end(clave)
+            if len(self._por_guia) > self.capacidad_guias:
+                self._por_guia.popitem(last=False)
+
+        q_norm = self._normalizar_vector(vector_pregunta)
+        if q_norm is not None:
+            lista = self._semantico.get(clave, [])
+            lista = [e for e in lista if (ahora - e.timestamp) <= self.ttl_segundos]
+            lista.append(_EntradaSemanticaLLM(timestamp=ahora, vector_norm=q_norm, mensaje_ia=texto))
+            if len(lista) > self.max_vectores_por_clave:
+                lista = lista[-self.max_vectores_por_clave :]
+            self._semantico[clave] = lista
+            self._semantico.move_to_end(clave)
+            if len(self._semantico) > self.capacidad_guias:
+                self._semantico.popitem(last=False)
+
+    def clear(self) -> None:
+        self._por_guia.clear()
+        self._semantico.clear()
+
+    def __len__(self) -> int:
+        return max(len(self._por_guia), len(self._semantico))
+
+
 # Estado compartido gestionado en el ciclo de vida de FastAPI
 class EstadoServidor:
     def __init__(self) -> None:
@@ -216,9 +350,16 @@ class EstadoServidor:
             capacidad=CACHE_CAPACIDAD,
             ttl_segundos=CACHE_TTL_SEG,
         )
+        self.cache_orientacion: CacheOrientacionLLM = CacheOrientacionLLM(
+            capacidad_guias=CACHE_CAPACIDAD,
+            ttl_segundos=CACHE_TTL_SEG,
+            umbral_semantico=CACHE_SEMANTICA_UMBRAL,
+        )
         self.cache_media: CacheMedia = CacheMedia(ttl_segundos=15.0)
         self.total_consultas: int = 0
         self.cache_hits: int = 0
+        self.llm_cache_hits: int = 0
+        self.llm_llamadas: int = 0
         self.fallbacks_por_cola: int = 0
         self.suma_busqueda_ms: float = 0.0
         self.tarea_warmup: Optional[asyncio.Task] = None
@@ -486,12 +627,18 @@ class MediaConCache(StaticFiles):
 
 
 class FrontendSinCacheObsoleto(StaticFiles):
-    """Evita que CSS/JS actualizados queden atrapados en caché agresiva del navegador."""
+    """
+    Evita que CSS/JS actualizados queden atrapados en caché agresiva del navegador,
+    pero aplica caché inmutable (30 días) a fuentes locales .woff2 para uso offline LAN.
+    """
 
     async def get_response(self, path: str, scope):
         respuesta = await super().get_response(path, scope)
         if respuesta.status_code == 200:
-            respuesta.headers["Cache-Control"] = "no-cache"
+            if path.lower().endswith((".woff2", ".woff")):
+                respuesta.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+            else:
+                respuesta.headers["Cache-Control"] = "no-cache"
         return respuesta
 
 
@@ -519,7 +666,7 @@ async def ciclo_de_vida(app: FastAPI):
     else:
         print(f"⚠️ No se encontró '{MODELO_CHAT}' en Ollama. Funcionará con respuestas de respaldo.")
 
-    coleccion = inicializar_chromadb()
+    coleccion = inicializar_almacen_vectores()
     estado.coleccion = coleccion
 
     if estado.embeddings_disponible:
@@ -670,7 +817,7 @@ async def _ejecutar_busqueda_rag(
     t0 = time.perf_counter()
     try:
         async with estado.semaforo_embed:
-            resultados, _emb_hit = await buscar_guias_async(
+            resultados, _emb_hit, vector_pregunta = await buscar_guias_con_vector_async(
                 pregunta_alumno=pregunta_limpia,
                 cliente_async=estado.cliente_ollama,
                 programa=programa_limpio,
@@ -691,6 +838,8 @@ async def _ejecutar_busqueda_rag(
             "guia": None,
             "alternativas": [],
             "rama_sugerida_obj": None,
+            "vector_pregunta": vector_pregunta,
+            "es_ambigua": False,
         }, busqueda_ms
 
     mejor = resultados[0]
@@ -718,10 +867,17 @@ async def _ejecutar_busqueda_rag(
             "guia": None,
             "alternativas": alternativas,
             "rama_sugerida_obj": None,
+            "vector_pregunta": vector_pregunta,
+            "es_ambigua": False,
         }, busqueda_ms
 
     ficha_lista = preparar_ficha_para_web(mejor["ficha"])
     rama_sugerida_obj = detectar_rama_recomendada(pregunta_limpia, ficha_lista)
+    es_ambigua = (
+        len(resultados) > 1
+        and resultados[1]["similitud"] >= UMBRAL_ALTERNATIVA
+        and (mejor["similitud"] - resultados[1]["similitud"]) < MARGEN_AMBIGUEDAD
+    )
 
     return {
         "encontrado": True,
@@ -730,6 +886,8 @@ async def _ejecutar_busqueda_rag(
         "guia": ficha_lista,
         "alternativas": alternativas,
         "rama_sugerida_obj": rama_sugerida_obj,
+        "vector_pregunta": vector_pregunta,
+        "es_ambigua": es_ambigua,
     }, busqueda_ms
 
 
@@ -748,6 +906,7 @@ def verificar_salud() -> Dict[str, Any]:
     return {
         "estado": "activo" if estado.embeddings_disponible else "limitado",
         "perfil_hardware": "kamrui_e3b_cpu",
+        "almacen_vectores": "numpy_npz",
         "guias_indexadas": len(indice_hibrido.docs),
         "programas_disponibles": programas,
         "modelo_embeddings": MODELO_EMBEDDINGS,
@@ -759,11 +918,16 @@ def verificar_salud() -> Dict[str, Any]:
             "num_ctx": CHAT_NUM_CTX,
             "max_concurrencia_llm": MAX_CONCURRENCIA_LLM,
             "llm_max_espera_cola_seg": LLM_MAX_ESPERA_COLA_SEG,
+            "cache_semantica_umbral": CACHE_SEMANTICA_UMBRAL,
+            "cache_por_guia": CACHE_POR_GUIA_ACTIVO,
         },
         "metricas": {
             "consultas_totales": estado.total_consultas,
             "cache_hits": estado.cache_hits,
+            "llm_cache_hits": estado.llm_cache_hits,
+            "llm_llamadas": estado.llm_llamadas,
             "cache_entradas": len(estado.cache_respuestas),
+            "cache_orientaciones": len(estado.cache_orientacion),
             "fallbacks_por_cola": estado.fallbacks_por_cola,
             "busqueda_promedio_ms": promedio_ms,
         },
@@ -821,9 +985,35 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
 
     ficha_lista = paquete["guia"]
     rama_obj = paquete["rama_sugerida_obj"]
+    guia_id = str(ficha_lista.get("id", ""))
+    rama_id = str(rama_obj.get("id_rama", "")) if rama_obj else ""
+    desde_cache_llm = False
 
-    if solicitud.usar_ia:
-        mensaje_ia = await generar_intro_con_ia_async(pregunta_limpia, ficha_lista, rama_obj)
+    if solicitud.usar_ia and estado.modelo_chat_disponible:
+        hit_orientacion = estado.cache_orientacion.buscar(
+            programa=programa_limpio,
+            guia_id=guia_id,
+            rama_id=rama_id,
+            vector_pregunta=paquete.get("vector_pregunta"),
+            permitir_por_guia=not paquete.get("es_ambigua", False),
+        )
+        if hit_orientacion is not None:
+            mensaje_ia, _origen_cache = hit_orientacion
+            estado.llm_cache_hits += 1
+            desde_cache_llm = True
+        else:
+            fallbacks_antes = estado.fallbacks_por_cola
+            estado.llm_llamadas += 1
+            mensaje_ia = await generar_intro_con_ia_async(pregunta_limpia, ficha_lista, rama_obj)
+            if estado.fallbacks_por_cola == fallbacks_antes:
+                estado.cache_orientacion.guardar(
+                    programa=programa_limpio,
+                    guia_id=guia_id,
+                    rama_id=rama_id,
+                    vector_pregunta=paquete.get("vector_pregunta"),
+                    mensaje_ia=mensaje_ia,
+                    guardar_por_guia=not paquete.get("es_ambigua", False),
+                )
     else:
         mensaje_ia = paquete["mensaje_base"]
 
@@ -836,7 +1026,7 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
         guia=ficha_lista,
         alternativas=paquete["alternativas"],
         rama_sugerida=rama_obj["etiqueta_boton"] if rama_obj else None,
-        desde_cache=False,
+        desde_cache=desde_cache_llm,
     )
     estado.cache_respuestas.set(clave_cache, respuesta.model_dump())
     return respuesta
@@ -931,13 +1121,57 @@ async def preguntar_al_tutor_stream(
         )
         return
 
-    # 3. Streaming token a token con qwen2.5:3b (protegido con límite de espera en cola para aula)
+    # 3. Revisar caché de orientación LLM de 2 niveles (semántica >= 0.93 + por guía/rama)
     ficha_lista = paquete["guia"]
+    guia_id = str(ficha_lista.get("id", ""))
+    rama_id = str(rama_obj.get("id_rama", "")) if rama_obj else ""
+    es_ambigua = bool(paquete.get("es_ambigua", False))
+    vector_pregunta = paquete.get("vector_pregunta")
+
+    hit_orientacion = estado.cache_orientacion.buscar(
+        programa=programa_limpio,
+        guia_id=guia_id,
+        rama_id=rama_id,
+        vector_pregunta=vector_pregunta,
+        permitir_por_guia=not es_ambigua,
+    )
+    if hit_orientacion is not None:
+        texto_cache, origen_cache = hit_orientacion
+        estado.llm_cache_hits += 1
+        duracion = round(time.perf_counter() - inicio, 3)
+        estado.cache_respuestas.set(
+            clave_cache,
+            {
+                "encontrado": True,
+                "mensaje_ia": texto_cache,
+                "similitud_porcentaje": paquete["similitud_porcentaje"],
+                "tiempo_segundos": duracion,
+                "guia": ficha_lista,
+                "alternativas": alternativas_dump,
+                "rama_sugerida": rama_etiqueta,
+                "desde_cache": True,
+            },
+        )
+        yield ServerSentEvent(event="token", data={"texto": texto_cache})
+        yield ServerSentEvent(
+            event="done",
+            data={
+                "mensaje_ia": texto_cache,
+                "tiempo_segundos": duracion,
+                "desde_cache": True,
+                "origen_cache_llm": origen_cache,
+            },
+        )
+        return
+
+    # 4. Streaming token a token con qwen2.5:3b (protegido con límite de espera en cola para aula)
     mensajes = _construir_mensajes_chat(pregunta_limpia, ficha_lista, rama_obj)
     fragmentos: List[str] = []
     uso_respaldo_por_cola = False
+    hubo_error_stream = False
 
     if await _adquirir_slot_llm_con_limite():
+        estado.llm_llamadas += 1
         try:
             flujo = await estado.cliente_ollama.chat(
                 model=MODELO_CHAT,
@@ -957,6 +1191,7 @@ async def preguntar_al_tutor_stream(
                     fragmentos.append(trozo)
                     yield ServerSentEvent(event="token", data={"texto": trozo})
         except Exception as error:
+            hubo_error_stream = True
             print(f"⚠️ Aviso en stream ({MODELO_CHAT}): {error}. Usando texto de respaldo.")
             if not fragmentos:
                 respaldo = paquete["mensaje_base"]
@@ -974,7 +1209,15 @@ async def preguntar_al_tutor_stream(
     texto_final = "".join(fragmentos).strip() or paquete["mensaje_base"]
     duracion = round(time.perf_counter() - inicio, 2)
 
-    if not uso_respaldo_por_cola:
+    if not uso_respaldo_por_cola and not hubo_error_stream:
+        estado.cache_orientacion.guardar(
+            programa=programa_limpio,
+            guia_id=guia_id,
+            rama_id=rama_id,
+            vector_pregunta=vector_pregunta,
+            mensaje_ia=texto_final,
+            guardar_por_guia=not es_ambigua,
+        )
         estado.cache_respuestas.set(
             clave_cache,
             {
@@ -1047,6 +1290,7 @@ async def recargar_guias(
             estado.modelo_chat_disponible = chat_ok
             estado.cache_media.clear()
             estado.cache_respuestas.clear()
+            estado.cache_orientacion.clear()
 
             if not estado.embeddings_disponible:
                 raise HTTPException(

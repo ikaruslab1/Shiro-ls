@@ -294,7 +294,7 @@ Marca con `[x]` los planes o tareas que deseas aprobar para la siguiente fase (i
 | Plan | Enfoque Principal | Prioridad | Impacto en KAMRUI E3B | Impacto en Estudiantes | Aprobación |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Plan 1** | Seguridad `/recargar` + bugs críticos de RAG/caché | 🔴 Crítica | Alto (estabilidad + CPU) | Muy alto (búsqueda fiel) | `[x] Completado` |
-| **Plan 2** | Caché semántica/guía + perfil Ollama Ubuntu + offline LAN | 🔴 Alta | **Muy alto** (-70% carga LLM) | Alto (menos esperas/cola) | `[ ] Aprobar` |
+| **Plan 2** | Caché semántica/guía + perfil Ollama Ubuntu + offline LAN | 🔴 Alta | **Muy alto** (-70% carga LLM) | Alto (menos esperas/cola) | `[x] Completado (Opción 2A)` |
 | **Plan 3** | Glosario ES↔EN + typos + multi-programa + desambiguación LLM | 🟠 Alta | Neutro/Positivo | **Muy alto** (mejores respuestas) | `[ ] Aprobar` |
 | **Plan 4** | Visor `<video>` con pausa/0.5× + fallback visual + Win/Mac | 🟠 Alta | Positivo (-75% tráfico LAN) | **Muy alto** (aprendizaje visual) | `[ ] Aprobar` |
 | **Plan 5** | Suite `pytest` + benchmark RAG + panel docente `/admin` | 🟡 Media-Alta | Mínimo (~2 MB SQLite) | Alto (mejora continua real) | `[ ] Aprobar` |
