@@ -60,29 +60,32 @@ UMBRAL_SIMILITUD = 0.46               # Confianza mínima para aceptar una guía
 UMBRAL_ALTERNATIVA = 0.38             # Confianza mínima para mostrar alternativas
 UMBRAL_DENSO_PURO_SIN_LEXICO = 0.58   # Exigencia más estricta si no hay coincidencia léxica
 
-# Stopwords en español para BM25F (se eliminan palabras funcionales de relleno)
+# Stopwords en español para BM25F (se eliminan palabras funcionales de relleno;
+# se preservan términos con valor en comandos Adobe como 'crear', 'nuevo' y 'ver')
 STOPWORDS_ES: Set[str] = {
     "a", "al", "algo", "algun", "alguna", "algunas", "alguno", "algunos", "ante",
-    "aparece", "aparecen", "asi", "como", "con", "crear", "cual", "cuales", "cuando",
+    "aparece", "aparecen", "asi", "como", "con", "cual", "cuales", "cuando",
     "de", "del", "desde", "donde", "el", "ella", "ellas", "ello", "ellos", "en",
     "entre", "era", "es", "esa", "esas", "ese", "eso", "esos", "esta", "estan",
     "estar", "estas", "este", "esto", "estos", "hacer", "hago", "hasta", "hay",
     "la", "las", "le", "les", "lo", "los", "mas", "me", "mi", "mis", "mucho", "muy",
-    "necesito", "ni", "no", "nos", "nueva", "nuevas", "nuevo", "nuevos", "o", "otra",
-    "otro", "para", "pero", "poder", "poner", "por", "porque", "puede", "puedo",
-    "que", "quien", "quiero", "sale", "salen", "se", "sea", "ser", "si", "sin",
-    "sobre", "solo", "son", "su", "sus", "tambien", "tan", "te", "tener", "tengo",
-    "ti", "todo", "todos", "tu", "tus", "un", "una", "unas", "uno", "unos", "usar",
-    "uso", "va", "ver", "vez", "y", "ya", "yo", "adobe", "illustrator", "photoshop",
-    "indesign",
+    "necesito", "ni", "no", "nos", "o", "otra", "otro", "para", "pero", "poder",
+    "poner", "por", "porque", "puede", "puedo", "que", "quien", "quiero", "sale",
+    "salen", "se", "sea", "ser", "si", "sin", "sobre", "solo", "son", "su", "sus",
+    "tambien", "tan", "te", "tener", "tengo", "ti", "todo", "todos", "tu", "tus",
+    "un", "una", "unas", "uno", "unos", "usar", "uso", "va", "vez", "y", "ya", "yo",
+    "adobe", "illustrator", "photoshop", "indesign",
 }
 
-# Términos demasiado genéricos para contar como evidencia léxica exclusiva de una herramienta
-TERMINOS_GENERICOS_DISENO: Set[str] = {
-    "herramient", "herramienta", "herramientas", "objet", "figur", "dibuj", "element",
-    "cos", "part", "opcion", "menu", "icon", "bot", "boton", "tecl", "ataj", "pas",
-    "gui", "pantall", "lienz", "program", "archiv", "document", "cre", "nuev", "pon",
-    "quit", "cambi", "mes", "trabaj", "aparec", "sal", "clic", "click",
+# Términos genéricos de interfaz que NO deben contar como evidencia léxica exclusiva
+# (se normalizan con _stem_es() al cargar el módulo para evitar desajustes de stemming).
+_TERMINOS_GENERICOS_CRUDOS: Set[str] = {
+    "herramienta", "herramientas", "objeto", "objetos", "figura", "figuras",
+    "dibujo", "dibujos", "dibujar", "elemento", "elementos", "cosa", "cosas",
+    "parte", "partes", "opcion", "opciones", "menu", "menus", "icono", "iconos",
+    "boton", "botones", "tecla", "teclas", "atajo", "atajos", "paso", "pasos",
+    "pantalla", "lienzo", "programa", "archivo", "crear", "poner", "quitar",
+    "cambiar", "trabajo", "aparecer", "salir", "ver", "clic", "click",
 }
 
 # Cliente HTTP persistente (reutiliza conexiones keep-alive -> ~18 ms constantes)
@@ -175,6 +178,19 @@ def _stem_es(token: str) -> str:
         token = token[:-1]
 
     return token
+
+
+# Conjunto ya procesado con _stem_es() para garantizar coincidencia exacta con tokenizar_es()
+TERMINOS_GENERICOS_DISENO: Set[str] = {_stem_es(t) for t in _TERMINOS_GENERICOS_CRUDOS}
+
+
+def _longitud_prefijo_comun(a: str, b: str) -> int:
+    """Devuelve la longitud del prefijo común entre dos tokens."""
+    limite = min(len(a), len(b))
+    i = 0
+    while i < limite and a[i] == b[i]:
+        i += 1
+    return i
 
 
 def tokenizar_es(texto: str, incluir_atajos_letra: bool = True) -> List[str]:
@@ -680,9 +696,21 @@ def _extraer_teclas_atajo(atajos_str: str) -> Set[str]:
     return teclas
 
 
-def _calcular_hash_ficha(texto_vector: str, ficha_json: str) -> str:
-    """Huella determinística SHA-256 para indexación incremental idempotente."""
+def _calcular_hash_vector(texto_vector: str) -> str:
+    """Huella determinística SHA-256 del texto semántico (decide si recalcular embedding)."""
+    payload = f"v3|vec|{MODELO_EMBEDDINGS}|{texto_vector}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:20]
+
+
+def _calcular_hash_ficha_v2(texto_vector: str, ficha_json: str) -> str:
+    """Huella legada v2 para migración sin re-embedding de bases ChromaDB existentes."""
     payload = f"v2|{MODELO_EMBEDDINGS}|{texto_vector}|{ficha_json}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:20]
+
+
+def _calcular_hash_ficha(texto_vector: str, ficha_json: str) -> str:
+    """Huella determinística SHA-256 completa (metadatos + contenido visual)."""
+    payload = f"v3|full|{MODELO_EMBEDDINGS}|{texto_vector}|{ficha_json}".encode("utf-8")
     return hashlib.sha256(payload).hexdigest()[:20]
 
 
@@ -724,6 +752,10 @@ class IndiceHibrido:
         self.idf: Dict[str, float] = {}
         self.avg_len: Dict[str, float] = {}
         self.vocab_global: Set[str] = set()
+        self.docs_por_programa: Dict[str, List[_DocIndexado]] = {}
+        self.matrices_por_programa: Dict[str, np.ndarray] = {}
+        self.vocab_por_programa: Dict[str, Set[str]] = {}
+        self.prefijos5_por_programa: Dict[str, Set[str]] = {}
 
     def reconstruir(
         self,
@@ -791,11 +823,39 @@ class IndiceHibrido:
             c: max(1.0, suma_longs[c] / n_docs) for c in self.PESOS_CAMPOS
         }
 
+        # Precomputar índices contiguos por programa y 'todos' para búsqueda O(1) sin np.stack() por consulta
+        docs_por_programa: Dict[str, List[_DocIndexado]] = {}
+        if nuevos_docs:
+            docs_por_programa["todos"] = nuevos_docs
+            for doc in nuevos_docs:
+                docs_por_programa.setdefault(doc.programa, []).append(doc)
+
+        matrices_por_programa: Dict[str, np.ndarray] = {}
+        vocab_por_programa: Dict[str, Set[str]] = {}
+        prefijos5_por_programa: Dict[str, Set[str]] = {}
+
+        for clave_prog, lista_docs in docs_por_programa.items():
+            matrices_por_programa[clave_prog] = np.ascontiguousarray(
+                np.stack([d.vector_norm for d in lista_docs], axis=0),
+                dtype=np.float32,
+            )
+            vocab_prog: Set[str] = set()
+            for d in lista_docs:
+                vocab_prog.update(d.vocab_especifico)
+            vocab_por_programa[clave_prog] = vocab_prog
+            prefijos5_por_programa[clave_prog] = {
+                v[:5] for v in vocab_prog if len(v) >= 5
+            }
+
         self.docs = nuevos_docs
         self.por_id = por_id
         self.idf = idf
         self.avg_len = avg_len
         self.vocab_global = vocab_global
+        self.docs_por_programa = docs_por_programa
+        self.matrices_por_programa = matrices_por_programa
+        self.vocab_por_programa = vocab_por_programa
+        self.prefijos5_por_programa = prefijos5_por_programa
 
     def _puntuar_bm25f(self, tokens_query: List[str], doc: _DocIndexado) -> Tuple[float, int, int, int]:
         """
@@ -824,7 +884,7 @@ class IndiceHibrido:
                 continue
             vistos.add(tok)
 
-            # Matching exacto o por prefijo razonable (>=5 chars) para tolerar variantes
+            # Matching exacto o por prefijo determinista (>=5 chars) para tolerar variantes
             tok_match = tok
             if tok not in self.idf:
                 if len(tok) >= 5:
@@ -833,7 +893,10 @@ class IndiceHibrido:
                         if v.startswith(tok[:5]) or (len(v) >= 5 and tok.startswith(v[:5]))
                     ]
                     if candidatos:
-                        tok_match = candidatos[0]
+                        tok_match = max(
+                            candidatos,
+                            key=lambda v: (_longitud_prefijo_comun(tok, v), self.idf.get(v, 0.0), v),
+                        )
                     else:
                         continue
                 else:
@@ -871,10 +934,8 @@ class IndiceHibrido:
         con escudo anti-alucinaciones para términos fuera de dominio.
         """
         prog = programa.strip().lower() if programa else None
-        candidatos = [
-            d for d in self.docs
-            if not prog or prog == "todos" or d.programa == prog
-        ]
+        clave_prog = prog if (prog and prog != "todos") else "todos"
+        candidatos = self.docs_por_programa.get(clave_prog)
         if not candidatos:
             return []
 
@@ -883,17 +944,18 @@ class IndiceHibrido:
         if q_norm > 0:
             q_vec = q_vec / q_norm
 
-        matriz = np.stack([d.vector_norm for d in candidatos], axis=0)
+        matriz = self.matrices_por_programa[clave_prog]
         similitudes_densas = np.clip(matriz @ q_vec, 0.0, 1.0)
 
         tokens_q = tokenizar_es(pregunta_alumno, incluir_atajos_letra=True)
 
         # Detectar si la pregunta contiene términos específicos ausentes en todo el catálogo
         tokens_especificos_q = {t for t in tokens_q if t not in TERMINOS_GENERICOS_DISENO}
-        vocab_candidatos = set().union(*(d.vocab_especifico for d in candidatos))
+        vocab_candidatos = self.vocab_por_programa[clave_prog]
+        prefijos5_candidatos = self.prefijos5_por_programa[clave_prog]
         terminos_conocidos_en_corpus = sum(
             1 for t in tokens_especificos_q
-            if t in vocab_candidatos or (len(t) >= 5 and any(v.startswith(t[:5]) for v in vocab_candidatos))
+            if t in vocab_candidatos or (len(t) >= 5 and t[:5] in prefijos5_candidatos)
         )
         consulta_totalmente_desconocida = (
             len(tokens_especificos_q) > 0 and terminos_conocidos_en_corpus == 0
@@ -1042,6 +1104,7 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
 
     existentes = coleccion.get(include=["metadatas", "embeddings"])
     mapa_hash_existente: Dict[str, str] = {}
+    mapa_vector_hash_existente: Dict[str, str] = {}
     mapa_vector_existente: Dict[str, List[float]] = {}
 
     ids_existentes = existentes.get("ids") or []
@@ -1053,6 +1116,7 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
     for i, eid in enumerate(ids_existentes):
         meta = metas_existentes[i] if i < len(metas_existentes) and metas_existentes[i] else {}
         mapa_hash_existente[eid] = str(meta.get("content_hash", ""))
+        mapa_vector_hash_existente[eid] = str(meta.get("vector_hash", ""))
         if i < len(embs_existentes) and embs_existentes[i] is not None:
             mapa_vector_existente[eid] = list(embs_existentes[i])
 
@@ -1060,6 +1124,9 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
     por_embedear_ids: List[str] = []
     por_embedear_docs: List[str] = []
     por_embedear_metas: List[Dict[str, Any]] = []
+    por_actualizar_meta_ids: List[str] = []
+    por_actualizar_meta_docs: List[str] = []
+    por_actualizar_meta_metas: List[Dict[str, Any]] = []
     vectores_finales: Dict[str, List[float]] = {}
 
     for ficha in fichas:
@@ -1070,25 +1137,45 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
 
         texto_vector = construir_texto_busqueda(ficha)
         ficha_json = json.dumps(ficha, ensure_ascii=False, sort_keys=True)
+        vector_hash = _calcular_hash_vector(texto_vector)
         content_hash = _calcular_hash_ficha(texto_vector, ficha_json)
 
-        if (
+        meta_ficha = {
+            "programa": str(ficha.get("programa", "desconocido")).lower(),
+            "categoria": str(ficha.get("categoria", "")),
+            "titulo": str(ficha.get("titulo", "")),
+            "es_rescate": bool(ficha.get("es_rescate", False)),
+            "vector_hash": vector_hash,
+            "content_hash": content_hash,
+            "ficha_json": ficha_json,
+        }
+
+        tiene_vector = ficha_id in mapa_vector_existente
+        mismo_vector = (
             not forzar_reindex
-            and mapa_hash_existente.get(ficha_id) == content_hash
-            and ficha_id in mapa_vector_existente
-        ):
+            and tiene_vector
+            and (
+                mapa_vector_hash_existente.get(ficha_id) == vector_hash
+                or (
+                    not mapa_vector_hash_existente.get(ficha_id)
+                    and mapa_hash_existente.get(ficha_id) == _calcular_hash_ficha_v2(texto_vector, ficha_json)
+                )
+            )
+        )
+
+        if mismo_vector:
             vectores_finales[ficha_id] = mapa_vector_existente[ficha_id]
+            if (
+                mapa_hash_existente.get(ficha_id) != content_hash
+                or mapa_vector_hash_existente.get(ficha_id) != vector_hash
+            ):
+                por_actualizar_meta_ids.append(ficha_id)
+                por_actualizar_meta_docs.append(texto_vector)
+                por_actualizar_meta_metas.append(meta_ficha)
         else:
             por_embedear_ids.append(ficha_id)
             por_embedear_docs.append(texto_vector)
-            por_embedear_metas.append({
-                "programa": str(ficha.get("programa", "desconocido")).lower(),
-                "categoria": str(ficha.get("categoria", "")),
-                "titulo": str(ficha.get("titulo", "")),
-                "es_rescate": bool(ficha.get("es_rescate", False)),
-                "content_hash": content_hash,
-                "ficha_json": ficha_json,
-            })
+            por_embedear_metas.append(meta_ficha)
 
     # 1. Eliminar huérfanos en ChromaDB
     huerfanos = [eid for eid in ids_existentes if eid not in ids_actuales]
@@ -1096,7 +1183,19 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
         coleccion.delete(ids=huerfanos)
         print(f"🧹 Eliminadas {len(huerfanos)} guías obsoletas de ChromaDB.")
 
-    # 2. Embedear únicamente nuevas o modificadas en un solo lote
+    # 2. Actualizar solo metadatos (cambios visuales/media/rescates) sin recalcular embeddings
+    if por_actualizar_meta_ids:
+        coleccion.update(
+            ids=por_actualizar_meta_ids,
+            documents=por_actualizar_meta_docs,
+            metadatas=por_actualizar_meta_metas,
+        )
+        print(
+            f"📝 Metadatos actualizados sin re-embedding para "
+            f"{len(por_actualizar_meta_ids)} guía(s)."
+        )
+
+    # 3. Embedear únicamente fichas cuyo texto semántico cambió
     if por_embedear_ids:
         print(
             f"🧠 Generando vectores en lote con '{MODELO_EMBEDDINGS}' "
@@ -1112,7 +1211,7 @@ def indexar_base_datos(coleccion, forzar_reindex: bool = False) -> int:
         for fid, vec in zip(por_embedear_ids, nuevos_vectores):
             vectores_finales[fid] = vec
         print(f"✅ ChromaDB actualizado ({len(ids_actuales)} guías vigentes).")
-    else:
+    elif not por_actualizar_meta_ids:
         print(f"⚡ Sin cambios en JSON: {len(ids_actuales)} vectores reutilizados al instante.")
 
     # 3. Reconstruir índice híbrido en memoria y limpiar caché de embeddings

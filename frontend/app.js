@@ -117,7 +117,6 @@
     statusDetailTitle: document.getElementById("status-detail-title"),
     statusDetailSub: document.getElementById("status-detail-sub"),
     fastModeToggle: document.getElementById("fast-mode-toggle"),
-    reloadGuidesBtn: document.getElementById("reload-guides-btn"),
 
     chatViewport: document.getElementById("chat-viewport"),
     emptyState: document.getElementById("empty-state"),
@@ -718,7 +717,7 @@
         dom.statusTrigger.className = "status-trigger status-warn";
         dom.statusShortLabel.textContent = "Limitado";
         dom.statusDetailTitle.textContent = "Ollama no detectado";
-        dom.statusDetailSub.textContent = "Enciende Ollama y pulsa Recargar guías.";
+        dom.statusDetailSub.textContent = "Enciende Ollama o avisa al profesor.";
       }
     } catch (_err) {
       dom.statusTrigger.className = "status-trigger status-offline";
@@ -804,20 +803,6 @@
         dom.catalogList.appendChild(btn);
       });
     });
-  }
-
-  async function recargarGuiasServidor() {
-    cerrarDropdowns();
-    showToast("Recargando guías...");
-    try {
-      const resp = await fetch("/recargar", { method: "POST" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      await Promise.all([verificarSaludServidor(), cargarCatalogoGuias()]);
-      showToast(`${data.guias_indexadas} guías actualizadas`);
-    } catch (_err) {
-      showToast("No se pudieron recargar las guías");
-    }
   }
 
   // =========================================================================
@@ -2086,8 +2071,6 @@
       appState.modoRapido = dom.fastModeToggle.checked;
       showToast(appState.modoRapido ? "Modo instantáneo activado" : "Orientación con IA activada");
     });
-
-    dom.reloadGuidesBtn.addEventListener("click", recargarGuiasServidor);
 
     // Menú desplegable de programa en el composer
     dom.programTrigger.addEventListener("click", (e) => {

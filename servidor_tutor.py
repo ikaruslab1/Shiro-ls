@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import hmac
 import os
 import socket
 import time
@@ -26,7 +27,7 @@ from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple
 
 import ollama
 import uvicorn
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
@@ -78,6 +79,16 @@ CARPETA_MEDIA = Path("media")
 CARPETA_FRONTEND = Path("frontend")
 HOST_SERVIDOR = os.getenv("TUTOR_HOST", "0.0.0.0")
 PUERTO_SERVIDOR = int(os.getenv("TUTOR_PUERTO", "8000"))
+ADMIN_TOKEN = os.getenv("TUTOR_ADMIN_TOKEN", "").strip()
+HOSTS_LOCALES_ADMIN = {"127.0.0.1", "::1", "localhost"}
+HEADERS_PROXY_EXTERNO = (
+    "cf-connecting-ip",
+    "cf-ray",
+    "cf-visitor",
+    "x-forwarded-for",
+    "x-real-ip",
+    "forwarded",
+)
 
 ProgramaValido = Literal["illustrator", "photoshop", "indesign", "todos"]
 PROGRAMAS_PERMITIDOS = {"illustrator", "photoshop", "indesign", "todos"}
@@ -198,6 +209,7 @@ class EstadoServidor:
         self.cliente_ollama: Optional[ollama.AsyncClient] = None
         self.semaforo_llm: asyncio.Semaphore = asyncio.Semaphore(MAX_CONCURRENCIA_LLM)
         self.semaforo_embed: asyncio.Semaphore = asyncio.Semaphore(MAX_CONCURRENCIA_EMBED)
+        self.lock_recarga: asyncio.Lock = asyncio.Lock()
         self.embeddings_disponible: bool = False
         self.modelo_chat_disponible: bool = False
         self.cache_respuestas: CacheRespuestas = CacheRespuestas(
@@ -237,14 +249,12 @@ def verificar_modelo_chat() -> bool:
         return False
 
 
-def preparar_media_en_pasos(pasos: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Enriquece pasos y ramas con 'media_url' y 'media_existe' usando caché ligera."""
-    pasos_enriquecidos = copy.deepcopy(pasos)
-
-    for bloque in pasos_enriquecidos:
+def _actualizar_media_en_pasos_inplace(pasos: List[Dict[str, Any]]) -> None:
+    """Actualiza 'media_url' y 'media_existe' in-place consultando CacheMedia (TTL 15 s)."""
+    for bloque in pasos:
         if bloque.get("tipo") == "bifurcacion":
             for rama in bloque.get("ramas", []):
-                rama["pasos"] = preparar_media_en_pasos(rama.get("pasos", []))
+                _actualizar_media_en_pasos_inplace(rama.get("pasos", []))
         else:
             ruta_relativa = bloque.get("media", "")
             if ruta_relativa:
@@ -255,14 +265,48 @@ def preparar_media_en_pasos(pasos: List[Dict[str, Any]]) -> List[Dict[str, Any]]
                 bloque["media_url"] = None
                 bloque["media_existe"] = False
 
+
+def preparar_media_en_pasos(pasos: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Enriquece pasos y ramas con 'media_url' y 'media_existe' usando caché ligera."""
+    pasos_enriquecidos = copy.deepcopy(pasos)
+    _actualizar_media_en_pasos_inplace(pasos_enriquecidos)
     return pasos_enriquecidos
 
 
 def preparar_ficha_para_web(ficha: Dict[str, Any]) -> Dict[str, Any]:
     """Devuelve una copia de la ficha lista para la interfaz web."""
     ficha_web = copy.deepcopy(ficha)
-    ficha_web["pasos"] = preparar_media_en_pasos(ficha_web.get("pasos", []))
+    _actualizar_media_en_pasos_inplace(ficha_web.get("pasos", []))
     return ficha_web
+
+
+def _refrescar_media_en_cache_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Refresca los flags 'media_existe' en una respuesta recuperada de CacheRespuestas
+    para que nuevas animaciones subidas con -SoloMedia aparezcan en ≤15 s sin esperar 1 h.
+    """
+    guia = payload.get("guia")
+    if isinstance(guia, dict) and isinstance(guia.get("pasos"), list):
+        _actualizar_media_en_pasos_inplace(guia["pasos"])
+    return payload
+
+
+def _verificar_acceso_admin(request: Request, x_admin_token: Optional[str]) -> None:
+    """
+    Restringe endpoints administrativos a loopback local directo (127.0.0.1 / ::1
+    sin cabeceras de proxy/túnel como CF-Connecting-IP o X-Forwarded-For) o a
+    clientes que envíen el header X-Admin-Token coincidente con TUTOR_ADMIN_TOKEN.
+    """
+    if ADMIN_TOKEN and x_admin_token and hmac.compare_digest(x_admin_token.strip(), ADMIN_TOKEN):
+        return
+    client_host = request.client.host if request.client else ""
+    viene_de_proxy = any(request.headers.get(h) for h in HEADERS_PROXY_EXTERNO)
+    if client_host in HOSTS_LOCALES_ADMIN and not viene_de_proxy:
+        return
+    raise HTTPException(
+        status_code=403,
+        detail="Acceso administrativo denegado. Usa 127.0.0.1 local directo o envía un header X-Admin-Token válido.",
+    )
 
 
 def _texto_respaldo_guia(ficha: Dict[str, Any], rama_sugerida: Optional[Dict[str, Any]] = None) -> str:
@@ -755,6 +799,7 @@ async def preguntar_al_tutor(solicitud: SolicitudPregunta) -> RespuestaPregunta:
     en_cache = estado.cache_respuestas.get(clave_cache)
     if en_cache is not None:
         estado.cache_hits += 1
+        _refrescar_media_en_cache_payload(en_cache)
         en_cache["tiempo_segundos"] = round(time.perf_counter() - inicio, 3)
         en_cache["desde_cache"] = True
         return RespuestaPregunta(**en_cache)
@@ -815,6 +860,7 @@ async def preguntar_al_tutor_stream(
     en_cache = estado.cache_respuestas.get(clave_cache)
     if en_cache is not None:
         estado.cache_hits += 1
+        _refrescar_media_en_cache_payload(en_cache)
         yield ServerSentEvent(
             event="meta",
             data={
@@ -977,36 +1023,47 @@ def obtener_guia_directa(guia_id: str) -> Dict[str, Any]:
 
 
 @app.post("/recargar", tags=["Administración"])
-async def recargar_guias() -> Dict[str, Any]:
+async def recargar_guias(
+    request: Request,
+    x_admin_token: Annotated[Optional[str], Header(alias="X-Admin-Token")] = None,
+) -> Dict[str, Any]:
     """
     Re-lee los JSON y pasos base en 'datos/' con indexación incremental,
     limpia cachés y refresca el estado de los modelos de Ollama sin reiniciar.
+    Protegido: requiere origen local (127.0.0.1/::1) o header X-Admin-Token válido.
     """
+    _verificar_acceso_admin(request, x_admin_token)
+
     if estado.coleccion is None:
         raise HTTPException(status_code=503, detail="Base de datos no disponible.")
 
-    try:
-        estado.embeddings_disponible = verificar_ollama(salir_si_falla=False)
-        estado.modelo_chat_disponible = verificar_modelo_chat()
-        estado.cache_media.clear()
-        estado.cache_respuestas.clear()
-
-        if not estado.embeddings_disponible:
-            raise HTTPException(
-                status_code=503,
-                detail=f"Ollama o el modelo '{MODELO_EMBEDDINGS}' no están disponibles.",
+    async with estado.lock_recarga:
+        try:
+            embeddings_ok, chat_ok = await asyncio.gather(
+                asyncio.to_thread(verificar_ollama, False),
+                asyncio.to_thread(verificar_modelo_chat),
             )
+            estado.embeddings_disponible = embeddings_ok
+            estado.modelo_chat_disponible = chat_ok
+            estado.cache_media.clear()
+            estado.cache_respuestas.clear()
 
-        total = await asyncio.to_thread(indexar_base_datos, estado.coleccion)
-        return {
-            "estado": "recargado",
-            "guias_indexadas": total,
-            "modelo_chat_disponible": estado.modelo_chat_disponible,
-        }
-    except HTTPException:
-        raise
-    except Exception as error:
-        raise HTTPException(status_code=500, detail=f"Error al recargar las guías: {error}")
+            if not estado.embeddings_disponible:
+                raise HTTPException(
+                    status_code=503,
+                    detail=f"Ollama o el modelo '{MODELO_EMBEDDINGS}' no están disponibles.",
+                )
+
+            total = await asyncio.to_thread(indexar_base_datos, estado.coleccion)
+            return {
+                "estado": "recargado",
+                "guias_indexadas": total,
+                "modelo_chat_disponible": estado.modelo_chat_disponible,
+            }
+        except HTTPException:
+            raise
+        except Exception as error:
+            raise HTTPException(status_code=500, detail=f"Error al recargar las guías: {error}")
 
 
 # ==============================================================================
